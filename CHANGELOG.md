@@ -1,3 +1,9 @@
+## [1.0.0-dev.3](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **ci:** set package name to match lockfile ([8b17f5c](https://github.com/AP-Dro1d/ChapChap/commit/8b17f5c5e08fa3f051c09444e1b9e358e92fda14))
+
 ## [1.0.0-dev.2](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-21)
 
 ### 🐛 Bug Fixes
