@@ -1,3 +1,9 @@
+## [1.0.0-dev.4](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **ci:** push published bundle directly ([52082c9](https://github.com/AP-Dro1d/ChapChap/commit/52082c929d530ecbe337d0960558c148c0f914bc))
+
 ## [1.0.0-dev.3](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-21)
 
 ### 🐛 Bug Fixes
