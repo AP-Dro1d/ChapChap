@@ -17,6 +17,8 @@ morphe-signing.key
 
 # Package Files #
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
+!extensions/snapchat/stubs/snap-adapter-stubs.jar
 *.war
 *.nar
 *.ear
@@ -132,3 +134,8 @@ node_modules/
 # Ignore IDEA files
 .idea/
 local.properties
+
+# IDE/compiler build output
+bin/
+
+dist/

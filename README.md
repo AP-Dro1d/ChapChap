@@ -1,150 +1,54 @@
-# 👋🧩 Morphe Patches template
+<div align="center">
 
-Template repository for Morphe Patches.
+# 🧩 ChapChap Morphe patches
 
-## ❓ About
+Privacy-focused patches and a cleaner UI for Snapchat on Android.
 
-Patches for apps I like.
+[![Latest release](https://img.shields.io/github/v/release/AP-Dro1d/ChapChap?include_prereleases&style=for-the-badge&color=gray)](https://github.com/AP-Dro1d/ChapChap/releases/latest)
+[![License](https://img.shields.io/github/license/AP-Dro1d/ChapChap?style=for-the-badge&color=gray)](LICENSE)
 
-<!-- TODO: Update this about section with a brief introduction/summary about this repo and what it offers. -->
-
-### How to use these patches
-
-Click the button below, or manually add this repo url to Morphe Manager: https://github.com/xyz-user/xyz-patches
-
-<a href="https://morphe.software/add-source?github=xyz-user/xyz-patches">
+<a href="https://morphe.software/add-source?github=AP-Dro1d/ChapChap">
   <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="48">
 </a>
 
-## 🩹 Patches list
-
-<!-- PATCHES_START -->
-
-<!-- Do not modify this section by hand. The patch list is generated when release.yml creates a new release.
-     
-     This section shows one row for each app. The details of each patch are in PATCHES.md,
-     which is generated at the same time.
-
-     If you wish to manually keep this list updated then remove the PATCHES_START and PATCHES_END 
-     comment blocks entirely. -->
-
-#### A list of your patches will automatically be shown here after your first patches release is created.
+</div>
 
 &nbsp;
 
-## 🚀 Getting development started
+## ❓ How to use
 
-To start using this template, follow these steps:
+1. Click **Add to Morphe**, or add `https://github.com/AP-Dro1d/ChapChap` as a patch source in Morphe Manager.
+2. Pick an unpatched APK of a supported version and select your patches.
 
-1. [Setup](https://github.com/MorpheApp/morphe-documentation/blob/main/docs/morphe-development/README.md) your development environment.
-2. [Create a new repository using this template](https://github.com/new?template_name=morphe-patches-template&template_owner=MorpheApp). Select create a new repository, and **enable 'Include all branches'** 
-3. Enable "Allow GitHub Actions to create and approve pull requests" in your repo Settings > Actions > General > Workflow permissions
-4. Update the [build.gradle.kts](patches/build.gradle.kts) file (Specifically, the 
-   [group of the project](patches/build.gradle.kts#L1), and the [About](patches/build.gradle.kts#L6-L11))
-5. Update the [README.md](README.md) file to be specific of your repo, and update the links in the [issue templates](.github/ISSUE_TEMPLATE).
-6. Choose a name for your patches project. Keep in mind you must use a name that does not 
-   imply authorship by the Morphe open source project. If unsure, then simply name these
-   patches after yourself ("UserXYZ Morphe patches"). See the [NOTICE](NOTICE) for details. 
-7. (Optional): Add `patches-bundle.png` to the project if you want a custom icon to show in
-   Morphe Manager instead of your GitHub profile avatar.
-8. (Optional): Set `INCLUDE_APP_ICONS = True` in [generate_patches_readme.py](.github/scripts/generate_patches_readme.py) to show app icons in the generated patches list.
-9. (Optional): Sign your releases, so Morphe Manager refuses a release that was changed or swapped after you published it:
-   1. Run `./gradlew generateSigningKey`. It creates `morphe-signing.pub` and `morphe-signing.key`.
-   2. Commit `morphe-signing.pub`. Never commit `morphe-signing.key`, it is already ignored by git.
-   3. Add the content of `morphe-signing.key` as the `MORPHE_SIGNING_KEY` secret in your repo
-      Settings > Secrets and variables > Actions, then keep a backup of it somewhere safe and delete the file.
+Prefer manual? Grab the `.mpp` bundle from the [latest release](https://github.com/AP-Dro1d/ChapChap/releases/latest). Enable `pre-release` in Morphe Manager for `dev` builds.
 
-   Every release is signed from then on. If you lose the key or it leaks, create a new one the same way;
-   users then have to confirm the new key in Morphe Manager before they get your next release.
+## 🩹 Patches list
 
-10. Set up [AI issue triage](#-ai-issue-triage), or turn it off.
+<!-- PATCHES_START EXPANDED -->
+> **[dev](https://github.com/AP-Dro1d/ChapChap/commits/dev)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**15 patches** across **1 apps**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
-🎉 You are now ready to start creating patches!
-
-## 🧑‍💻 Dev usage
-
-To develop and release your Patches using this template:
-
-- **Make all changes to the `dev` branch.**
-- For local development work build your patches using the gradle task `./gradlew buildAndroid` to generate the mpp file found in `patches/build/libs/patches-*.mpp`. Apply your patches locally using Morphe Desktop tool like any other patch bundle.
-- Always use [Semantic commit](https://kapeli.com/cheat_sheets/Semantic_Commits.docset/Contents/Resources/Documents/index) messages for commits. To keep it simple use only 3 commit message types: 
-  - `feat: Added a new feature`
-  - `fix: Some problem now fixed`
-  - `chore: Random change you do not want in the user facing changelog`
-- Commits of `fix:` and `feat:` will automatically generate new pre-releases and `chore:` will not create a new release.
-- Users can apply your dev branch releases by enabling `pre-release` in Morphe Manager patch sources.
-- When your dev branch is ready, and you want a stable release, merge dev branch to main (do not squash, and only merge).
-- **Always use semantic release (release.yml)**. Do not manually upload or create releases by hand
-  because many files must be updated and release.yml handles everything.
-
-## 🤓 Tips
-- See the [patcher documentation](https://github.com/MorpheApp/morphe-patcher/blob/main/docs/1_patcher_intro.md) for more examples of creating patches and fingerprints.
-- Do not use AI to create new release scripts. The `release.yml` here already handles everything.
-  If you need something custom with your releases then modify the existing `release.yml`
-  and `.releaserc` instead of writing everything new from scratch.
-- Do not manually edit or manually commit any generated files such as: `patches-list.json`,
-  `patches-bundle.json`, `PATCHES.md`, `CHANGELOG.md`.  These files will be automatically updated by `release.yml`.
-- Do not force push any semantic release commits as that will break all future releases.
-  If you need to fix a broken release, it's always easiest to create a new release instead of 
-  fixing an existing release.
-
-
-## 🤖 AI issue triage
-
-The [Issue triage](.github/workflows/issue_triage.yml) GitHub Action uses a free [OpenRouter](https://openrouter.ai)
-AI model to help with new issues:
-
-- It rewrites titles that do not match the issue text, as `bug:`, `feat:` or `question:`.
-- It closes issues without enough information to act on, and asks the author for the missing details.
-  When the author then edits the issue or replies, it is checked again, and reopened if there is enough
-  information. This happens at most 2 times (`MAX_RECHECKS` in [triage.js](.github/scripts/issue-triage/triage.js)).
-  Issues with logs, screenshots or other attachments are never closed.
-
-### Setup
-
-1. Create an [OpenRouter](https://openrouter.ai) account, then create an [API key](https://openrouter.ai/settings/keys).
-2. In your repo, open Settings > Secrets and variables > Actions, and add the key as a **secret** named `OPENROUTER_API_KEY`.
-3. Check that issues are enabled in Settings > General > Features.
-
-Without the key, no issue is changed and each run only logs a warning. If you do not want AI triage, turn the
-action off in the Actions tab > Issue triage > "..." menu > Disable workflow.
-
-### Options
-
-All are optional repository **variables** (Settings > Secrets and variables > Actions > Variables):
-
-| Variable | Description |
-|---|---|
-| `OPENROUTER_MODEL` | The [model](https://openrouter.ai/models?q=free) to use. To add fallbacks, separate multiple models with commas. The default models are listed in `DEFAULT_MODELS` of [triage.js](.github/scripts/issue-triage/triage.js). |
-| `ISSUE_TRIAGE_MODE` | Set to `dry-run` to only show the planned changes in the summary of each run. The AI is still used. |
-| `ISSUE_TRIAGE_INCLUDE_MAINTAINERS` | Set to `true` to also triage issues of the repo owner, members and collaborators, which are skipped by default. Useful for testing. |
-
-To triage an issue again, such as after a failed run, use Actions > Issue triage > Run workflow.
-
-### Limits and privacy
-
-- OpenRouter [limits free models](https://openrouter.ai/docs/api/reference/limits) to 20 requests per minute and
-  50 per day, or 1000 per day after buying at least $10 of credits. An issue normally uses one request,
-  plus one for each time it is checked again. Failed requests are retried with the fallback models.
-- Free models come and go. If runs start to fail, set `OPENROUTER_MODEL` to another model.
-- The text of issues is sent to OpenRouter and to the provider of the model, which may log it or use it
-  for training. Your OpenRouter [privacy settings](https://openrouter.ai/settings/privacy) must allow the
-  providers of the free models.
-
-
-<!-- The patches end tag is intentionally placed here so the first release will clean up 
-     this readme of all developer instructions above. -->
+| # | App | Patches | Version | Package |
+|---|---|---|---|---|
+| 1 | [**Snapchat**](PATCHES.md#snapchat-comsnapchatandroid) | 15 | `14.37.0.56`, `14.33.1.0` | [`com.snapchat.android`](https://play.google.com/store/apps/details?id=com.snapchat.android) |
 <!-- PATCHES_END -->
 
-### 🛠️ Building locally
+&nbsp;
 
-- Run `./gradlew buildAndroid`
-- The built patches .mpp file is found in `patches/build/libs/patches-*.mpp`
-- Patch the mpp file using [Morphe-Desktop](https://github.com/MorpheApp/morphe-desktop)
-  like any other patch bundle.
+## 📱 App notes
 
-See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation) for more information.
+**Snapchat**
 
-## 📜 License
+- Use a supported version (`14.37.0.56` or `14.33.1.0`). A newer release can break the patches.
+- Input must be an APKM bundle.
+- `Spoof Snapchat signature` is required, otherwise login fails once the APK is re-signed.
+- Open the in-app panel from the Chat tab's ⋯ menu → **Patch menu**. Experimental options such as the liquid-glass tab switcher live under **Features & Patches → Themes & Look** and **Extensions & Styling**.
 
-UserXYZ Patches are licensed under the [GNU General Public License v3.0](LICENSE)
+## 🤝 Contributing
+
+Bug or idea? [Open an issue](https://github.com/AP-Dro1d/ChapChap/issues/new/choose). Want to contribute or add an app? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## 📄 License
+
+GPLv3 with the Morphe additional terms, see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+<sub>Unofficial community project, not affiliated with or endorsed by Morphe, Snap Inc. or any patched app. Trademarks belong to their owners.</sub>
