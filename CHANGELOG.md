@@ -1,3 +1,9 @@
+## [1.0.0-dev.2](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **ci:** align release workflow with Morphe template and sign releases ([ea50ef9](https://github.com/AP-Dro1d/ChapChap/commit/ea50ef95a1af33cd73fef064a9306952a9f9a500))
+
 ## 1.0.0-dev.1 (2026-12-21)
 
 ### ✨ New Features
