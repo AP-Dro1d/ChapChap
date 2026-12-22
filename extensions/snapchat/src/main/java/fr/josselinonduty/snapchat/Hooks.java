@@ -2323,78 +2323,16 @@ public final class Hooks {
         }
     }
 
-    // ---- ChapChap Section 2: native Settings section rows (Valdi NativeRowsFetcher -> rce0) ----
-
-    private static volatile String lastSettingsRowsSig = "";
+    // ---- ChapChap Section 2: Settings V3 footer hook ----
 
     /**
-     * Tail hook on rce0.&lt;init&gt;(List): Snapchat's Settings V3 screen asks NativeRowsFetcher for
-     * native qce0 rows. Appending our four verified destinations here renders them in the same
-     * native Settings list instead of an overlay or separate app bar. The section is appended once
-     * per fetch; reopening Settings rebuilds the list from scratch so no duplicate section appears.
+     * Settings V3 native rows are hydration hooks for rows already declared in Snapchat's Valdi
+     * settings hierarchy (NativeRowPopulator replaces matching navigation rows); appending a new
+     * RowID there is silently ignored by the JS layer, so no native rows are injected. The footer
+     * callback below is the only Settings hook; the old overlay injector was removed because its
+     * scroll-height rewriting caused the large blank gaps in Settings.
      */
-    public static void onNativeSettingsRowsBuilt(Object model) {
-        android.util.Log.i("ChapChapSettings", "onNativeSettingsRowsBuilt entered model=" + (model == null ? "null" : model.getClass().getName()));
-        if (model == null) return;
-        try {
-            java.lang.reflect.Field rowsField = model.getClass().getDeclaredField("_rows");
-            rowsField.setAccessible(true);
-            Object rowsObj = rowsField.get(model);
-            if (!(rowsObj instanceof java.util.List)) return;
-            @SuppressWarnings("unchecked")
-            java.util.List<Object> rows = (java.util.List<Object>) rowsObj;
-            Class<?> rowIdCls = Class.forName("com.snap.modules.settings.RowID");
-            Object tweaksId = rowIdCls.getField("Tweaks").get(null);
-            for (Object o : rows) {
-                if (o == null) continue;
-                try {
-                    java.lang.reflect.Field rf = o.getClass().getDeclaredField("_rowId");
-                    rf.setAccessible(true);
-                    if (rf.get(o) == tweaksId) {
-                        lastSettingsRowsSig = "already-present";
-                        return;
-                    }
-                } catch (Throwable ignored) {
-                }
-            }
-            Class<?> styleCls = Class.forName("com.snap.modules.settings.SettingsRowStyle");
-            Object styleDefault = styleCls.getField("Default").get(null);
-            Class<?> fn0Cls = Class.forName("kotlin.jvm.functions.Function0");
-            Class<?> rowCls = null;
-            for (Object o : rows) {
-                if (o != null) { rowCls = o.getClass(); break; }
-            }
-            if (rowCls == null) {
-                try { rowCls = Class.forName("c5f0"); } catch (Throwable t) { rowCls = Class.forName("qce0"); }
-            }
-            java.lang.reflect.Constructor<?> ctor = null;
-            for (java.lang.reflect.Constructor<?> c : rowCls.getConstructors()) {
-                Class<?>[] pt = c.getParameterTypes();
-                if (pt.length == 6 && pt[0] == rowIdCls && pt[1] == String.class && pt[2] == String.class
-                        && pt[3] == fn0Cls && pt[4] == styleCls && pt[5] == String.class) {
-                    ctor = c;
-                    break;
-                }
-            }
-            if (ctor == null) ctor = rowCls.getConstructor(rowIdCls, String.class, String.class, fn0Cls, styleCls, String.class);
-            int[] counts = fr.josselinonduty.snapchat.ui.FeatureRegistry.counts();
-            String active = Loc.t(counts[0] + " of " + counts[1] + " active");
-            addSettingsRow(rows, ctor, tweaksId, Loc.t("SnapTweaks Hub"),
-                    "SnapTweaks \u00b7 " + Loc.t("Version") + " 3.36.0 \u00b7 " + active, styleDefault, fn0Cls, "home");
-            addSettingsRow(rows, ctor, tweaksId, Loc.t("Features & Patches"),
-                    active + " \u00b7 " + Loc.t("search, filters, categories"), styleDefault, fn0Cls, "features");
-            addSettingsRow(rows, ctor, tweaksId, Loc.t("Extensions & Styling"),
-                    "SnapTweaks \u00b7 " + Loc.t("Current theme, icon treatment and interface editor"), styleDefault, fn0Cls, "style");
-            addSettingsRow(rows, ctor, tweaksId, Loc.t("About & Troubleshooting"),
-                    "SnapTweaks \u00b7 " + Loc.t("Version, compatibility, redacted diagnostics, recovery and backup"), styleDefault, fn0Cls, "about");
-            lastSettingsRowsSig = "appended=4 rowsClass=" + rowCls.getName() + " active=" + active;
-            android.util.Log.i("ChapChapSettings", "native Settings rows appended: " + lastSettingsRowsSig);
-        } catch (Throwable t) {
-            android.util.Log.w("ChapChapSettings", "native Settings rows hook failed: " + t);
-        }
-    }
-
-    /** Tail hook on xyo0.c(): provide the RootSettingsScreen footer's presentTweaks callback. */
+    /** Tail hook on xaq0.c(): provide the RootSettingsScreen footer's presentTweaks callback. */
     public static void onSettingsViewModelReady(Object vm) {
         if (vm == null) return;
         try {
@@ -2424,31 +2362,6 @@ public final class Hooks {
         } catch (Throwable t) {
             android.util.Log.w("ChapChapSettings", "presentTweaks hook failed: " + t);
         }
-    }
-
-    private static void addSettingsRow(java.util.List<Object> rows, java.lang.reflect.Constructor<?> ctor,
-                                       Object rowId, String title, String subtitle, Object style,
-                                       Class<?> fn0Cls, final String tab) throws Exception {
-        final Object unit = Class.forName("kotlin.Unit").getField("INSTANCE").get(null);
-        Object tap = java.lang.reflect.Proxy.newProxyInstance(
-                fn0Cls.getClassLoader(), new Class<?>[]{fn0Cls},
-                (proxy, method, args) -> {
-                    if ("invoke".equals(method.getName())) {
-                        try {
-                            android.app.Activity a = ModOverlay.getCurrentActivity();
-                            if (a == null) a = ModOverlay.getResumedActivity();
-                            if (a != null) ModOverlay.openPanel(a, tab);
-                        } catch (Throwable ignored) {
-                        }
-                        return unit;
-                    }
-                    if ("toString".equals(method.getName())) return "ChapChapSettingsTap(" + tab + ")";
-                    if ("hashCode".equals(method.getName())) return System.identityHashCode(proxy);
-                    if ("equals".equals(method.getName())) return proxy == (args != null && args.length > 0 ? args[0] : null);
-                    return null;
-                });
-        Object row = ctor.newInstance(rowId, title, subtitle, tap, style, null);
-        if (row != null) rows.add(row);
     }
 
     // ---- ChapChap Section 2: Valdi host runtime capture for in-host Valdi subscreen routing ----

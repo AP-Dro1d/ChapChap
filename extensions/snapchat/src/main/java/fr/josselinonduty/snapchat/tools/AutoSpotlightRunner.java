@@ -96,7 +96,6 @@ public final class AutoSpotlightRunner {
     private static volatile boolean keptOpenForReview = false;
     private static volatile boolean stealthLaunched = false;
     private static volatile Activity preLaunchActivity = null;
-    private static volatile PowerManager.WakeLock pendingScreenWake = null;
     private static volatile Activity stealthActivity = null;
     private static volatile VirtualDisplay stealthVd = null;
     private static volatile ImageReader stealthReader = null;
@@ -120,9 +119,10 @@ public final class AutoSpotlightRunner {
 
     /**
      * backgroundOnly=true (alarm loop): skip when Snapchat is actively in the foreground so the
-     * loop never launches its invisible window over (or finishes) the user's session. The screen
-     * wake lock is only taken right before the StealthMainAlias upload window is launched, and
-     * the stealth task is only finished when this run actually launched it.
+     * loop never launches its invisible window over (or finishes) the user's session. Only a
+     * PARTIAL_WAKE_LOCK is held so the CPU finishes the job; the physical display is never woken
+     * (the upload runs on a private off-screen VirtualDisplay). The stealth task is only finished
+     * when this run actually launched it.
      */
     public static void run(Context context, AutoSnapRunner.Callback callback, boolean backgroundOnly) {
         if (context == null) return;
@@ -151,8 +151,6 @@ public final class AutoSpotlightRunner {
                 if (stealthLaunched && !keptOpenForReview) finishStealthTask();
                 stealthLaunched = false;
                 preLaunchActivity = null;
-                releaseQuietly(pendingScreenWake);
-                pendingScreenWake = null;
                 releaseQuietly(wake);
             }
             record(app, status);
@@ -659,53 +657,88 @@ public final class AutoSpotlightRunner {
         return false;
     }
 
-    private static View findStoryToggleInTree(View v, int depth) {
-        if (v == null || depth > 60) return null;
+    private static boolean isToggleLike(View v) {
+        if (v == null) return false;
+        if (v instanceof CompoundButton || v instanceof Checkable) return true;
+        String cn = v.getClass().getName().toLowerCase(Locale.US);
+        if (!(cn.contains("switch") || cn.contains("toggle") || cn.contains("checkbox"))) return false;
+        try {
+            v.getClass().getMethod("isChecked");
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** True when a label text/description names the localized "Share to Story" row. */
+    private static boolean isShareStoryLabel(View v) {
+        StringBuilder sb = new StringBuilder();
         if (v instanceof TextView) {
             CharSequence cs = ((TextView) v).getText();
-            if (cs != null) {
-                String t = cs.toString().trim().toLowerCase(Locale.US);
-                if (t.contains("share to story") || t.contains("share to your story")
-                        || t.contains("also share to story") || t.contains("share to my story")) {
-                    View cur = v;
-                    for (int up = 0; up < 9 && cur != null; up++) {
-                        View hit = findToggleInSubtree(cur, 0);
-                        if (hit != null) return hit;
-                        if (cur.isClickable()) return cur;
-                        android.view.ViewParent vp = cur.getParent();
-                        cur = vp instanceof View ? (View) vp : null;
-                    }
-                    return null;
+            if (cs != null) sb.append(cs).append('\n');
+        }
+        CharSequence cd = v.getContentDescription();
+        if (cd != null) sb.append(cd);
+        String raw = sb.toString().trim().toLowerCase(Locale.US);
+        if (raw.isEmpty()) return false;
+        if (raw.contains("share to story") || raw.contains("share to your story")
+                || raw.contains("also share to story") || raw.contains("share to my story")) {
+            return true;
+        }
+        // Localized label: resolve Snapchat's own string resource so Turkish and other locales match.
+        try {
+            Context ctx = v.getContext();
+            if (ctx != null) {
+                int id = ctx.getResources().getIdentifier("create_post_share_to_story", "string", ctx.getPackageName());
+                if (id != 0) {
+                    String base = ctx.getString(id).trim().toLowerCase(Locale.US);
+                    if (base.length() >= 3 && !base.contains("%") && raw.contains(base)) return true;
                 }
             }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /** Finds the unique toggle inside this row/subtree; refuses ambiguous matches (>1 toggle). */
+    private static View findUniqueToggle(View v, int depth, int[] count) {
+        if (v == null || depth > 16 || count[0] > 1) return null;
+        if (isToggleLike(v)) {
+            count[0]++;
+            return count[0] == 1 ? v : null;
+        }
+        View found = null;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            int n = Math.min(g.getChildCount(), 100);
+            for (int i = 0; i < n; i++) {
+                View hit = findUniqueToggle(g.getChildAt(i), depth + 1, count);
+                if (count[0] > 1) return null;
+                if (hit != null) found = hit;
+            }
+        }
+        return found;
+    }
+
+    private static View findStoryToggleInTree(View v, int depth) {
+        if (v == null || depth > 60) return null;
+        if (isShareStoryLabel(v)) {
+            View cur = v;
+            for (int up = 0; up < 8 && cur != null; up++) {
+                int[] count = new int[]{0};
+                View hit = findUniqueToggle(cur, 0, count);
+                if (count[0] == 1 && hit != null) return hit;
+                if (count[0] > 1) return null;
+                android.view.ViewParent vp = cur.getParent();
+                cur = vp instanceof View ? (View) vp : null;
+            }
+            return null;
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             int n = Math.min(g.getChildCount(), 120);
             for (int i = 0; i < n; i++) {
                 View hit = findStoryToggleInTree(g.getChildAt(i), depth + 1);
-                if (hit != null) return hit;
-            }
-        }
-        return null;
-    }
-
-    private static View findToggleInSubtree(View v, int depth) {
-        if (v == null || depth > 14) return null;
-        if (v instanceof CompoundButton || v instanceof Checkable) return v;
-        String cn = v.getClass().getName().toLowerCase(Locale.US);
-        if (cn.contains("switch") || cn.contains("toggle") && v.isClickable()) {
-            try {
-                v.getClass().getMethod("isChecked");
-                return v;
-            } catch (Throwable ignored) {
-            }
-        }
-        if (v instanceof ViewGroup) {
-            ViewGroup g = (ViewGroup) v;
-            int n = Math.min(g.getChildCount(), 80);
-            for (int i = 0; i < n; i++) {
-                View hit = findToggleInSubtree(g.getChildAt(i), depth + 1);
                 if (hit != null) return hit;
             }
         }
@@ -1253,22 +1286,6 @@ public final class AutoSpotlightRunner {
             PowerManager.WakeLock lock = pm.newWakeLock(flags, tag);
             lock.setReferenceCounted(false);
             lock.acquire(8L * 60L * 1000L);
-            return lock;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    @SuppressWarnings("deprecation")
-    private static PowerManager.WakeLock acquireScreenWake(Context app) {
-        try {
-            PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
-            if (pm == null || pm.isInteractive()) return null;
-            PowerManager.WakeLock lock = pm.newWakeLock(
-                    PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE,
-                    "SnapTweaks:AutoSpotlightScreen");
-            lock.setReferenceCounted(false);
-            lock.acquire(5L * 60L * 1000L);
             return lock;
         } catch (Throwable t) {
             return null;

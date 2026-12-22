@@ -133,33 +133,6 @@ val snapTweaksCorePatch = patch(
             println("ChapChapPatch: " + "Settings logout proxy skipped: " + t.message)
         }
 
-        // Settings V3 native rows model (rows list): append the single ChapChap destination section.
-        try {
-            // 14.37.0.56 uses d5f0 (List<c5f0> _rows); older 14.33 builds used rce0.
-            var settingsRowsClass = safeClass("Ld5f0;")
-            if (settingsRowsClass == null || settingsRowsClass.fields.none { it.name == "_rows" }) {
-                settingsRowsClass = safeClass("Lrce0;")
-            }
-            if (settingsRowsClass != null && settingsRowsClass.fields.any { it.name == "_rows" }) {
-                var hookedSettingsCtors = 0
-                settingsRowsClass.methods
-                    .filter { it.name == "<init>" && it.parameterTypes.size == 1 && it.implementation != null }
-                    .forEach { ctor ->
-                        val last = ctor.implementation!!.instructions.count() - 1
-                        ctor.addInstructions(
-                            last,
-                            "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->onNativeSettingsRowsBuilt(Ljava/lang/Object;)V",
-                        )
-                        hookedSettingsCtors++
-                    }
-                println("ChapChapPatch: Settings rows hook installed on " + settingsRowsClass.type + " ctors=" + hookedSettingsCtors)
-            } else {
-                println("ChapChapPatch: " + "Settings rows model not found on this Snapchat build; native Settings rows skipped")
-            }
-        } catch (t: Throwable) {
-            println("ChapChapPatch: " + "Settings rows hook skipped: " + t.message)
-        }
-
         // Native action-sheet models:
         //   14.33.1.0: e5u0 = MainActionSheetModel, f5u0 = NestedActionSheet.
         //   14.37.0.56: tnv0 = MainActionSheetModel, unv0 = NestedActionSheet.

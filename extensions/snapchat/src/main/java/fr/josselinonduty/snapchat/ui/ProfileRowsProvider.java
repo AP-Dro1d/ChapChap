@@ -44,9 +44,13 @@ public final class ProfileRowsProvider {
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setGravity(Gravity.CENTER_VERTICAL);
         root.setPadding(BC.dp(c, 20f), BC.dp(c, 12f), BC.dp(c, 20f), BC.dp(c, 12f));
-        root.setBackgroundColor(BC.bg());
+        // RecyclerView defaults unmeasured items to WRAP_CONTENT; pin MATCH_PARENT so the row spans
+        // the full profile width on phones and tablets alike.
+        root.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         root.setMinimumHeight(BC.dp(c, 64f));
-        root.setTag(index);
+        // Prefix-tagged so BioTools and other text scanners ignore injected ChapChap rows.
+        root.setTag("snaptweaks_profile_row_" + index);
 
         if (index == 4) {
             TextView title = BC.text(c, TITLES[index], 15.5f, BC.text(), true);
@@ -95,7 +99,7 @@ public final class ProfileRowsProvider {
             root.setBackground(BC.pressable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT), BC.alpha(0xFFFFFFFF, 0.08f)));
             final boolean selectable = index == 9;
             root.setOnClickListener(v -> openBio(c, selectable));
-            root.setVisibility(View.GONE);
+            setRowShown(root, false);
             return root;
         }
 
@@ -172,6 +176,19 @@ public final class ProfileRowsProvider {
         } catch (Throwable ignored) {}
     }
 
+    /** Shows/hides a fixed adapter item; a GONE view still reserves measured height in some RecyclerViews. */
+    private static void setRowShown(View root, boolean shown) {
+        if (root == null) return;
+        root.setVisibility(shown ? View.VISIBLE : View.GONE);
+        ViewGroup.LayoutParams lp = root.getLayoutParams();
+        if (lp == null) {
+            lp = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        lp.height = shown ? ViewGroup.LayoutParams.WRAP_CONTENT : 0;
+        root.setLayoutParams(lp);
+    }
+
     public static void bindRowView(View root, int index) {
         if (root == null || index < 0 || index >= ROW_COUNT) return;
         if (index == 4) return;
@@ -185,9 +202,9 @@ public final class ProfileRowsProvider {
                 if (a != null) bio = fr.josselinonduty.snapchat.tools.BioTools.findBioText(a);
             } catch (Throwable ignored) {}
             if (bio.isEmpty()) {
-                root.setVisibility(View.GONE);
+                setRowShown(root, false);
             } else {
-                root.setVisibility(View.VISIBLE);
+                setRowShown(root, true);
                 String preview = bio.replace('\n', ' ');
                 sub.setText(preview.length() > 90 ? preview.substring(0, 90) + Loc.t("\u2026") : preview);
             }
@@ -215,13 +232,17 @@ public final class ProfileRowsProvider {
             if (index == 6) {
                 String line = FriendExtras.compactCard(nick, "", tsum);
                 sub.setText(line.isEmpty() ? SUBS[index] : line);
-                root.setVisibility(View.VISIBLE);
+                setRowShown(root, true);
             } else {
                 boolean enabled = Prefs.getBool(Prefs.FRIEND_NOTES, false);
                 String note = enabled ? FriendNotesDialog.noteFor(conv, name) : "";
                 String card = FriendExtras.compactCard(nick, note, tsum);
-                if (card.isEmpty()) root.setVisibility(View.GONE);
-                else { root.setVisibility(View.VISIBLE); sub.setText(card); }
+                if (card.isEmpty()) {
+                    setRowShown(root, false);
+                } else {
+                    setRowShown(root, true);
+                    sub.setText(card);
+                }
             }
             return;
         }

@@ -365,7 +365,6 @@ public final class MediaVault {
                     String msg = "Saved resolved " + kind + " (" + size + " B) from " + origin + ": " + file.getName();
                     Prefs.setString("vault_last_resolved_status", msg);
                     Log.i(TAG, "resolved media saved (" + origin + "): " + kind + " bytes=" + size + " file=" + file.getAbsolutePath());
-                    toastResolved(msg);
                 }
             } catch (Throwable t) {
                 Log.w(TAG, "resolved file save failed for " + file, t);
@@ -383,20 +382,9 @@ public final class MediaVault {
                     String msg = "Saved resolved " + kind + " (" + data.length + " B) from " + origin;
                     Prefs.setString("vault_last_resolved_status", msg);
                     Log.i(TAG, "resolved media saved (" + origin + "): " + kind + " bytes=" + data.length);
-                    toastResolved(msg);
                 }
             } catch (Throwable t) {
                 Log.w(TAG, "resolved buffer save failed", t);
-            }
-        });
-    }
-
-    private static void toastResolved(final String msg) {
-        if (!Prefs.getBool(Prefs.VAULT_TOASTS, true) || appContext == null) return;
-        main.post(() -> {
-            try {
-                Toast.makeText(appContext, Loc.t("SnapVault ") + msg, Toast.LENGTH_SHORT).show();
-            } catch (Throwable ignored) {
             }
         });
     }

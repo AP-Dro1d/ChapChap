@@ -61,6 +61,8 @@ public final class BioTools {
         if (v == null || depth > 36) return;
         try {
             if (v.getVisibility() != View.VISIBLE) return;
+            Object tag = v.getTag();
+            if (tag instanceof String && ((String) tag).startsWith("snaptweaks_")) return;
             if (v instanceof TextView && !(v instanceof Button) && !(v instanceof android.widget.EditText)) {
                 CharSequence cs = ((TextView) v).getText();
                 if (cs != null && cs.length() >= 32) out.add(cs.toString());
