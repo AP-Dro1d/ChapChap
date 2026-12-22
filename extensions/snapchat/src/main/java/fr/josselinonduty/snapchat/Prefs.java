@@ -273,6 +273,11 @@ public final class Prefs {
     public static final String BC_BOOT_ATTEMPTS = "bc_boot_attempts";
     public static final String BC_BOOT_TS = "bc_boot_ts";
     public static final String BC_SAFE_MODE_AT = "bc_safe_mode_at";
+    // Bettercord batch 2 tools
+    public static final String BC_RAW_DATA_INSPECTOR = "bc_raw_data_inspector";
+    public static final String BC_LINK_SHORTENER = "bc_link_shortener";
+    public static final String BC_REVERSE_IMAGE_SEARCH = "bc_reverse_image_search";
+    public static final String BC_HTML_EXPORT = "bc_html_export";
     public static final String BC_BOOKMARKS = "bc_bookmarks";
     public static final String BC_PINNED_TOOLS = "bc_pinned_tools";
     public static final String BC_KEYWORD_RULES = "bc_keyword_rules";
@@ -756,6 +761,10 @@ public final class Prefs {
                 .remove(BC_HUB_SUBTITLE)
                 .remove(BC_WALLPAPER)
                 .remove(BC_HUB_WELCOME_SEEN)
+                .remove(BC_RAW_DATA_INSPECTOR)
+                .remove(BC_LINK_SHORTENER)
+                .remove(BC_REVERSE_IMAGE_SEARCH)
+                .remove(BC_HTML_EXPORT)
                 .apply();
         for (fr.josselinonduty.snapchat.filter.HiderRules.Rule rule : fr.josselinonduty.snapchat.filter.HiderRules.all()) {
             p().edit().remove(rule.key).apply();

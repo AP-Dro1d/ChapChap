@@ -37,6 +37,10 @@ Reference: [Kevz-ozz/Bettercord-Patches `dev`](https://github.com/Kevz-ozz/Bette
 | **Welcome onboarding card** | `ModPanel.renderHub`, `bc_hub_welcome_seen` | First-run Bettercord-style intro with Explore patches / Dismiss; re-openable via Tools. |
 | **Expanded Quick Jump** | `ModPanel.showQuickJump` | Adds Extensions & Styling, Tools, Troubleshooting report, Export transcript, Panel wallpaper, Performance mode, Custom branding. |
 | **New presets** | `PresetStore` | Performance, Ghost Privacy, AMOLED Aurora join the 9 existing built-ins (12 total). |
+| **Raw data inspector** (batch 2) | `raw_data_inspector` patch, `ModPanel.showRawDataInspector` | Copyable redacted JSON: panel/Snapchat version, active counts, 45 manifest defaults, manifest opt metadata and last 5 vault rows (text preview capped at 80 chars); stays local. |
+| **HTML chat transcript export** (batch 2) | `html_transcript_export` patch, `ChatExporter.exportHtml` | Offline styled HTML transcript with `.conv`/`.msg`/`.deleted` classes alongside existing TXT export; live 736 KB export with valid doctype. |
+| **Link shortener** (batch 2) | `link_shortener` patch, `LinkShortener.java` | Opt-in is.gd/TinyURL tool with explicit confirmation dialog before the URL leaves the device; live shortened `example.com` → `https://is.gd/jGamH3`. |
+| **Reverse image search** (batch 2) | `reverse_image_search` patch, `ReverseImageSearch.java` | Opt-in image URL dialog → Google Lens, TinEye, SauceNAO or Yandex in browser; live TinEye launch logged and verified. |
 
 ## Still missing / not applicable
 

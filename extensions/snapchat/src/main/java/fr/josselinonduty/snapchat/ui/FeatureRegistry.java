@@ -187,6 +187,7 @@ public final class FeatureRegistry {
         tog("hide_spotlight_tab", F, "play", "Hide Spotlight tab", "Remove Spotlight from the bottom bar", "Safe", Prefs.HIDE_SPOTLIGHT_TAB, false, null);
         tog("hide_map_tab", F, "map-pin", "Hide Map tab", "Remove Map from the bottom bar", "Safe", Prefs.HIDE_MAP_TAB, false, null);
         tog("clean_links", F, "link", "Clean clipboard links", "Strip tracking params from copied links", "Safe", Prefs.AUTO_CLEAN_LINKS, true, null);
+        tog("link_shortener", F, "link", "Link shortener", "Shorten an HTTP(S) link with is.gd or TinyURL after an explicit confirmation prompt", "Experimental", Prefs.BC_LINK_SHORTENER, false, null);
         tog("hide_ai_rows", F, "bot", "Hide AI chat rows only", "AI_ROW pattern without the master switch", "Safe", Prefs.HIDE_AI_ROWS, false, null);
         tog("hide_sponsored_rows", F, "circle-slash", "Hide sponsored rows only", "Sponsored chat rows without the master", "Safe", Prefs.HIDE_SPONSORED_ROWS, false, null);
         tog("hide_upsell_rows", F, "sparkles", "Hide upsell rows only", "Upsell chat rows without the master", "Safe", Prefs.HIDE_UPSELL_ROWS, false, null);
@@ -227,6 +228,8 @@ public final class FeatureRegistry {
         tog("profile_picture_download", V, "download", "Profile picture downloader", "Capture profile header with PixelCopy and save the top-left avatar to Pictures/SnapTweaks/ProfilePictures", "Local", Prefs.PROFILE_PICTURE_DOWNLOAD, false, null);
         tog("config_override", V, "sliders-horizontal", "Camera & config optimization", "Override Snapchat config: JPEG quality 100, camera session/HD-mode/continuity flags, bypass ad gate, highest FPS, early camera start", "Experimental", Prefs.CONFIG_OVERRIDE, false, null);
         tog("vault_toasts", V, "bell-off", "SnapVault toasts", "Show saved-item toast notifications", "Safe", Prefs.VAULT_TOASTS, true, "vault");
+        tog("html_transcript_export", V, "download", "HTML transcript export", "Export saved MessageVault rows as an offline readable HTML transcript", "Local", Prefs.BC_HTML_EXPORT, true, null);
+        tog("reverse_image_search", V, "search", "Reverse image search", "Open an image URL in Google Lens, TinEye, SauceNAO or Yandex from Tools", "Local", Prefs.BC_REVERSE_IMAGE_SEARCH, false, null);
 
         String L = "look";
         choice("theme_mode", L, "contrast", "Theme", "Light, dark or AMOLED black", Prefs.THEME_MODE, 0,
@@ -294,6 +297,7 @@ public final class FeatureRegistry {
         String D = "developer";
         tog("developer_mode", D, "wrench", "Developer mode", "Unlock config JSON export, import and diagnostics", "Advanced", Prefs.DEVELOPER_MODE, false, null);
         tog("debug_inspector", D, "search", "Debug view inspector", "Expose view ids and text via accessibility", "Advanced", Prefs.DEBUG_INSPECTOR, false, null);
+        tog("raw_data_inspector", D, "info", "Raw data inspector", "Show redacted local state, manifest patch defaults and recent vault rows as copyable JSON", "Advanced", Prefs.BC_RAW_DATA_INSPECTOR, true, null);
 
         // Declarative UI-label hider rules (each one is a real toggleable UpsellHider filter).
         for (HiderRules.Rule r : HiderRules.all()) {

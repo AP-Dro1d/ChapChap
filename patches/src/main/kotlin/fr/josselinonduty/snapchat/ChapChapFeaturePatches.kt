@@ -767,6 +767,14 @@ val feature_auto_clean_links = featureTogglePatch(
     prefKey = "auto_clean_links",
 )
 
+val feature_bc_link_shortener = featureTogglePatch(
+    name = "Link shortener",
+    description = "Shorten an HTTP(S) link with is.gd or TinyURL after an explicit confirmation prompt",
+    default = false,
+    owner = snapTweaksCorePatch,
+    prefKey = "bc_link_shortener",
+)
+
 val feature_hide_ai_rows = featureTogglePatch(
     name = "Hide AI chat rows only",
     description = "AI_ROW pattern without the master switch",
@@ -1063,6 +1071,22 @@ val feature_vault_toasts = featureTogglePatch(
     default = true,
     owner = mediaVaultPatch,
     prefKey = "vault_toasts",
+)
+
+val feature_bc_html_export = featureTogglePatch(
+    name = "HTML transcript export",
+    description = "Export saved MessageVault rows as an offline readable HTML transcript",
+    default = true,
+    owner = snapTweaksCorePatch,
+    prefKey = "bc_html_export",
+)
+
+val feature_bc_reverse_image_search = featureTogglePatch(
+    name = "Reverse image search",
+    description = "Open an image URL in Google Lens, TinEye, SauceNAO or Yandex from Tools",
+    default = false,
+    owner = snapTweaksCorePatch,
+    prefKey = "bc_reverse_image_search",
 )
 
 val feature_theme_mode = featureChoicePatch(
@@ -1439,6 +1463,14 @@ val feature_debug_view_inspector = featureTogglePatch(
     default = false,
     owner = snapTweaksCorePatch,
     prefKey = "debug_view_inspector",
+)
+
+val feature_bc_raw_data_inspector = featureTogglePatch(
+    name = "Raw data inspector",
+    description = "Show redacted local state, manifest patch defaults and recent vault rows as copyable JSON",
+    default = true,
+    owner = snapTweaksCorePatch,
+    prefKey = "bc_raw_data_inspector",
 )
 
 val feature_hide_ui_camreply = featureTogglePatch(

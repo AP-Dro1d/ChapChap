@@ -1,6 +1,22 @@
 # ChapChap Device & Feature Test Report
 
-_Last updated: 2026-12-22 (bc3 build, working tree on `dev` after v1.0.0-dev.7)_
+_Last updated: 2026-12-22 (bc4 build, Bettercord batch 2, working tree on `dev` after v1.0.0-dev.8)_
+
+## Batch 2 additions (bc4 build)
+
+- Patch bundle: `patches-1.0.0-dev.8.mpp` — 2,463,409 bytes — SHA-256 `ef5606c6db84cacdeb5e6f8d19121cfe93393d5e76f8ea709cf995f3194a125a` — `MorpheSig1` signature matches `morphe-signing.pub`.
+- Patched APK: `Snapchat-14.37.0.56-ChapChap-bc4.apk` — 276,862,531 bytes — SHA-256 `8692f404547cc3cf2f99378905bbacc032d816ba23a38c8bfd226444f9886d85`; **60 applied patches, 0 failed** (45 manifest option defaults verified by Raw data inspector).
+- **4 new selectable feature patches:** Link shortener, HTML transcript export, Reverse image search, Raw data inspector → bundle now **438 patches / 417 options** (417 feature patches + 21 core modules; 404 boolean + 13 choice feature patches).
+- Live device results on bc4:
+  - **Raw data inspector** — opens copyable redacted JSON (`panel_version`, `snapchat`, `active_toggles`, `registry_entries: 418` incl. stealth, `manifest_patch_defaults: 45`, `manifest_opt_metadata`, `recent_vault_rows`); log `ChapChapRawData: Raw data inspector opened json_bytes=2935`.
+  - **HTML transcript export** — Tools row + export creates `chapchap-transcript-20261222-021244.html` (736,576 bytes) with valid `<!doctype html>`; log `ChapChapExporter: Exported ... -> ...html`.
+  - **Link shortener** — opt-in feature enabled in Features; consent dialog showed “Send URL to shortener?”; confirmed `is.gd`; live request logged `Request provider=is.gd host=example.com` → `Shortened provider=is.gd result=https://is.gd/jGamH3` and “Short link ready” dialog.
+  - **Reverse image search** — opt-in feature enabled; dialog accepts image URL; provider list shows Google Lens, TinEye, SauceNAO, Yandex; tapping TinEye logged `ChapChapReverseImage: Opened provider=1 target_host=tineye.com` and opened Chrome/TinEye.
+  - **Preserved live behaviour:** Hub opens with 38 of 405 counted toggles active after upgrade over bc3 data; no fatal crashes or ANRs during the run.
+  - **Re-ran all 26 in-app self-test suites on bc4:** all internal `failed=0` (154 `PASS` assertion lines; same 5 OCR letter-O summary misreads as batch 1).
+- Batch 2 raw evidence: `bc4_batch2_results.json`, `patch_bc4.log`, `patch-result-bc4.json`, `bc4_selftests_results.json` (research workspace).
+
+## Batch 1 (bc3 build, retained below)
 
 Test device: Samsung SM-S948B (Android 17/API 37) · Snapchat `com.snapchat.android` `14.37.0.56` (versionCode `335872`) · installed over existing app data with the same Morphe keystore signature.
 
@@ -40,11 +56,11 @@ Raw evidence: `bc2_new_features_results.json`, `bc2_wallpaper.png`, `patch_bc3.l
 
 The dev234 verification run on `14.37.0.56` covered the legacy menu and hooks that bc3 keeps unchanged: 19/19 live navigation/glass checks, tab hide/restore, account backup, SnapVault on-demand save, Device Spoofer, Snapchat+ state spoof, Fake Snapscore, Settings V3 footer, privacy/extra toggles, Auto Spotlight content filter and live posting, Valdi Location Spoofer rail button and teleport/reset, and glass tab switcher ON/OFF. New code paths added in bc3 were re-tested live as listed above. Full old report: `snapchat-research/dev234_verification_summary.md`.
 
-## Static wiring audit (413 feature patches)
+## Static wiring audit (417 feature patches)
 
-- 434 patches total = 413 feature patches + 21 core/module patches; 413 options (one per feature patch).
-- FeatureRegistry: 157 toggles + 12 choices + 244 HiderRules rules = 413 features. All 169 toggle/choice keys have runtime references outside the UI registry/Prefs/panel; the 244 label rules run through `HiderRules.matches()` from `UpsellHider.matches()`.
-- `PatchManagedPrefs` lists 400 patch-managed boolean keys. Unselected managed toggles default off; selected feature patches write manifest defaults; saved SharedPreferences values always override both.
+- 438 patches total = 417 feature patches + 21 core/module patches; 417 options (one per feature patch).
+- FeatureRegistry: 161 toggles (152 baseline + 8 extension + 1 glass tab switcher) + 12 choices + 244 HiderRules rules + synthetic stealth entry (418 live entries). All 173 toggle/choice keys have runtime references outside the UI registry/Prefs/panel; the 244 label rules run through `HiderRules.matches()` from `UpsellHider.matches()`.
+- `PatchManagedPrefs` lists 404 patch-managed boolean keys. Unselected managed toggles default off; selected feature patches write manifest defaults; saved SharedPreferences values always override both.
 - Fixed during this pass: `anim_toggle_bounce` now drives the ToggleView scale bounce (skipped in reduce-motion/performance mode); `developer_mode` gates the offline password/wordlist audits; `conversation_toolbox` gates its Tools row; dynamic Snapchat version in About and DiagnosticsReport.
 
 ## Known gaps / honest limits

@@ -31,12 +31,20 @@ EXT_KEYS = {
     "performance_mode": "ChapChap performance mode",
     "in_app_branding": "ChapChap custom in-app branding",
     "crash_safe_mode": "ChapChap crash-loop safe mode",
+    "link_shortener": "Bettercord-inspired link shortener tool",
+    "html_transcript_export": "Bettercord-inspired HTML transcript export",
+    "reverse_image_search": "Bettercord-inspired reverse image search launcher",
+    "raw_data_inspector": "Bettercord-inspired raw local-data inspector",
 }
 EXT_PREF_KEYS = {
     "glass_navbar": "liquid_glass_navbar",
     "performance_mode": "performance_mode",
     "in_app_branding": "bc_inapp_branding",
     "crash_safe_mode": "crash_safe_mode",
+    "link_shortener": "bc_link_shortener",
+    "html_transcript_export": "bc_html_export",
+    "reverse_image_search": "bc_reverse_image_search",
+    "raw_data_inspector": "bc_raw_data_inspector",
 }
 EXT_CHOICES = {
     "panel_wallpaper": "bc_panel_wallpaper",
@@ -107,6 +115,10 @@ BC_KEYS = {
     "bc_panel_wallpaper": "Panel wallpaper style index",
     "bc_hub_welcome_seen": "Welcome onboarding card dismissed",
     "bc_safe_mode_at": "Crash-loop safe mode last triggered timestamp",
+    "bc_raw_data_inspector": "Raw local-data inspector toggle",
+    "bc_link_shortener": "Link shortener consent gate toggle",
+    "bc_reverse_image_search": "Reverse image search launcher toggle",
+    "bc_html_export": "HTML transcript export toggle",
 }
 
 

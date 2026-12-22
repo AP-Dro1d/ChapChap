@@ -1037,6 +1037,10 @@ public final class ModPanel extends Dialog {
                     {"Tools & archives", "Vault, transcript export, maintenance and developer tools", "tool:tools"},
                     {"Troubleshooting report", "Dynamic version, hooks, manifest defaults and memory", "action:report"},
                     {"Export chat transcript", "Save local TXT transcript from MessageVault to ChatExports", "action:export"},
+                    {"Export HTML transcript", "Save offline readable HTML transcript to ChatExports", "action:html"},
+                    {"Raw data inspector", "Redacted local state, manifest defaults and recent vault rows as JSON", "action:raw"},
+                    {"Reverse image search", "Open an image URL in Lens, TinEye, SauceNAO or Yandex", "action:reverse"},
+                    {"Link shortener", "Create an is.gd or TinyURL link after confirmation", "action:shorten"},
                     {"Panel wallpaper", "Gradient backdrop behind the ChapChap panel", "open:panel_wallpaper"},
                     {"Performance mode", "Skip blur, animations and wallpaper for maximum speed", "open:performance_mode"},
                     {"Custom in-app branding", "Custom hub title and subtitle", "open:in_app_branding"}};
@@ -1146,6 +1150,18 @@ public final class ModPanel extends Dialog {
             showTroubleshootingReport();
         } else if ("action:export".equals(action)) {
             exportChatTranscript();
+        } else if ("action:html".equals(action)) {
+            if (Prefs.getBool(Prefs.BC_HTML_EXPORT, true)) exportChatTranscriptHtml();
+            else Toast.makeText(activity, "Enable HTML transcript export in All Patches first", Toast.LENGTH_SHORT).show();
+        } else if ("action:raw".equals(action)) {
+            if (Prefs.getBool(Prefs.BC_RAW_DATA_INSPECTOR, true)) showRawDataInspector();
+            else Toast.makeText(activity, "Enable Raw data inspector in All Patches first", Toast.LENGTH_SHORT).show();
+        } else if ("action:reverse".equals(action)) {
+            if (Prefs.getBool(Prefs.BC_REVERSE_IMAGE_SEARCH, false)) reverseImageSearchDialog();
+            else Toast.makeText(activity, "Enable Reverse image search in All Patches first", Toast.LENGTH_SHORT).show();
+        } else if ("action:shorten".equals(action)) {
+            if (Prefs.getBool(Prefs.BC_LINK_SHORTENER, false)) shortenLinkDialog();
+            else Toast.makeText(activity, "Enable Link shortener in All Patches first", Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -1242,6 +1258,12 @@ public final class ModPanel extends Dialog {
         v.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
         addToolRow(v, "archive", "Message vault", "Kept and deleted messages", () -> new MessageVaultDialog(activity).show(), false);
         addToolRow(v, "download", "Export chat transcript", "Save a local TXT transcript from MessageVault to ChatExports", this::exportChatTranscript, true);
+        if (Prefs.getBool(Prefs.BC_HTML_EXPORT, true)) {
+            addToolRow(v, "download", "Export HTML transcript", "Save an offline styled HTML transcript to ChatExports", this::exportChatTranscriptHtml, true);
+        }
+        if (Prefs.getBool(Prefs.BC_REVERSE_IMAGE_SEARCH, false)) {
+            addToolRow(v, "search", "Reverse image search", "Open an image URL in Google Lens, TinEye, SauceNAO or Yandex", this::reverseImageSearchDialog, true);
+        }
         addToolRow(v, "send", "Native chat sender", "Send a chat through ConversationManager", () -> new NativeSendDialog(activity).show(), true);
         addToolRow(v, "folder-open", "SnapVault browser", "Saved media, favourites, duplicate review & audio mini player", () -> new VaultBrowserDialog(activity).show(), true);
         addToolRow(v, "link", "Link Vault", "Download direct media links", () -> new LinkVaultDialog(activity).show(), true);
@@ -1294,6 +1316,9 @@ public final class ModPanel extends Dialog {
         sectionLabel("Maintenance");
         LinearLayout m = BC.vertical(c);
         m.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
+        if (Prefs.getBool(Prefs.BC_LINK_SHORTENER, false)) {
+            addToolRow(m, "link", "Shorten a link", "Create an is.gd or TinyURL short link after confirmation", this::shortenLinkDialog, false);
+        }
         addToolRow(m, "paintbrush", "Custom JSON theme", "Colors: bg, card, text, accent, chip", this::editCustomTheme, false);
         addToolRow(m, "eraser", "Clear Snapchat cache", CacheCleaner.formatBytes(CacheCleaner.cacheSize(activity)) + " disposable cache", () -> {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -1340,6 +1365,9 @@ public final class ModPanel extends Dialog {
         addToolRow(dev, "download", "Export config JSON", "Copy every SnapTweaks setting to clipboard", this::exportConfigJson, false);
         addToolRow(dev, "send", "Import config JSON", "Paste a JSON settings object and apply it", this::importConfigJson, true);
         addToolRow(dev, "info", "Copy diagnostics", "Version, hook flags and active counts", this::copyDiagnostics, true);
+        if (Prefs.getBool(Prefs.BC_RAW_DATA_INSPECTOR, true)) {
+            addToolRow(dev, "info", "Raw data inspector", "Redacted local state, manifest defaults and recent vault rows as JSON", this::showRawDataInspector, true);
+        }
         if (Prefs.getBool(Prefs.DEVELOPER_MODE, false)) {
             addToolRow(dev, "shield", "SnapCrack audit (offline)", "Check a password's strength locally - no login attempts", this::snapCrackAuditDialog, true);
             addToolRow(dev, "list-filter", "Wordlist weakness report", "Audit a pasted list locally - no login attempts", this::wordlistAuditDialog, true);
@@ -3553,6 +3581,198 @@ public final class ModPanel extends Dialog {
         } catch (Throwable t) {
             Toast.makeText(activity, "Export failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
         }
+    }
+
+    private void exportChatTranscriptHtml() {
+        try {
+            java.io.File out = fr.josselinonduty.snapchat.tools.ChatExporter.exportHtml(activity);
+            new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("HTML transcript exported")
+                    .setMessage("Saved offline HTML to:\n" + out.getAbsolutePath() + "\n\n" + out.length() + " bytes. No network request was made.")
+                    .setPositiveButton("Close", null)
+                    .show();
+        } catch (Throwable t) {
+            Toast.makeText(activity, "HTML export failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void showRawDataInspector() {
+        try {
+            org.json.JSONObject root = new org.json.JSONObject();
+            root.put("panel_version", VERSION);
+            root.put("snapchat", snapVersionLine());
+            int[] counts = FeatureRegistry.counts();
+            root.put("active_toggles", counts[0]);
+            root.put("counted_toggles", counts[1]);
+            root.put("registry_entries", FeatureRegistry.features().size());
+            root.put("manifest_patch_defaults", manifestOptionCount());
+            root.put("paused", pausedNow());
+            root.put("performance_mode", Prefs.getBool(Prefs.PERFORMANCE_MODE, false));
+            root.put("wallpaper_style", Prefs.getInt(Prefs.BC_WALLPAPER, 0));
+            root.put("branding_enabled", Prefs.getBool(Prefs.BC_INAPP_BRANDING, false));
+            org.json.JSONObject opts = new org.json.JSONObject();
+            try {
+                android.content.pm.ApplicationInfo info = activity.getPackageManager()
+                        .getApplicationInfo(activity.getPackageName(), android.content.pm.PackageManager.GET_META_DATA);
+                android.os.Bundle meta = info.metaData;
+                if (meta != null) {
+                    for (String key : meta.keySet()) {
+                        if (key != null && key.startsWith("fr.josselinonduty.snapchat.opt.")) {
+                            Object v = meta.get(key);
+                            opts.put(key.substring("fr.josselinonduty.snapchat.opt.".length()), String.valueOf(v));
+                        }
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            root.put("manifest_opt_metadata", opts);
+            org.json.JSONArray rows = new org.json.JSONArray();
+            try {
+                ArrayList<MessageVault.Row> recent = MessageVault.list(false, 5);
+                for (MessageVault.Row r : recent) {
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("conversation", r.convTitle == null || r.convTitle.isEmpty() ? String.valueOf(r.conv) : r.convTitle);
+                    o.put("sender", r.sender == null ? "" : r.sender);
+                    o.put("content_type", r.contentType == null ? "" : r.contentType);
+                    o.put("created_at_ms", r.createdAt);
+                    o.put("deleted", r.deleted);
+                    String text = r.text == null ? "" : r.text.replace("\n", " ");
+                    o.put("text_preview", text.length() > 80 ? text.substring(0, 80) + "\u2026" : text);
+                    rows.put(o);
+                }
+            } catch (Throwable ignored) {
+            }
+            root.put("recent_vault_rows", rows);
+            root.put("note", "Local redacted snapshot; message previews stay on this device. Never share tokens or private chats.");
+            final String json = root.toString(2);
+            android.util.Log.i("ChapChapRawData", "Raw data inspector opened json_bytes=" + json.length());
+            new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Raw data inspector")
+                    .setMessage(json)
+                    .setPositiveButton("Copy JSON", (d, w) -> copyToClipboard("ChapChap raw data", json))
+                    .setNegativeButton("Close", null)
+                    .show();
+        } catch (Throwable t) {
+            Toast.makeText(activity, "Raw data unavailable: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void reverseImageSearchDialog() {
+        Context c = getContext();
+        LinearLayout box = BC.vertical(c);
+        box.setPadding(BC.dp(c, 16f), BC.dp(c, 8f), BC.dp(c, 16f), 0);
+        box.addView(BC.text(c, "Paste a public image URL. The selected provider opens in your browser and receives the URL.", 11.5f, BC.dim()));
+        final EditText input = new EditText(c);
+        input.setSingleLine(true);
+        input.setHint("https://example.com/image.jpg");
+        input.setTextColor(BC.text());
+        input.setHintTextColor(BC.faint());
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
+                String clip = String.valueOf(cm.getPrimaryClip().getItemAt(0).coerceToText(activity)).trim();
+                if (fr.josselinonduty.snapchat.tools.ReverseImageSearch.validImageUrl(clip)) input.setText(clip);
+            }
+        } catch (Throwable ignored) {
+        }
+        box.addView(input, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 46f)), 0, BC.dp(c, 8f), 0, 0));
+        final AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Reverse image search")
+                .setView(box)
+                .setPositiveButton("Choose provider", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            final String url = input.getText() == null ? "" : input.getText().toString().trim();
+            if (!fr.josselinonduty.snapchat.tools.ReverseImageSearch.validImageUrl(url)) {
+                Toast.makeText(activity, "Enter a valid http(s) image URL", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Open with")
+                    .setItems(fr.josselinonduty.snapchat.tools.ReverseImageSearch.PROVIDERS, (dd, which) -> {
+                        try {
+                            String target = fr.josselinonduty.snapchat.tools.ReverseImageSearch.searchUrl(which, url);
+                            Intent i = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(target));
+                            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            activity.startActivity(i);
+                            android.util.Log.i("ChapChapReverseImage", "Opened provider=" + which + " target_host=" + android.net.Uri.parse(target).getHost());
+                            dialog.dismiss();
+                        } catch (Throwable t) {
+                            Toast.makeText(activity, "No browser available: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                        }
+                    })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        }));
+        dialog.show();
+    }
+
+    private void shortenLinkDialog() {
+        Context c = getContext();
+        LinearLayout box = BC.vertical(c);
+        box.setPadding(BC.dp(c, 16f), BC.dp(c, 8f), BC.dp(c, 16f), 0);
+        box.addView(BC.text(c, "The link text leaves your device only after you confirm the provider.", 11.5f, BC.dim()));
+        final EditText input = new EditText(c);
+        input.setSingleLine(true);
+        input.setHint("https://example.com/long-link");
+        input.setTextColor(BC.text());
+        input.setHintTextColor(BC.faint());
+        try {
+            android.content.ClipboardManager cm = (android.content.ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null && cm.getPrimaryClip().getItemCount() > 0) {
+                String clip = String.valueOf(cm.getPrimaryClip().getItemAt(0).coerceToText(activity)).trim();
+                if (fr.josselinonduty.snapchat.tools.LinkShortener.validate(clip) != null) input.setText(clip);
+            }
+        } catch (Throwable ignored) {
+        }
+        box.addView(input, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 46f)), 0, BC.dp(c, 8f), 0, 0));
+        final AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Shorten link")
+                .setView(box)
+                .setPositiveButton("Continue", null)
+                .setNegativeButton("Cancel", null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            final String url = input.getText() == null ? "" : input.getText().toString().trim();
+            if (fr.josselinonduty.snapchat.tools.LinkShortener.validate(url) == null) {
+                Toast.makeText(activity, "Enter a valid http(s) URL", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Send URL to shortener?")
+                    .setMessage("This sends the full link text to an external shortener:\n\n" + url)
+                    .setPositiveButton("is.gd", (dd, w) -> { dialog.dismiss(); runLinkShorten(url, "is.gd"); })
+                    .setNeutralButton("TinyURL", (dd, w) -> { dialog.dismiss(); runLinkShorten(url, "tinyurl"); })
+                    .setNegativeButton("Cancel", null)
+                    .show();
+        }));
+        dialog.show();
+    }
+
+    private void runLinkShorten(final String url, final String provider) {
+        String host = "";
+        try { host = android.net.Uri.parse(url).getHost(); } catch (Throwable ignored) {}
+        android.util.Log.i("ChapChapLinkShortener", "Request provider=" + provider + " host=" + host);
+        new Thread(() -> {
+            try {
+                final String shortUrl = fr.josselinonduty.snapchat.tools.LinkShortener.shorten(url, provider);
+                android.util.Log.i("ChapChapLinkShortener", "Shortened provider=" + provider + " result=" + shortUrl);
+                activity.runOnUiThread(() -> {
+                    if (activity.isFinishing()) return;
+                    new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                            .setTitle("Short link ready")
+                            .setMessage(shortUrl)
+                            .setPositiveButton("Copy", (d, w) -> copyToClipboard("Short link", shortUrl))
+                            .setNegativeButton("Close", null)
+                            .show();
+                });
+            } catch (Throwable t) {
+                final String message = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
+                android.util.Log.w("ChapChapLinkShortener", "Failed provider=" + provider + ": " + message);
+                activity.runOnUiThread(() -> Toast.makeText(activity, "Shorten failed: " + message, Toast.LENGTH_LONG).show());
+            }
+        }, "ChapChapLinkShorten").start();
     }
 
     private void editBrandingDialog() {
