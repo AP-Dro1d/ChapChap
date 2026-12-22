@@ -1,8 +1,10 @@
 package fr.josselinonduty.snapchat
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.resourceXml
@@ -76,15 +78,36 @@ val snapTweaksCorePatch = patch(
         }
 
         // ChapChap custom account switcher: force the official one-tap "Save Login Info on your device"
-        // checkbox off when LoginFragment wires its listeners, so manual sign-in never re-saves linked accounts.
+        // checkbox off and apply ChapChap login cleanup as soon as LoginFragment binds its view.
+        // 14.37.0.56 binds in t1(View, Bundle); 14.33.1.0 used r1(View, Bundle). Legacy o1() is a fallback.
         try {
-            val loginFragment = safeClass("Lcom/snap/identity/loginsignup/ui/pages/login/LoginFragment;")
-            val loginBind = loginFragment?.methods?.firstOrNull { it.name == "o1" && it.parameterTypes.isEmpty() && it.implementation != null }
+            val loginDesc = "Lcom/snap/identity/loginsignup/ui/pages/login/LoginFragment;"
+            val loginRo = classDefByOrNull(loginDesc)
+            val loginFragment = mutableClassDefByOrNull(loginDesc)
+            val loginRoBind = loginRo?.methods?.firstOrNull { m ->
+                m.implementation != null && (m.name == "t1" || m.name == "r1") && m.returnType == "V"
+                    && m.parameterTypes.size == 2
+                    && m.parameterTypes[0].toString() == "Landroid/view/View;"
+                    && m.parameterTypes[1].toString() == "Landroid/os/Bundle;"
+            }
+            val loginBind = if (loginFragment == null) null else if (loginRoBind != null) {
+                loginFragment.methods.firstOrNull { m ->
+                    m.name == loginRoBind.name && m.parameterTypes.size == 2
+                        && m.parameterTypes[0].toString() == "Landroid/view/View;"
+                        && m.parameterTypes[1].toString() == "Landroid/os/Bundle;"
+                }
+            } else {
+                loginFragment.methods.firstOrNull { it.name == "o1" && it.parameterTypes.isEmpty() }
+            }
             if (loginBind != null) {
+                // t1 in 14.37 has 37 registers, so p0 is above v15: /range is required for inline smali.
                 loginBind.addInstructions(
                     0,
-                    "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->forceDisableOneTapOptIn(Ljava/lang/Object;)V",
+                    "invoke-static/range {p0 .. p0}, Lfr/josselinonduty/snapchat/Hooks;->forceDisableOneTapOptIn(Ljava/lang/Object;)V",
                 )
+                println("ChapChapPatch: Login branding hook installed (" + loginBind.name + ")")
+            } else {
+                println("ChapChapPatch: Login branding hook skipped (no bind method)")
             }
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Login opt-in hook skipped: " + t.message)

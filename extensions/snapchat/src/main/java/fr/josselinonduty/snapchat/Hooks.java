@@ -2487,17 +2487,29 @@ public final class Hooks {
     public static void forceDisableOneTapOptIn(final Object fragment) {
         if (fragment == null) return;
         try {
-            // Zero-delay post: runs right after LoginFragment.o1 returns, before the next UI draw.
+            // Zero-delay post: runs right after LoginFragment.t1/r1 returns, before the next UI draw.
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                tryUncheckOneTapOptIn(fragment);
-                customiseLoginFragment(fragment);
-                fr.josselinonduty.snapchat.tools.AccountSwitcher.onLoginFragmentReady(fragment);
+                try {
+                    tryUncheckOneTapOptIn(fragment);
+                } catch (Throwable t) {
+                    android.util.Log.w("ChapChapAcctSwitch", "one-tap step failed: " + t);
+                }
+                try {
+                    customiseLoginFragment(fragment);
+                } catch (Throwable t) {
+                    android.util.Log.w("ChapChapAcctSwitch", "login cleanup step failed: " + t);
+                }
+                try {
+                    fr.josselinonduty.snapchat.tools.AccountSwitcher.onLoginFragmentReady(fragment);
+                } catch (Throwable t) {
+                    android.util.Log.w("ChapChapAcctSwitch", "login vault step failed: " + t);
+                }
             });
         } catch (Throwable ignored) {
         }
     }
 
-    /** ChapChap landing screen branding hook (SplashFragmentV2.r1). */
+    /** ChapChap landing screen branding hook (SplashFragmentV2.t1/r1). */
     public static void customiseSplashScreen(final Object fragment) {
         if (fragment == null) return;
         try {
@@ -2787,14 +2799,21 @@ public final class Hooks {
     private static void tryUncheckOneTapOptIn(Object fragment) {
         try {
             if (fragment == null) return;
-            java.lang.reflect.Field f = fragment.getClass().getDeclaredField("a1");
-            f.setAccessible(true);
-            Object box = f.get(fragment);
-            if (box instanceof android.widget.CheckBox) {
-                android.widget.CheckBox cb = (android.widget.CheckBox) box;
-                if (cb.isChecked()) {
-                    cb.setChecked(false);
-                    android.util.Log.i("ChapChapAcctSwitch", "official one-tap opt-in checkbox forced off");
+            // 14.37.0.56: b1 is the CheckBox, a1 is the hide-password icon; 14.33 used b1 too, older builds a1.
+            for (String fieldName : new String[]{"b1", "a1"}) {
+                try {
+                    java.lang.reflect.Field f = fragment.getClass().getDeclaredField(fieldName);
+                    f.setAccessible(true);
+                    Object box = f.get(fragment);
+                    if (box instanceof android.widget.CheckBox) {
+                        android.widget.CheckBox cb = (android.widget.CheckBox) box;
+                        if (cb.isChecked()) {
+                            cb.setChecked(false);
+                            android.util.Log.i("ChapChapAcctSwitch", "official one-tap opt-in checkbox forced off (" + fieldName + ")");
+                        }
+                        return;
+                    }
+                } catch (NoSuchFieldException ignored) {
                 }
             }
         } catch (Throwable t) {
