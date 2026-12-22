@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.11** (`dev`) · **439 patches** · **418 options** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.12** (`dev`) · **449 patches** · **436 options** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -8,10 +8,13 @@
 
 **Supported versions:** `14.37.0.56` `14.33.1.0`
 
-| Patch | Description | Options (418) |
+| Patch | Description | Options (436) |
 |---|---|---|
 | **Accent color** | Accent for switches, chips and highlights | • Accent color |
 | **Account switcher / backup** | Backup + restore Snapchat shared_prefs/databases/small files to/from app external storage (SnapTweaks settings preserved; no live login automation) | • Enabled |
+| **Allow screen recording** | Lustx port: clears SurfaceView.setSecure so Snapchat surfaces can be captured by screen recorders. |  |
+| **Allow screenshots** | Lustx port: clears FLAG_SECURE from Window.addFlags/setFlags calls so Snapchat windows allow screenshots. |  |
+| **Allow text selection** | Lustx port: forces setTextIsSelectable/setLongClickable true so more text can be selected and copied. |  |
 | **App language (English / Türkçe)** | Patch option English / Türkçe: translates Snapchat's entire native UI and ChapChap menus, feature titles, dialogs, rules and injected rows (saved in-app choice overrides it) | • App language (English / Türkçe) |
 | **AppLock** | Require a PIN before Snapchat opens | • Enabled |
 | **Appearance bootstrap override** | Client bootstrap theme applied on next launch | • Appearance bootstrap override |
@@ -30,6 +33,7 @@
 | **Block recording callback** | Neutralise screen-recording callback only | • Enabled |
 | **Block screenshot callback** | Neutralise Android screenshot callback only | • Enabled |
 | **Bypass action restrictions** | Keep save + react on restricted messages | • Enabled |
+| **Bypass screenshot detection** | Lustx port: blocks MediaStore ContentObserver and FileObserver screenshot detection callbacks. | • Block MediaStore observers<br>• Block file observers |
 | **Bypass video length restriction** | Lift memories picker clip and snap duration caps | • Enabled |
 | **COF Override (config booleans)** | Force listed Snapchat config IDs true (or !ID false) on config providers fqh.A/a and hxf.A/a | • Enabled |
 | **Call recorder (mic/speaker)** | Record call audio from VOICE_CALL -&gt; VOICE_COMMUNICATION -&gt; MIC while a call is off-hook; 5 s self-test; saves WAV to Music/SnapTweaks/CallRecordings (remote party depends on routing) | • Enabled |
@@ -89,6 +93,7 @@
 | **First-run battery prompt** | Show the battery optimization prompt once | • Enabled |
 | **Force messages reactable** | Reactable action only (master off) | • Enabled |
 | **Force messages saveable** | Saveable action only (master off) | • Enabled |
+| **Force refresh rate** | Lustx port: rewrites Snapchat's Surface.setFrameRate requests to a chosen 60/90/120 Hz target. | • Target refresh rate<br>• Patch Surface.setFrameRate() |
 | **Free snap timer** | Lift custom snap-mode duration limits | • Enabled |
 | **Friend notes** | Local per-friend notes shown as a pill on chat rows (no server sync) | • Enabled |
 | **GMS support** | Keeps Google Play services intact and adds the com.google.android.gms package query (Android 11+ visibility). Works together with the signature spoof for GMS-backed login and APIs. |  |
@@ -368,6 +373,7 @@
 | **Hide Yesterday labels** | Hide “Yesterday” | • Enabled |
 | **Hide active music** | Report no music playing to presence widgets | • Enabled |
 | **Hide active presence** | Hide enter / exit chat presence | • Enabled |
+| **Hide app icon** | Lustx port: hides Snapchat from the launcher by replacing LAUNCHER categories with DEFAULT. |  |
 | **Hide call buttons** | Hide CallButtonsView and FriendActionButton action controls | • Enabled |
 | **Hide extra Snapchat UI buttons** | Hide live-location, voice-record, sticker and story action buttons | • Enabled |
 | **Hide friends from chat feed** | Hide chat rows matching your hidden-name list | • Enabled |
@@ -411,6 +417,7 @@
 | **Remove Spotlight tab** | Always removes the Spotlight tab (static variant; the SnapTweaks menu toggle is runtime). |  |
 | **Remove Stories tab** | Always removes the Stories tab (static variant; the SnapTweaks menu toggle is runtime). |  |
 | **Remove ads** | Block Stories, Spotlight and chat ads | • Enabled |
+| **Rename app label** | Lustx port: sets a literal launcher name for Snapchat instead of the default app label. | • App label |
 | **Reopen last screen** | Panel reopens where you left it | • Enabled |
 | **Restore deleted from log** | Rebuild deleted chat text from the local DB | • Enabled |
 | **Restore deleted in chat** | Put originals back on deleted bubbles | • Enabled |
@@ -436,12 +443,15 @@
 | **Snapchat+ state spoof** | Client-side Snapchat+ subscription state hook: forces the subscribed flag on PlusSubscriptionState (x7j0.&lt;init&gt;, the source of Valdi isSnapchatPlusObservable via eux0.q0/dx01.a) and on Valdi SubscriptionInfo records (nmg0.&lt;init&gt;) when the runtime switch is on. Local UI state only; server-gated Plus features stay server-side. Runtime switch: Auto &amp; Score -&gt; Snapchat+ state spoof. |  |
 | **Snapchat+ state spoof (client)** | Force Valdi SubscriptionInfo isSubscribed=true and all tier flags | • Enabled |
 | **Spoof Snapchat signature** | Required for login: reports Snapchat's original public certificate to in-process readers. |  |
+| **Spoof install source** | Lustx port: spoofs which store installed Snapchat for PackageManager/InstallSourceInfo getters. | • Install source |
 | **Spotlight comment usernames** | Prepend commenter usernames on Spotlight comment rows via IdentityDelegate lookup | • Enabled |
 | **Stealth mode indicator** | Show a ghost badge on chats while stealth is on | • Enabled |
 | **Streak expiry alert** | Notify with exact hours left when a streak expires within 24 h | • Enabled |
 | **Strip emojis from app text** | Hide emoji characters in displayed Snapchat text | • Enabled |
 | **Strip emojis on send** | Remove emojis from native sent messages | • Enabled |
+| **Strip sensitive permissions** | Lustx port: removes selected sensitive permissions from Snapchat's manifest (opt-in categories). | • Location<br>• Contacts &amp; accounts<br>• SMS &amp; call log<br>• Phone<br>• Camera &amp; microphone<br>• Storage / media<br>• Sensors &amp; activity<br>• Calendar<br>• Nearby devices<br>• Notifications |
 | **Theme** | Light, dark or AMOLED black | • Theme |
+| **Toast on launch** | Lustx port: shows a configurable Toast whenever Snapchat launches. | • Toast message<br>• Long duration |
 | **Toggle bounce** | Scale bounce when flipping a switch | • Enabled |
 | **Tool descriptions** | Show one-line descriptions in Tools | • Enabled |
 | **UI font** | Font family for the SnapTweaks menu | • UI font |
@@ -571,6 +581,13 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Enabled** | `bypass_msg_actions` | On | Enable this feature by default; saved in-app values override it. |
+
+### Bypass screenshot detection options (2)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Block MediaStore observers** | `blockContentObservers` | On | Block screenshot detection via media changes. Can break UI updates. |
+| **Block file observers** | `blockFileObservers` | On | Block screenshot detection via file watching. |
 
 ### Bypass video length restriction options (1)
 
@@ -871,6 +888,13 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Enabled** | `force_msg_saveable` | On | Enable this feature by default; saved in-app values override it. |
+
+### Force refresh rate options (2)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Target refresh rate** | `targetHz` | 120 | Refresh rate in Hz. Choices: 120, 90, 60. |
+| **Patch Surface.setFrameRate()** | `patchSurface` | On | Rewrite existing refresh rate requests too. |
 
 ### Free snap timer options (1)
 
@@ -2762,6 +2786,12 @@
 |---|---|---|---|
 | **Enabled** | `disable_ads` | On | Enable this feature by default; saved in-app values override it. |
 
+### Rename app label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **App label** | `appLabel` | Current | New display name shown in the launcher, or 'Current' to keep it. |
+
 ### Reopen last screen options (1)
 
 | Option | Key | Default | Description |
@@ -2882,6 +2912,12 @@
 |---|---|---|---|
 | **Enabled** | `snap_plus_entitlement` | On | Enable this feature by default; saved in-app values override it. |
 
+### Spoof install source options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Install source** | `installer` | Google Play Store | The installer package to report. Choices: Google Play Store, Aurora Store, Samsung Galaxy Store, F-Droid, Amazon Appstore, Huawei AppGallery, Xiaomi GetApps, ADB / sideload. |
+
 ### Spotlight comment usernames options (1)
 
 | Option | Key | Default | Description |
@@ -2912,11 +2948,33 @@
 |---|---|---|---|
 | **Enabled** | `emoji_strip_send` | On | Enable this feature by default; saved in-app values override it. |
 
+### Strip sensitive permissions options (10)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Location** | `location` | On |  |
+| **Contacts &amp; accounts** | `contacts` | On |  |
+| **SMS &amp; call log** | `smsCallLog` | On |  |
+| **Phone** | `phone` | On |  |
+| **Camera &amp; microphone** | `cameraMic` | Off |  |
+| **Storage / media** | `storage` | Off |  |
+| **Sensors &amp; activity** | `sensors` | On |  |
+| **Calendar** | `calendar` | On |  |
+| **Nearby devices** | `nearby` | On |  |
+| **Notifications** | `notifications` | Off |  |
+
 ### Theme options (1)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Theme** | `theme_mode` | Light | Light, dark or AMOLED black Choices: Light, Dark, AMOLED. |
+
+### Toast on launch options (2)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Toast message** | `message` | Patched build | Text shown at launch (max 120 chars). |
+| **Long duration** | `longDuration` | Off | Show the toast for longer. |
 
 ### Toggle bounce options (1)
 

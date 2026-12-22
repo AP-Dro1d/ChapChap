@@ -69,7 +69,7 @@ Each release is built by the `Release` GitHub Action, signed with **MorpheSig1 (
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0-dev.11](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.11)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**449 patches** · **436 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.0-dev.12](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.12)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**449 patches** · **436 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Options | Version | Package |
 |---|---|---|---|---|---|

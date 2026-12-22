@@ -1,3 +1,9 @@
+## [1.0.0-dev.12](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.11...v1.0.0-dev.12) (2026-12-22)
+
+### ✨ New Features
+
+* **patches:** port 10 opt-in Lustx universal patches for Snapchat ([52a8618](https://github.com/AP-Dro1d/ChapChap/commit/52a861807ad1ce156193eb4847b2906148fb3eab))
+
 ## [1.0.0-dev.11](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.10...v1.0.0-dev.11) (2026-12-22)
 
 ### ✨ New Features

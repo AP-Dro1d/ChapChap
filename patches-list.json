@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.11",
+  "version": "1.0.0-dev.12",
   "patches": [
     {
       "name": "Accent color",
@@ -98,6 +98,108 @@
           "values": null
         }
       ]
+    },
+    {
+      "name": "Allow screen recording",
+      "description": "Lustx port: clears SurfaceView.setSecure so Snapchat surfaces can be captured by screen recorders.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Allow screenshots",
+      "description": "Lustx port: clears FLAG_SECURE from Window.addFlags/setFlags calls so Snapchat windows allow screenshots.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Allow text selection",
+      "description": "Lustx port: forces setTextIsSelectable/setLongClickable true so more text can be selected and copied.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "App language (English / Türkçe)",
@@ -891,6 +993,59 @@
           "key": "bypass_msg_actions",
           "title": "Enabled",
           "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Bypass screenshot detection",
+      "description": "Lustx port: blocks MediaStore ContentObserver and FileObserver screenshot detection callbacks.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "blockContentObservers",
+          "title": "Block MediaStore observers",
+          "description": "Block screenshot detection via media changes. Can break UI updates.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "blockFileObservers",
+          "title": "Block file observers",
+          "description": "Block screenshot detection via file watching.",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
@@ -3397,6 +3552,63 @@
           "key": "force_msg_saveable",
           "title": "Enabled",
           "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Force refresh rate",
+      "description": "Lustx port: rewrites Snapchat's Surface.setFrameRate requests to a chosen 60/90/120 Hz target.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "targetHz",
+          "title": "Target refresh rate",
+          "description": "Refresh rate in Hz.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "120",
+          "values": {
+            "120": "120",
+            "90": "90",
+            "60": "60"
+          }
+        },
+        {
+          "key": "patchSurface",
+          "title": "Patch Surface.setFrameRate()",
+          "description": "Rewrite existing refresh rate requests too.",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
@@ -15692,6 +15904,40 @@
       ]
     },
     {
+      "name": "Hide app icon",
+      "description": "Lustx port: hides Snapchat from the launcher by replacing LAUNCHER categories with DEFAULT.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Hide call buttons",
       "description": "Hide CallButtonsView and FriendActionButton action controls",
       "default": false,
@@ -17539,6 +17785,50 @@
       ]
     },
     {
+      "name": "Rename app label",
+      "description": "Lustx port: sets a literal launcher name for Snapchat instead of the default app label.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "appLabel",
+          "title": "App label",
+          "description": "New display name shown in the launcher, or 'Current' to keep it.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "Current",
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Reopen last screen",
       "description": "Panel reopens where you left it",
       "default": false,
@@ -18614,6 +18904,59 @@
       "options": []
     },
     {
+      "name": "Spoof install source",
+      "description": "Lustx port: spoofs which store installed Snapchat for PackageManager/InstallSourceInfo getters.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "installer",
+          "title": "Install source",
+          "description": "The installer package to report.",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "com.android.vending",
+          "values": {
+            "Google Play Store": "com.android.vending",
+            "Aurora Store": "com.aurora.store",
+            "Samsung Galaxy Store": "com.sec.android.app.samsungapps",
+            "F-Droid": "org.fdroid.fdroid",
+            "Amazon Appstore": "com.amazon.venezia",
+            "Huawei AppGallery": "com.huawei.appmarket",
+            "Xiaomi GetApps": "com.xiaomi.market",
+            "ADB / sideload": "com.android.shell"
+          }
+        }
+      ]
+    },
+    {
       "name": "Spotlight comment usernames",
       "description": "Prepend commenter usernames on Spotlight comment rows via IdentityDelegate lookup",
       "default": false,
@@ -18834,6 +19177,131 @@
       ]
     },
     {
+      "name": "Strip sensitive permissions",
+      "description": "Lustx port: removes selected sensitive permissions from Snapchat's manifest (opt-in categories).",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "location",
+          "title": "Location",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "contacts",
+          "title": "Contacts & accounts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "smsCallLog",
+          "title": "SMS & call log",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "phone",
+          "title": "Phone",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "cameraMic",
+          "title": "Camera & microphone",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "storage",
+          "title": "Storage / media",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "sensors",
+          "title": "Sensors & activity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "calendar",
+          "title": "Calendar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "nearby",
+          "title": "Nearby devices",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "notifications",
+          "title": "Notifications",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Theme",
       "description": "Light, dark or AMOLED black",
       "default": true,
@@ -18878,6 +19346,59 @@
             "Dark": "1",
             "AMOLED": "2"
           }
+        }
+      ]
+    },
+    {
+      "name": "Toast on launch",
+      "description": "Lustx port: shows a configurable Toast whenever Snapchat launches.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "message",
+          "title": "Toast message",
+          "description": "Text shown at launch (max 120 chars).",
+          "required": true,
+          "type": "kotlin.String",
+          "default": "Patched build",
+          "values": null
+        },
+        {
+          "key": "longDuration",
+          "title": "Long duration",
+          "description": "Show the toast for longer.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
