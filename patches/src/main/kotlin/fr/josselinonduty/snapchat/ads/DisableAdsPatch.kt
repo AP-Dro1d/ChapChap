@@ -12,8 +12,6 @@ import fr.josselinonduty.snapchat.META_PREFIX
 import fr.josselinonduty.snapchat.SNAPCHAT
 import fr.josselinonduty.snapchat.addManifestMeta
 import fr.josselinonduty.snapchat.snapTweaksCorePatch
-import fr.josselinonduty.snapchat.registerRegistryOptions
-import fr.josselinonduty.snapchat.writeRegistryOptionDefaults
 
 private const val HOOKS = "Lfr/josselinonduty/snapchat/Hooks;"
 private const val SINGLE = "Lio/reactivex/rxjava3/core/Single;"
@@ -64,12 +62,10 @@ val disableAdsPatch = patch(
         "upload short-circuit, which is driven by its own 'Block analytics uploads' switch.",
     default = true,
 ) {
-    val chapChapOptions = registerRegistryOptions("Disable ads")
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
 
     execute {
-        writeRegistryOptionDefaults(chapChapOptions)
         // 1. Ad gate: return false while enabled.
         AdEnabledGateFingerprint.method.addInstructions(
             0,

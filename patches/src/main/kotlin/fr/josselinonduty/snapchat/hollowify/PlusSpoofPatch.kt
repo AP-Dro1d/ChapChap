@@ -8,8 +8,6 @@ import fr.josselinonduty.snapchat.META_PREFIX
 import fr.josselinonduty.snapchat.SNAPCHAT
 import fr.josselinonduty.snapchat.addManifestMeta
 import fr.josselinonduty.snapchat.snapTweaksCorePatch
-import fr.josselinonduty.snapchat.registerRegistryOptions
-import fr.josselinonduty.snapchat.writeRegistryOptionDefaults
 
 private const val HOOKS = "Lfr/josselinonduty/snapchat/Hooks;"
 
@@ -49,12 +47,10 @@ val plusSpoofPatch = patch(
         "Runtime switch: Auto & Score -> Snapchat+ state spoof.",
     default = true,
 ) {
-    val chapChapOptions = registerRegistryOptions("Snapchat+ state spoof")
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
 
     execute {
-        writeRegistryOptionDefaults(chapChapOptions)
         val ctor = SubscriptionInfoCtorFingerprint.method
         val last = ctor.implementation!!.instructions.count() - 1
         ctor.addInstructions(

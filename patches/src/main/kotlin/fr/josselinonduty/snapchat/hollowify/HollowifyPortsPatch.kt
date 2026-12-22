@@ -8,8 +8,6 @@ import fr.josselinonduty.snapchat.META_PREFIX
 import fr.josselinonduty.snapchat.SNAPCHAT
 import fr.josselinonduty.snapchat.addManifestMeta
 import fr.josselinonduty.snapchat.snapTweaksCorePatch
-import fr.josselinonduty.snapchat.registerRegistryOptions
-import fr.josselinonduty.snapchat.writeRegistryOptionDefaults
 
 private const val HOOKS = "Lfr/josselinonduty/snapchat/Hooks;"
 private const val PROXY = "Lcom/snapchat/client/messaging/ConversationManager\$CppProxy;"
@@ -71,12 +69,10 @@ val hollowifyPortsPatch = patch(
         "Hollowify ports.",
     default = true,
 ) {
-    val chapChapOptions = registerRegistryOptions("Hollowify ports")
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
 
     execute {
-        writeRegistryOptionDefaults(chapChapOptions)
         ForcedLogoutReceiverFingerprint.method.addInstructions(
             0,
             """

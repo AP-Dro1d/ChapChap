@@ -8,8 +8,6 @@ import fr.josselinonduty.snapchat.META_PREFIX
 import fr.josselinonduty.snapchat.SNAPCHAT
 import fr.josselinonduty.snapchat.addManifestMeta
 import fr.josselinonduty.snapchat.snapTweaksCorePatch
-import fr.josselinonduty.snapchat.registerRegistryOptions
-import fr.josselinonduty.snapchat.writeRegistryOptionDefaults
 
 private const val VAULT = "Lfr/josselinonduty/snapchat/tools/MessageVault;"
 private const val SENDER = "Lfr/josselinonduty/snapchat/tools/NativeSender;"
@@ -83,12 +81,10 @@ val deletedMessagesPatch = patch(
         "messages locally for the Message vault viewer. Runtime switch: Tools → Keep deleted messages.",
     default = true,
 ) {
-    val chapChapOptions = registerRegistryOptions("Deleted messages")
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
 
     execute {
-        writeRegistryOptionDefaults(chapChapOptions)
         for (fingerprint in listOf(MessageCtorWithContentFingerprint, MessageCtorNoContentFingerprint)) {
             val method = fingerprint.method
             val last = method.implementation!!.instructions.count() - 1
