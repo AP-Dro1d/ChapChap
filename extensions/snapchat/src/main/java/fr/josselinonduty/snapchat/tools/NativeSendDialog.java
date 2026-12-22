@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -56,8 +57,8 @@ public final class NativeSendDialog extends Dialog {
 
     private EditText field(Context c, String hint, String value, int lines) {
         EditText e = new EditText(c);
-        e.setHint(hint);
-        e.setText(value == null ? "" : value);
+        e.setHint(Loc.t(hint));
+        e.setText(value == null ? Loc.t("") : value);
         e.setHintTextColor(Ui.textSecondary(c));
         e.setTextColor(Ui.textPrimary(c));
         e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f);
@@ -120,21 +121,21 @@ public final class NativeSendDialog extends Dialog {
         String manager = NativeSender.isReady()
                 ? "ConversationManager: captured"
                 : "ConversationManager: not captured yet (open a chat or the chat list in Snapchat)";
-        status.setText(manager + "\n" + NativeSender.knownConversationsHint());
+        status.setText(manager + Loc.t("\n") + NativeSender.knownConversationsHint());
     }
 
     private void send() {
         String recipient = recipientField.getText() == null ? "" : recipientField.getText().toString().trim();
         String msg = messageField.getText() == null ? "" : messageField.getText().toString().trim();
         if (recipient.isEmpty()) {
-            status.setText("Enter a recipient chat title.");
+            status.setText(Loc.t("Enter a recipient chat title."));
             return;
         }
         if (msg.isEmpty()) {
-            status.setText("Enter a message.");
+            status.setText(Loc.t("Enter a message."));
             return;
         }
-        status.setText("Sending via native ConversationManager…");
+        status.setText(Loc.t("Sending via native ConversationManager…"));
         String error = NativeSender.sendText(recipient, msg, new NativeSender.Listener() {
             @Override
             public void onResult(final boolean ok, final String message) {
@@ -143,7 +144,7 @@ public final class NativeSendDialog extends Dialog {
             }
         });
         if (error != null) {
-            status.setText("Error: " + error);
+            status.setText(Loc.t("Error: ") + error);
         }
     }
 }

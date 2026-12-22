@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.content.Context;
 import android.content.pm.PackageInfo;
@@ -335,7 +336,7 @@ public final class AccountSwitcherBackup {
     private static void toast(final Activity activity, final String msg) {
         try {
             if (activity != null && !activity.isFinishing()) {
-                activity.runOnUiThread(() -> Toast.makeText(activity, msg, Toast.LENGTH_LONG).show());
+                activity.runOnUiThread(() -> Toast.makeText(activity, Loc.t(msg), Toast.LENGTH_LONG).show());
             }
         } catch (Throwable ignored) {
         }

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -100,7 +101,7 @@ public final class LinkVaultDialog extends Dialog {
         panel.addView(header);
 
         input = new EditText(c);
-        input.setHint("Paste a direct media URL or public post URL");
+        input.setHint(Loc.t("Paste a direct media URL or public post URL"));
         input.setHintTextColor(Ui.textSecondary(c));
         input.setTextColor(Ui.textPrimary(c));
         input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f);
@@ -115,7 +116,7 @@ public final class LinkVaultDialog extends Dialog {
         paste.setOnClickListener(v -> {
             String clip = LinkTools.readClipboard(activity);
             if (clip == null || clip.trim().isEmpty()) {
-                Toast.makeText(activity, "Clipboard is empty", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Clipboard is empty"), Toast.LENGTH_SHORT).show();
                 return;
             }
             input.setText(LinkTools.cleanText(clip.trim()));
@@ -145,15 +146,15 @@ public final class LinkVaultDialog extends Dialog {
         String url = input.getText().toString().trim();
         if (url.isEmpty()) url = LinkTools.readClipboard(activity).trim();
         if (url.isEmpty() || !(url.startsWith("http://") || url.startsWith("https://"))) {
-            Toast.makeText(activity, "Paste an http(s) link first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Paste an http(s) link first"), Toast.LENGTH_SHORT).show();
             return;
         }
         final String finalUrl = LinkTools.cleanText(url);
         input.setText(finalUrl);
         busy = true;
         downloadButton.setAlpha(0.55f);
-        downloadButton.setText("Working…");
-        logView.setText("Resolving " + finalUrl);
+        downloadButton.setText(Loc.t("Working…"));
+        logView.setText(Loc.t("Resolving ") + finalUrl);
         final Context appContext = activity.getApplicationContext();
         new Thread(() -> {
             final StringBuilder log = new StringBuilder();
@@ -171,8 +172,8 @@ public final class LinkVaultDialog extends Dialog {
                 if (!isShowing()) return;
                 busy = false;
                 downloadButton.setAlpha(1f);
-                downloadButton.setText("Download");
-                logView.setText("");
+                downloadButton.setText(Loc.t("Download"));
+                logView.setText(Loc.t(""));
                 if (!finalLog.isEmpty()) logView.append(finalLog + "\n");
                 if (finalResult != null) {
                     logView.append("✓ Saved " + finalResult);

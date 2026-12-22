@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import fr.josselinonduty.snapchat.Loc;
 import fr.josselinonduty.snapchat.Prefs;
+import fr.josselinonduty.snapchat.SnapStrings;
 
 /**
  * Declarative UI-text hider rules. Each rule is its own toggleable feature: when the pref is on,
@@ -312,11 +314,19 @@ public final class HiderRules {
         if (s.length() < 1 || s.length() > 160) return false;
         String lower = s.toLowerCase(Locale.US);
         if (Prefs.getBool(Prefs.BC_PAUSED, false)) return false;
+        boolean turkish = Loc.turkish();
         for (Rule r : RULES) {
             if (!RemoveAnythingCatalog.isEligible(r.id)) continue;
             if (!Prefs.getBool(r.key, false)) continue;
             String label = r.label.toLowerCase(Locale.US);
             if (r.prefix ? lower.startsWith(label) : lower.equals(label)) return true;
+            if (turkish) {
+                String alt = SnapStrings.tr(r.label);
+                if (alt != null && !alt.equals(r.label)) {
+                    String localized = alt.toLowerCase(Locale.US);
+                    if (r.prefix ? lower.startsWith(localized) : lower.equals(localized)) return true;
+                }
+            }
         }
         return false;
     }

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -222,9 +223,9 @@ public final class CallTools {
         final List<AudioDeviceInfo> routes = listRoutes(a);
         if (routes.isEmpty()) {
             new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Audio route picker")
-                    .setMessage("No audio output routes reported by the system.")
-                    .setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Audio route picker"))
+                    .setMessage(Loc.t("No audio output routes reported by the system."))
+                    .setPositiveButton(Loc.t("Close"), null).show();
             return;
         }
         String current = currentRouteLabel(a);
@@ -242,13 +243,13 @@ public final class CallTools {
             labels[i] = (isCur ? "\u2713 " : "") + routeLabel(d);
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Audio route picker \u00b7 " + current)
+                .setTitle(Loc.t("Audio route picker \u00b7 ") + current)
                 .setItems(labels, (d, which) -> {
                     AudioDeviceInfo chosen = routes.get(which);
                     boolean ok = selectRoute(a, chosen);
-                    Toast.makeText(a, ok ? ("Route selected: " + routeLabel(chosen)) : "Route change unavailable outside a call", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, ok ? ("Route selected: " + routeLabel(chosen)) : Loc.t("Route change unavailable outside a call"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .show();
     }
 
@@ -260,13 +261,13 @@ public final class CallTools {
         int checked = 0;
         for (int i = 0; i < mins.length; i++) if (mins[i] == cur) checked = i;
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Call sleep timer (BC56)")
+                .setTitle(Loc.t("Call sleep timer (BC56)"))
                 .setSingleChoiceItems(labels, checked, (d, which) -> {
                     Prefs.setInt(Prefs.BC_CALL_SLEEP_MINUTES, mins[which]);
-                    Toast.makeText(a, which == 0 ? "Call sleep timer off" : ("Call sleep timer: " + labels[which]), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, which == 0 ? Loc.t("Call sleep timer off") : ("Call sleep timer: " + labels[which]), Toast.LENGTH_SHORT).show();
                     d.dismiss();
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .show();
     }
 
@@ -317,19 +318,19 @@ public final class CallTools {
                 "Join calls muted (restore on hang-up) \u2014 BC60"
         };
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Call tools")
+                .setTitle(Loc.t("Call tools"))
                 .setMultiChoiceItems(labels, vals, (d, which, isChecked) -> vals[which] = isChecked)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setBool(Prefs.BC_CALL_TIMER, vals[0]);
                     Prefs.setBool(Prefs.BC_CALL_HAPTICS, vals[1]);
                     Prefs.setBool(Prefs.BC_CALL_KEEP_SCREEN_ON, vals[2]);
                     Prefs.setBool(Prefs.BC_CALL_ROUTE_PICKER, vals[3]);
                     Prefs.setBool(Prefs.BC_CALL_COMPACT, vals[4]);
                     Prefs.setBool(Prefs.BC_CALL_JOIN_MUTED, vals[5]);
-                    Toast.makeText(a, "Call tools saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Call tools saved"), Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("Audio routes", (d, w) -> showRoutePicker(a))
-                .setNegativeButton("Close", null)
+                .setNeutralButton(Loc.t("Audio routes"), (d, w) -> showRoutePicker(a))
+                .setNegativeButton(Loc.t("Close"), null)
                 .show();
     }
 
@@ -408,9 +409,9 @@ public final class CallTools {
             int sleepSignal = SLEEP.check(now);
             if (sleepSignal == 1) {
                 if (Prefs.getBool(Prefs.BC_CALL_HAPTICS, false)) haptic(activity, 30L);
-                Toast.makeText(activity, "Call sleep timer: 1 minute remaining", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Call sleep timer: 1 minute remaining"), Toast.LENGTH_SHORT).show();
             } else if (sleepSignal == 2) {
-                Toast.makeText(activity, "Call sleep timer expired", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Call sleep timer expired"), Toast.LENGTH_SHORT).show();
                 tryHangUp(activity);
                 SLEEP.cancel();
             }
@@ -467,15 +468,15 @@ public final class CallTools {
                     bg.setCornerRadius(dp(app, 16f));
                     bg.setStroke(Math.max(1, dp(app, 1f)), 0xFF3A4356);
                     bar.setBackground(bg);
-                    bar.setContentDescription("Call tools bar");
+                    bar.setContentDescription(Loc.t("Call tools bar"));
                     timerView = new TextView(app);
                     timerView.setTextColor(0xFFFFFFFF);
                     timerView.setTextSize(12f);
                     timerView.setPadding(dp(app, 12f), dp(app, 7f), dp(app, 8f), dp(app, 7f));
                     bar.addView(timerView);
                     routeView = new TextView(app);
-                    routeView.setText("Route");
-                    routeView.setContentDescription("Audio route picker");
+                    routeView.setText(Loc.t("Route"));
+                    routeView.setContentDescription(Loc.t("Audio route picker"));
                     routeView.setTextColor(0xFFFFFC00);
                     routeView.setTextSize(12f);
                     routeView.setPadding(dp(app, 8f), dp(app, 7f), dp(app, 8f), dp(app, 7f));
@@ -520,8 +521,8 @@ public final class CallTools {
                 }
                 if (routeView != null) routeView.setVisibility((routeOn && !compact) ? View.VISIBLE : View.GONE);
                 if (compactView != null) {
-                    compactView.setText(compact ? "\u25B8" : "\u25BE");
-                    compactView.setContentDescription(compact ? "Expand call bar" : "Compact call bar");
+                    compactView.setText(compact ? Loc.t("\u25B8") : Loc.t("\u25BE"));
+                    compactView.setContentDescription(compact ? Loc.t("Expand call bar") : Loc.t("Compact call bar"));
                 }
             } catch (Throwable ignored) {
             }

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.Toast;
@@ -124,9 +125,9 @@ public final class StreakPriority {
         final List<Entry> list = prioritize(entries(), now, sn);
         if (list.isEmpty()) {
             new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Streak priority list")
-                    .setMessage("No learned streaks yet. Open the Chat feed so FeedEntry streak metadata can be read.")
-                    .setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Streak priority list"))
+                    .setMessage(Loc.t("No learned streaks yet. Open the Chat feed so FeedEntry streak metadata can be read."))
+                    .setPositiveButton(Loc.t("Close"), null).show();
             return;
         }
         String[] labels = new String[list.size()];
@@ -138,15 +139,15 @@ public final class StreakPriority {
             labels[i] = e.title + (e.count > 0 ? " (" + e.count + ")" : "") + " \u2014 " + state;
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Streak priority list")
+                .setTitle(Loc.t("Streak priority list"))
                 .setItems(labels, (d, which) -> {
                     Entry e = list.get(which);
                     if (snooze(e.conv, 60, System.currentTimeMillis())) {
-                        Toast.makeText(a, "Snoozed " + e.title + " for 1 hour", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(a, Loc.t("Snoozed ") + e.title + Loc.t(" for 1 hour"), Toast.LENGTH_SHORT).show();
                         show(a);
                     }
                 })
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton(Loc.t("Close"), null).show();
     }
 
     public static String runSelfTest(Activity a) {

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.LinearLayout;
@@ -75,9 +76,9 @@ public final class VoiceNoteGuard {
             box.addView(btn);
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Voice-note cancel guard (BC24)")
+                .setTitle(Loc.t("Voice-note cancel guard (BC24)"))
                 .setView(box)
-                .setPositiveButton("Close", null)
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 

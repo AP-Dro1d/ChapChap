@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -193,7 +194,7 @@ public final class AutoSpotlightFilterDialog extends Dialog {
         resetButton.setOnClickListener(v -> {
             AutoSpotlightFilter.reset();
             refresh();
-            Toast.makeText(activity, "Auto Spotlight content filter reset", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Auto Spotlight content filter reset"), Toast.LENGTH_SHORT).show();
         });
         content.addView(resetButton, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 42f)), 0, 0, 0, BC.dp(c, 8f)));
 
@@ -209,7 +210,7 @@ public final class AutoSpotlightFilterDialog extends Dialog {
         if (topicsSummary == null) return;
         Set<String> selected = AutoSpotlightFilter.selectedTopics();
         if (selected.isEmpty()) {
-            topicsSummary.setText("Any topic (none selected)");
+            topicsSummary.setText(Loc.t("Any topic (none selected)"));
         } else {
             StringBuilder sb = new StringBuilder();
             for (AutoSpotlightFilter.Topic t : AutoSpotlightFilter.topics()) {
@@ -220,9 +221,9 @@ public final class AutoSpotlightFilterDialog extends Dialog {
             topicsSummary.setText(sb.toString());
         }
         List<String> inc = AutoSpotlightFilter.includeKeywords();
-        includeSummary.setText(inc.isEmpty() ? "None" : AutoSpotlightFilter.formatKeywords(inc));
+        includeSummary.setText(inc.isEmpty() ? Loc.t("None") : AutoSpotlightFilter.formatKeywords(inc));
         List<String> exc = AutoSpotlightFilter.excludeKeywords();
-        excludeSummary.setText(exc.isEmpty() ? "None" : AutoSpotlightFilter.formatKeywords(exc));
+        excludeSummary.setText(exc.isEmpty() ? Loc.t("None") : AutoSpotlightFilter.formatKeywords(exc));
         refreshing = true;
         try {
             baitSwitch.setChecked(AutoSpotlightFilter.avoidThirstTraps());
@@ -230,7 +231,7 @@ public final class AutoSpotlightFilterDialog extends Dialog {
             refreshing = false;
         }
         if (previewButton != null) {
-            previewButton.setText(previewing ? "Checking snapchat.com/spotlight…" : "Preview trending matches");
+            previewButton.setText(previewing ? Loc.t("Checking snapchat.com/spotlight…") : Loc.t("Preview trending matches"));
             previewButton.setAlpha(previewing ? 0.5f : 1f);
         }
     }
@@ -245,9 +246,9 @@ public final class AutoSpotlightFilterDialog extends Dialog {
             checked[i] = selected.contains(topics.get(i).key);
         }
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Topics to post")
+                .setTitle(Loc.t("Topics to post"))
                 .setMultiChoiceItems(labels, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Set<String> out = new LinkedHashSet<>();
                     for (int i = 0; i < topics.size(); i++) {
                         if (checked[i]) out.add(topics.get(i).key);
@@ -255,11 +256,11 @@ public final class AutoSpotlightFilterDialog extends Dialog {
                     AutoSpotlightFilter.setSelectedTopics(out);
                     refresh();
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear"), (d, w) -> {
                     AutoSpotlightFilter.setSelectedTopics(Collections.emptySet());
                     refresh();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -278,7 +279,7 @@ public final class AutoSpotlightFilterDialog extends Dialog {
         input.setMinLines(3);
         input.setMaxLines(7);
         input.setText(Prefs.getString(key, ""));
-        input.setHint(include ? "e.g. dog, cooking, comedy, #travel" : "e.g. spoiler, onlyfans, #baddie");
+        input.setHint(include ? Loc.t("e.g. dog, cooking, comedy, #travel") : Loc.t("e.g. spoiler, onlyfans, #baddie"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         input.setPadding(BC.dp(activity, 16f), BC.dp(activity, 12f), BC.dp(activity, 16f), BC.dp(activity, 12f));
@@ -286,20 +287,20 @@ public final class AutoSpotlightFilterDialog extends Dialog {
         wrap.setPadding(BC.dp(activity, 12f), BC.dp(activity, 8f), BC.dp(activity, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(include ? "Must include keywords" : "Never post keywords")
+                .setTitle(include ? Loc.t("Must include keywords") : Loc.t("Never post keywords"))
                 .setMessage(include
-                        ? "Video must match any selected topic or one of these keywords. Separate with commas or new lines."
-                        : "Any caption, hashtag, title, creator or username containing one of these keywords is skipped. Separate with commas or new lines.")
+                        ? Loc.t("Video must match any selected topic or one of these keywords. Separate with commas or new lines.")
+                        : Loc.t("Any caption, hashtag, title, creator or username containing one of these keywords is skipped. Separate with commas or new lines."))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(key, input.getText().toString().trim());
                     refresh();
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear"), (d, w) -> {
                     Prefs.setString(key, "");
                     refresh();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -372,9 +373,9 @@ public final class AutoSpotlightFilterDialog extends Dialog {
                 refresh();
                 if (activity != null && !activity.isFinishing()) {
                     new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Trending preview")
-                            .setMessage(msg)
-                            .setPositiveButton("Close", null)
+                            .setTitle(Loc.t("Trending preview"))
+                            .setMessage(Loc.t(msg))
+                            .setPositiveButton(Loc.t("Close"), null)
                             .show();
                 }
             });

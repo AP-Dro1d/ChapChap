@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -159,7 +160,7 @@ public final class AutoSpotlightDialog extends Dialog {
         clearButton.setOnClickListener(v -> {
             AutoSpotlightRunner.clearHistory(activity.getApplicationContext());
             updateUi();
-            Toast.makeText(activity, "Auto Spotlight history cleared", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Auto Spotlight history cleared"), Toast.LENGTH_SHORT).show();
         });
         cadenceRow.addView(intervalButton, BC.margins(BC.lp(0, BC.dp(c, 40f), 1f), 0, 0, BC.dp(c, 8f), 0));
         cadenceRow.addView(clearButton, BC.lp(0, BC.dp(c, 40f), 1f));
@@ -224,7 +225,7 @@ public final class AutoSpotlightDialog extends Dialog {
                 AutoSpotlightScheduler.applyPref(activity.getApplicationContext());
             }
             AutoSpotlightScheduler.scheduleTestIn(activity.getApplicationContext(), 5000L);
-            Toast.makeText(activity, "Real Auto Spotlight alarm armed in 5s", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Real Auto Spotlight alarm armed in 5s"), Toast.LENGTH_SHORT).show();
         });
         actions.addView(runButton, BC.margins(BC.lp(0, BC.dp(c, 42f), 1f), 0, 0, BC.dp(c, 8f), 0));
         actions.addView(alarmButton, BC.lp(0, BC.dp(c, 42f), 1f));
@@ -270,11 +271,11 @@ public final class AutoSpotlightDialog extends Dialog {
     private void showBackgroundLaunchDialog() {
         if (activity == null || activity.isFinishing()) return;
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Allow background launch")
-                .setMessage("Auto Spotlight opens Snapchat's own Spotlight upload screen from the alarm. "
-                        + "Android 15+ needs “Display over other apps” for Snapchat so the background alarm can open it. "
-                        + "SnapTweaks draws no overlay.")
-                .setPositiveButton("Open settings", (d, w) -> {
+                .setTitle(Loc.t("Allow background launch"))
+                .setMessage(Loc.t("Auto Spotlight opens Snapchat's own Spotlight upload screen from the alarm. ")
+                        + Loc.t("Android 15+ needs “Display over other apps” for Snapchat so the background alarm can open it. ")
+                        + Loc.t("SnapTweaks draws no overlay."))
+                .setPositiveButton(Loc.t("Open settings"), (d, w) -> {
                     try {
                         Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                                 Uri.parse("package:" + activity.getPackageName()));
@@ -283,7 +284,7 @@ public final class AutoSpotlightDialog extends Dialog {
                     } catch (Throwable ignored) {
                     }
                 })
-                .setNegativeButton("Later", null)
+                .setNegativeButton(Loc.t("Later"), null)
                 .show();
     }
 
@@ -303,17 +304,17 @@ public final class AutoSpotlightDialog extends Dialog {
     private void showExactAlarmDialog() {
         if (activity == null || activity.isFinishing()) return;
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Allow exact alarms")
-                .setMessage("Auto Spotlight runs every 2–3 minutes. On Android 12+ allow “Alarms & reminders” "
-                        + "so the loop stays on time while the screen is off.")
-                .setPositiveButton("Open settings", (d, w) -> {
+                .setTitle(Loc.t("Allow exact alarms"))
+                .setMessage(Loc.t("Auto Spotlight runs every 2–3 minutes. On Android 12+ allow “Alarms & reminders” ")
+                        + Loc.t("so the loop stays on time while the screen is off."))
+                .setPositiveButton(Loc.t("Open settings"), (d, w) -> {
                     try {
                         Intent i = AutoSnapScheduler.exactAlarmSettingsIntent(activity);
                         if (i != null) activity.startActivity(i);
                     } catch (Throwable ignored) {
                     }
                 })
-                .setNegativeButton("Later", null)
+                .setNegativeButton(Loc.t("Later"), null)
                 .show();
     }
 
@@ -354,7 +355,7 @@ public final class AutoSpotlightDialog extends Dialog {
                 running = false;
                 updateUi();
                 if (activity != null && !activity.isFinishing()) {
-                    Toast.makeText(activity, status, Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, Loc.t(status), Toast.LENGTH_LONG).show();
                 }
             });
         }, "SnapTweaksAutoSpotlightStart").start();
@@ -365,10 +366,10 @@ public final class AutoSpotlightDialog extends Dialog {
         boolean enabled = Prefs.getBool(Prefs.AUTO_SPOTLIGHT_ENABLED, false);
         enableSwitch.setChecked(enabled);
         if (intervalButton != null) {
-            intervalButton.setText("Every " + AutoSpotlightScheduler.getIntervalMinutes() + " min");
+            intervalButton.setText(Loc.t("Every ") + AutoSpotlightScheduler.getIntervalMinutes() + Loc.t(" min"));
         }
         if (runButton != null) {
-            runButton.setText(running || AutoSpotlightRunner.isRunning() ? "Running…" : "Run now");
+            runButton.setText(running || AutoSpotlightRunner.isRunning() ? Loc.t("Running…") : Loc.t("Run now"));
             runButton.setAlpha(running || AutoSpotlightRunner.isRunning() ? 0.5f : 1f);
         }
         if (filterSummaryLabel != null) {
@@ -403,7 +404,7 @@ public final class AutoSpotlightDialog extends Dialog {
         if (logLabel != null) {
             List<String> lines = AutoSpotlightRunner.logLines();
             if (lines.isEmpty()) {
-                logLabel.setText("No runs yet. Trending items with captions are posted as unseen videos; duplicates are skipped.");
+                logLabel.setText(Loc.t("No runs yet. Trending items with captions are posted as unseen videos; duplicates are skipped."));
             } else {
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < lines.size() && i < 10; i++) {

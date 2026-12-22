@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -290,7 +291,7 @@ public final class BC {
 
     public static TextView text(Context c, CharSequence s, float sp, int color, boolean bold) {
         TextView tv = new TextView(c);
-        tv.setText(s);
+        tv.setText(Loc.t(s));
         tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
         tv.setTextColor(color);
         tv.setIncludeFontPadding(false);

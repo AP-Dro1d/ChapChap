@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -248,7 +249,7 @@ public final class ChatFeedIndex {
                     List<Entry> shown = filter(all, mode[0]);
                     list.removeAllViews();
                     int unreadTotal = filter(all, "all").size();
-                    status.setText(unreadTotal + " unread/mentioned recorded \u00b7 showing " + shown.size() + " (" + mode[0] + ")");
+                    status.setText(unreadTotal + Loc.t(" unread/mentioned recorded \u00b7 showing ") + shown.size() + Loc.t(" (") + mode[0] + Loc.t(")"));
                     if (all.isEmpty()) {
                         list.addView(BC.text(c, "No chat rows recorded yet. Open Snapchat's Chat feed once so ChapChap can read the visible row badges, then reopen this inbox.", 12.5f, BC.dim()));
                     } else if (shown.isEmpty()) {
@@ -277,9 +278,9 @@ public final class ChatFeedIndex {
         box.addView(status);
         box.addView(scroll, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 380f)));
         new AlertDialog.Builder(c, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Unread & mentions inbox")
+                .setTitle(Loc.t("Unread & mentions inbox"))
                 .setView(box)
-                .setPositiveButton("Close", null)
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 

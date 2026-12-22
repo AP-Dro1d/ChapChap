@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -262,13 +263,13 @@ public final class ChatFeedTools {
         LinearLayout box = BC.vertical(a);
         box.setPadding(BC.dp(a, 20f), BC.dp(a, 8f), BC.dp(a, 20f), BC.dp(a, 8f));
         final CheckBox only = new CheckBox(a);
-        only.setText("Favourites only in Chat feed");
+        only.setText(Loc.t("Favourites only in Chat feed"));
         only.setTextColor(BC.text());
         only.setTextSize(13.5f);
         only.setChecked(Prefs.getBool(Prefs.BC_FAV_ONLY_FEED, false));
         only.setOnCheckedChangeListener((v, checked) -> {
             Prefs.setBool(Prefs.BC_FAV_ONLY_FEED, checked);
-            Toast.makeText(a, checked ? "Chat feed shows only favourites" : "Chat feed shows all chats again", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, checked ? Loc.t("Chat feed shows only favourites") : Loc.t("Chat feed shows all chats again"), Toast.LENGTH_SHORT).show();
         });
         box.addView(only);
         TextView hint = BC.text(a, "Private local stars, separate from Snapchat pins. Unstarring never changes pin order.", 11.5f, BC.dim());
@@ -300,7 +301,7 @@ public final class ChatFeedTools {
             row.setContentDescription((fav ? "Remove favourite " : "Favourite ") + e.title);
             row.setOnClickListener(v -> {
                 boolean now = toggleFavourite(e.conv, e.title);
-                star.setText(now ? "\u2605" : "\u2606");
+                star.setText(now ? Loc.t("\u2605") : Loc.t("\u2606"));
                 star.setTextColor(now ? BC.accent(a) : BC.dim());
                 row.setContentDescription((now ? "Remove favourite " : "Favourite ") + e.title);
                 Toast.makeText(a, now ? ("Favourited " + e.title) : ("Removed " + e.title + " from favourites"), Toast.LENGTH_SHORT).show();
@@ -310,9 +311,9 @@ public final class ChatFeedTools {
         scroll.addView(list, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         box.addView(scroll, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(a, 360f)));
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Favourite conversations")
+                .setTitle(Loc.t("Favourite conversations"))
                 .setView(box)
-                .setPositiveButton("Close", null)
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 
@@ -347,9 +348,9 @@ public final class ChatFeedTools {
         scroll.addView(list, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         box.addView(scroll, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(a, 360f)));
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Per-chat display profiles")
+                .setTitle(Loc.t("Per-chat display profiles"))
                 .setView(box)
-                .setPositiveButton("Close", null)
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 
@@ -380,13 +381,13 @@ public final class ChatFeedTools {
                     if (onChanged != null) onChanged.run();
                 }, holder, a, e, onChanged);
         AlertDialog dialog = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Display profile")
+                .setTitle(Loc.t("Display profile"))
                 .setView(box)
-                .setPositiveButton("Close", null)
-                .setNeutralButton("Clear override", (d, w) -> {
+                .setPositiveButton(Loc.t("Close"), null)
+                .setNeutralButton(Loc.t("Clear override"), (d, w) -> {
                     clearProfile(e.conv, e.title);
                     if (onChanged != null) onChanged.run();
-                    Toast.makeText(a, "Override cleared; global preferences unchanged", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Override cleared; global preferences unchanged"), Toast.LENGTH_SHORT).show();
                 })
                 .create();
         holder[0] = dialog;

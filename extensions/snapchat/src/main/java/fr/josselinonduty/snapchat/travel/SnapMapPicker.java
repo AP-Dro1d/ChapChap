@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.travel;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -199,7 +200,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         bar.addView(searchIcon, ilp);
 
         searchField = new EditText(c);
-        searchField.setHint("Search place, address or lat, lon");
+        searchField.setHint(Loc.t("Search place, address or lat, lon"));
         searchField.setHintTextColor(TravelStyle.FAINT);
         searchField.setTextColor(TravelStyle.TEXT);
         searchField.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
@@ -261,7 +262,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         header.addView(title, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         FrameLayout closeBtn = new FrameLayout(c);
-        closeBtn.setContentDescription("Close");
+        closeBtn.setContentDescription(Loc.t("Close"));
         closeBtn.setClickable(true);
         GradientDrawable cb = new GradientDrawable();
         cb.setShape(GradientDrawable.OVAL);
@@ -317,7 +318,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         accuracyBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 int meters = progress + 2;
-                accuracyLabel.setText(meters + " m");
+                accuracyLabel.setText(meters + Loc.t(" m"));
                 if (fromUser) LocationSpoofer.setAccuracy(meters);
             }
             @Override public void onStartTrackingTouch(SeekBar seekBar) {}
@@ -395,7 +396,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         speedBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
                 speedKmh = progress + 5;
-                speedLabel.setText("Speed " + speedKmh + " km/h");
+                speedLabel.setText(Loc.t("Speed ") + speedKmh + Loc.t(" km/h"));
                 if (fromUser) LocationSpoofer.setSpeedKmh(speedKmh);
                 refreshRoutesUi();
             }
@@ -509,7 +510,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         List<TravelFavorites.Place> places = TravelFavorites.list();
         if (places.isEmpty()) {
             TextView hint = new TextView(c);
-            hint.setText("★ Save place to pin it here");
+            hint.setText(Loc.t("★ Save place to pin it here"));
             hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
             hint.setTextColor(TravelStyle.FAINT);
             hint.setGravity(Gravity.CENTER_VERTICAL);
@@ -534,7 +535,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
                 chip.setOnClickListener(v -> teleportToPlace(place));
                 chip.setOnLongClickListener(v -> {
                     TravelFavorites.remove(place.name);
-                    Toast.makeText(c, "Removed " + place.name, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(c, Loc.t("Removed ") + place.name, Toast.LENGTH_SHORT).show();
                     refreshFavorites();
                     return true;
                 });
@@ -551,8 +552,8 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         boolean driving = LocationSpoofer.isRouteRunning();
         String live = LocationSpoofer.isEnabled() ? "Spoofing active" : "Live GPS · not spoofing";
         setTextIfChanged(statusText, String.format(Locale.US, "Pin %.5f, %.5f  ·  %s", centerLat, centerLon, live));
-        startButton.setText(startPoint == null ? "Set start" : String.format(Locale.US, "A %.3f, %.3f", startPoint.lat, startPoint.lon));
-        endButton.setText(endPoint == null ? "Set end" : String.format(Locale.US, "B %.3f, %.3f", endPoint.lat, endPoint.lon));
+        startButton.setText(startPoint == null ? Loc.t("Set start") : String.format(Locale.US, "A %.3f, %.3f", startPoint.lat, startPoint.lon));
+        endButton.setText(endPoint == null ? Loc.t("Set end") : String.format(Locale.US, "B %.3f, %.3f", endPoint.lat, endPoint.lon));
         setTextIfChanged(loopChip, loop ? "Loop on" : "Loop off");
         if (loop) {
             loopChip.setBackground(BC.pressable(BC.round(BC.alpha(TravelStyle.ACCENT, 0.28f), BC.dpf(c, 21f),
@@ -611,7 +612,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
     private void doSearch(String raw) {
         final String q = raw == null ? "" : raw.trim();
         if (q.isEmpty()) {
-            Toast.makeText(activity, "Type a place, address or lat, lon", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Type a place, address or lat, lon"), Toast.LENGTH_SHORT).show();
             return;
         }
         hideIme();
@@ -624,7 +625,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
             centerZoom = 15.0;
             haveCenter = true;
             searchField.setText(String.format(Locale.US, "%.5f, %.5f", coords[0], coords[1]));
-            Toast.makeText(activity, "Moved Snap Map to coordinates", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Moved Snap Map to coordinates"), Toast.LENGTH_SHORT).show();
             lastCamKey = "";
             refreshLive();
             if (canvas != null) canvas.invalidate();
@@ -632,14 +633,14 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         }
         final String original = q;
         searchField.setEnabled(false);
-        Toast.makeText(activity, "Searching…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Loc.t("Searching…"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             final TravelGeo.Place place = TravelGeo.geocode(original);
             main.post(() -> {
                 if (!active || searchField == null) return;
                 searchField.setEnabled(true);
                 if (place == null) {
-                    Toast.makeText(activity, "No place found for \"" + original + "\"", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("No place found for \"") + original + Loc.t("\""), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 SnapMapBridge b = rail.bridge();
@@ -651,7 +652,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
                 searchField.setText(place.name);
                 searchField.setSelection(searchField.getText().length());
                 hideIme();
-                Toast.makeText(activity, "Moved Snap Map to " + place.name, Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Moved Snap Map to ") + place.name, Toast.LENGTH_SHORT).show();
                 lastCamKey = "";
                 refreshLive();
                 if (canvas != null) canvas.invalidate();
@@ -664,7 +665,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         if (LocationSpoofer.isEnabled()) return true;
         if (!LocationSpoofer.start()) {
             String err = LocationSpoofer.getLastError();
-            Toast.makeText(activity, err == null || err.isEmpty() ? "Could not start mock location" : err, Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, err == null || err.isEmpty() ? Loc.t("Could not start mock location") : err, Toast.LENGTH_LONG).show();
             return false;
         }
         return true;
@@ -687,7 +688,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         haveCenter = true;
         if (!ensureSpooferStarted()) return;
         LocationSpoofer.setTarget(place.lat, place.lon);
-        Toast.makeText(activity, "Teleported to " + place.name, Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Loc.t("Teleported to ") + place.name, Toast.LENGTH_SHORT).show();
         refreshTeleportUi();
         if (canvas != null) canvas.invalidate();
     }
@@ -695,7 +696,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
     private void useMyGps() {
         LocationSpoofer.LatLng real = LocationSpoofer.getRealLastKnown(activity);
         if (real == null) {
-            Toast.makeText(activity, "No recent real GPS fix yet", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("No recent real GPS fix yet"), Toast.LENGTH_SHORT).show();
             return;
         }
         SnapMapBridge bridge = rail.bridge();
@@ -703,7 +704,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         centerLat = real.lat;
         centerLon = real.lon;
         haveCenter = true;
-        Toast.makeText(activity, "Moved Snap Map to your GPS", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Loc.t("Moved Snap Map to your GPS"), Toast.LENGTH_SHORT).show();
         lastCamKey = "";
         refreshLive();
         if (canvas != null) canvas.invalidate();
@@ -730,7 +731,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         card.addView(title, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         final EditText name = new EditText(c);
-        name.setHint("Place name");
+        name.setHint(Loc.t("Place name"));
         name.setHintTextColor(TravelStyle.FAINT);
         name.setTextColor(TravelStyle.TEXT);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
@@ -742,11 +743,11 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         final Runnable doSave = () -> {
             String nm = name.getText() == null ? "" : name.getText().toString().trim();
             if (nm.isEmpty()) {
-                Toast.makeText(c, "Enter a name", Toast.LENGTH_SHORT).show();
+                Toast.makeText(c, Loc.t("Enter a name"), Toast.LENGTH_SHORT).show();
                 return;
             }
             boolean ok = TravelFavorites.add(nm, centerLat, centerLon);
-            Toast.makeText(c, ok ? "Saved " + nm : "Saved places are full (16)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, ok ? Loc.t("Saved ") + nm : Loc.t("Saved places are full (16)"), Toast.LENGTH_SHORT).show();
             if (ok) {
                 hideIme();
                 refreshFavorites();
@@ -808,7 +809,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
 
     private void setEndPoint() {
         if (startPoint == null) {
-            Toast.makeText(activity, "Move the map and tap Set start first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Move the map and tap Set start first"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (LocationSpoofer.isRouteRunning()) LocationSpoofer.stopRouteDrive();
@@ -845,7 +846,7 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
                 if (!active || seq != fetchSeq) return;
                 routeBusy = false;
                 previewRoute = route;
-                if (fetched == null) Toast.makeText(activity, "OSRM unavailable — using straight line", Toast.LENGTH_SHORT).show();
+                if (fetched == null) Toast.makeText(activity, Loc.t("OSRM unavailable — using straight line"), Toast.LENGTH_SHORT).show();
                 if (thenStart) {
                     startRouteNow();
                 } else {
@@ -859,12 +860,12 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
     private void onRouteAction() {
         if (LocationSpoofer.isRouteRunning()) {
             LocationSpoofer.stopRouteDrive();
-            Toast.makeText(activity, "Route stopped", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Route stopped"), Toast.LENGTH_SHORT).show();
             refreshRoutesUi();
             return;
         }
         if (startPoint == null || endPoint == null) {
-            Toast.makeText(activity, "Pan the map, set a start, then set an end", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Pan the map, set a start, then set an end"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (routeBusy) return;
@@ -882,14 +883,14 @@ public final class SnapMapPicker implements LocationSpoofer.Listener {
         LocationSpoofer.setRoute(previewRoute);
         boolean ok = LocationSpoofer.startRouteDrive(speedKmh, loop);
         if (!ok) {
-            Toast.makeText(activity, "Could not start route", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Could not start route"), Toast.LENGTH_SHORT).show();
             return;
         }
         SnapMapBridge bridge = rail.bridge();
         if (bridge != null && startPoint != null) {
             bridge.moveTo(startPoint.lat, startPoint.lon, Math.max(13.0, Math.min(15.5, centerZoom)));
         }
-        Toast.makeText(activity, "Route started at " + speedKmh + " km/h", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, Loc.t("Route started at ") + speedKmh + Loc.t(" km/h"), Toast.LENGTH_SHORT).show();
         refreshRoutesUi();
         if (canvas != null) canvas.invalidate();
     }

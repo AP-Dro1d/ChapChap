@@ -1099,6 +1099,16 @@ val feature_theme_mode = featureChoicePatch(
     choiceValues = mapOf("Light" to "0", "Dark" to "1", "AMOLED" to "2"),
 )
 
+val feature_app_language = featureChoicePatch(
+    name = "Panel language",
+    description = "Language for ChapChap menus, feature titles, tool dialogs and messages (English / Türkçe)",
+    owner = snapTweaksCorePatch,
+    prefKey = "app_language",
+    defaultStored = "0",
+    optionTitle = "Panel language",
+    choiceValues = mapOf("English" to "0", "Türkçe" to "1"),
+)
+
 val feature_accent = featureChoicePatch(
     name = "Accent color",
     description = "Accent for switches, chips and highlights",

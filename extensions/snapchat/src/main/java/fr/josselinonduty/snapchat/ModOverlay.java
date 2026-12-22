@@ -85,6 +85,10 @@ public final class ModOverlay implements Application.ActivityLifecycleCallbacks 
         Prefs.init(app);
         FeatureFlags.load(app);
         try {
+            fr.josselinonduty.snapchat.Loc.syncAppLocale(app);
+        } catch (Throwable ignored) {
+        }
+        try {
             fr.josselinonduty.snapchat.tools.SafeMode.onProcessStart((Application) app);
         } catch (Throwable ignored) {
         }
@@ -143,6 +147,12 @@ public final class ModOverlay implements Application.ActivityLifecycleCallbacks 
 
     private static void onPrefChanged(String key) {
         if (key == null) return;
+        if (Prefs.APP_LANGUAGE.equals(key)) {
+            try {
+                fr.josselinonduty.snapchat.Loc.syncAppLocale(appContext);
+            } catch (Throwable ignored) {
+            }
+        }
         if (Prefs.APP_NIGHT_MODE.equals(key)) {
             try {
                 fr.josselinonduty.snapchat.filter.AppearanceMode.apply(appContext, Prefs.getInt(Prefs.APP_NIGHT_MODE, 0));

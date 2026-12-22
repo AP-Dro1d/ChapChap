@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -146,7 +147,7 @@ public final class VaultBrowserDialog extends Dialog {
 
         LinearLayout tools = Ui.horizontal(c);
         searchField = new EditText(c);
-        searchField.setHint("Search name or type (photo, video, audio, file)");
+        searchField.setHint(Loc.t("Search name or type (photo, video, audio, file)"));
         searchField.setSingleLine(true);
         searchField.setTextSize(13f);
         searchField.setTextColor(Ui.textPrimary(c));
@@ -209,7 +210,7 @@ public final class VaultBrowserDialog extends Dialog {
     private void reload() {
         if (loading) return;
         loading = true;
-        status.setText("Reading SnapVault…");
+        status.setText(Loc.t("Reading SnapVault…"));
         listBox.removeAllViews();
         io.execute(() -> {
             final List<Item> items = queryItems();
@@ -368,7 +369,7 @@ public final class VaultBrowserDialog extends Dialog {
         int favCount = 0;
         for (Item item : allItems) if (VaultTools.isFavourite(item.favKey)) favCount++;
         if (allItems.isEmpty()) {
-            status.setText("No SnapVault items yet");
+            status.setText(Loc.t("No SnapVault items yet"));
             TextView empty = Ui.text(c, "Nothing saved yet.\n\nEnable Auto-save received media in Home (or download a link with Link Vault) and new photos, videos and files will appear here.", 13f, Ui.textSecondary(c), 0);
             empty.setLineSpacing(Ui.dpf(c, 3f), 1.1f);
             empty.setPadding(Ui.dp(c, 6f), Ui.dp(c, 18f), Ui.dp(c, 6f), Ui.dp(c, 18f));
@@ -377,8 +378,8 @@ public final class VaultBrowserDialog extends Dialog {
         }
         List<Item> items = filteredItems();
         if (items.isEmpty()) {
-            status.setText(allItems.size() + " items · " + favCount + " favourite" + (favCount == 1 ? "" : "s")
-                    + " · no item matches this filter/search");
+            status.setText(allItems.size() + Loc.t(" items · ") + favCount + Loc.t(" favourite") + (favCount == 1 ? "" : "s")
+                    + Loc.t(" · no item matches this filter/search"));
             TextView empty = Ui.text(c, "No SnapVault item matches this filter or search.", 13f, Ui.textSecondary(c), 0);
             empty.setPadding(Ui.dp(c, 6f), Ui.dp(c, 18f), Ui.dp(c, 6f), Ui.dp(c, 18f));
             listBox.addView(empty, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -387,8 +388,8 @@ public final class VaultBrowserDialog extends Dialog {
         long total = 0;
         for (Item item : items) total += Math.max(0L, item.size);
         status.setText(items.size() + (items.size() == 1 ? " item · " : " items · ") + CacheCleaner.formatBytes(total)
-                + " · " + favCount + " favourite" + (favCount == 1 ? "" : "s")
-                + "  ·  Tap to open, ★ to favourite, long-press for more");
+                + Loc.t(" · ") + favCount + Loc.t(" favourite") + (favCount == 1 ? "" : "s")
+                + Loc.t("  ·  Tap to open, ★ to favourite, long-press for more"));
 
         SimpleDateFormat fmt = new SimpleDateFormat("MMM d, HH:mm", Locale.US);
         int thumbLimit = Math.min(items.size(), 60);
@@ -426,12 +427,12 @@ public final class VaultBrowserDialog extends Dialog {
             final boolean fav = VaultTools.isFavourite(item.favKey);
             TextView star = Ui.text(c, fav ? "\u2605" : "\u2606", 21f, fav ? Ui.accent(c) : Ui.textSecondary(c), 0);
             star.setGravity(Gravity.CENTER);
-            star.setContentDescription(fav ? "Remove favourite " + item.name : "Favourite " + item.name);
+            star.setContentDescription(fav ? Loc.t("Remove favourite ") + item.name : Loc.t("Favourite ") + item.name);
             star.setPadding(Ui.dp(c, 6f), 0, Ui.dp(c, 6f), 0);
             star.setClickable(true);
             star.setOnClickListener(v -> {
                 boolean now = VaultTools.toggleFavourite(item.favKey);
-                Toast.makeText(activity, now ? "Added to favourites (original kept)" : "Removed from favourites (file kept)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, now ? Loc.t("Added to favourites (original kept)") : Loc.t("Removed from favourites (file kept)"), Toast.LENGTH_SHORT).show();
                 renderFiltered();
             });
             row.addView(star, Ui.lp(Ui.dp(c, 34f), Ui.dp(c, 40f)));
@@ -483,7 +484,7 @@ public final class VaultBrowserDialog extends Dialog {
     private void openItem(Item item) {
         if (item != null && item.audio) {
             VaultAudioPlayer.play(activity.getApplicationContext(), item.uri, item.name);
-            Toast.makeText(activity, "Playing saved audio \u00b7 mini player controls", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Playing saved audio \u00b7 mini player controls"), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -492,7 +493,7 @@ public final class VaultBrowserDialog extends Dialog {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(intent);
         } catch (Throwable t) {
-            Toast.makeText(activity, "No app can open this file", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("No app can open this file"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -504,7 +505,7 @@ public final class VaultBrowserDialog extends Dialog {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(Intent.createChooser(intent, "Share " + item.name));
         } catch (Throwable t) {
-            Toast.makeText(activity, "Sharing failed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Sharing failed"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -527,12 +528,12 @@ public final class VaultBrowserDialog extends Dialog {
                 if (m != null) { labels[at] = m; keys[at] = m; at++; }
             }
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(item.name)
+                    .setTitle(Loc.t(item.name))
                     .setItems(labels, (d, which) -> {
                         String key = keys[which];
                         if (key.endsWith("favourites")) {
                             boolean now = VaultTools.toggleFavourite(item.favKey);
-                            Toast.makeText(activity, now ? "Added to favourites (original kept)" : "Removed from favourites (file kept)", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(activity, now ? Loc.t("Added to favourites (original kept)") : Loc.t("Removed from favourites (file kept)"), Toast.LENGTH_SHORT).show();
                             renderFiltered();
                         } else if ("Details".equals(key)) {
                             showItemDetails(item);
@@ -544,7 +545,7 @@ public final class VaultBrowserDialog extends Dialog {
                             confirmDelete(item);
                         }
                     })
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
         } catch (Throwable ignored) {
         }
@@ -587,10 +588,10 @@ public final class VaultBrowserDialog extends Dialog {
                     + "\nURI: " + item.favKey
                     + (item.image ? "\n\nEligible actions: Details, Edit copy, Share" : "\n\nEligible actions: Details, Share");
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Media details")
-                    .setMessage(body)
-                    .setPositiveButton("Close", null)
-                    .setNeutralButton("Edit copy", item.image ? (d, w) -> editCopy(item) : null)
+                    .setTitle(Loc.t("Media details"))
+                    .setMessage(Loc.t(body))
+                    .setPositiveButton(Loc.t("Close"), null)
+                    .setNeutralButton(Loc.t("Edit copy"), item.image ? (d, w) -> editCopy(item) : null)
                     .show();
         } catch (Throwable ignored) {
         }
@@ -599,7 +600,7 @@ public final class VaultBrowserDialog extends Dialog {
     /** BC43: only offered for image items; opens the non-destructive editor on a copy. */
     private void editCopy(final Item item) {
         if (item == null || !item.image) {
-            Toast.makeText(activity, "Edit copy is only available for photos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Edit copy is only available for photos"), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -608,17 +609,17 @@ public final class VaultBrowserDialog extends Dialog {
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             activity.startActivity(intent);
         } catch (Throwable t) {
-            Toast.makeText(activity, "Could not open editor", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Could not open editor"), Toast.LENGTH_SHORT).show();
         }
     }
 
     private void confirmDelete(final Item item) {
         try {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Delete from SnapVault?")
-                    .setMessage(item.name + "\n\nThis removes the saved copy from your gallery. The original snap in Snapchat is not affected.")
-                    .setPositiveButton("Delete", (d, w) -> deleteItem(item))
-                    .setNegativeButton("Cancel", null)
+                    .setTitle(Loc.t("Delete from SnapVault?"))
+                    .setMessage(item.name + Loc.t("\n\nThis removes the saved copy from your gallery. The original snap in Snapchat is not affected."))
+                    .setPositiveButton(Loc.t("Delete"), (d, w) -> deleteItem(item))
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
         } catch (Throwable ignored) {
         }
@@ -643,11 +644,11 @@ public final class VaultBrowserDialog extends Dialog {
                 if (!isShowing()) return;
                 if (count > 0) {
                     try { VaultAudioPlayer.stopIfUri(item.uri); } catch (Throwable ignored) {}
-                    Toast.makeText(activity, "Deleted from SnapVault", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Deleted from SnapVault"), Toast.LENGTH_SHORT).show();
                     if (onDeleted != null) onDeleted.run();
                     else reload();
                 } else {
-                    Toast.makeText(activity, "Could not delete" + (err == null ? "" : " (" + err + ")"), Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, Loc.t("Could not delete") + (err == null ? "" : " (" + err + ")"), Toast.LENGTH_LONG).show();
                 }
             });
         });
@@ -658,11 +659,11 @@ public final class VaultBrowserDialog extends Dialog {
     private void reviewDuplicates() {
         if (loading) return;
         if (allItems.isEmpty()) {
-            Toast.makeText(activity, "No SnapVault items to scan", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("No SnapVault items to scan"), Toast.LENGTH_SHORT).show();
             return;
         }
         final List<Item> snapshot = new ArrayList<>(allItems);
-        status.setText("Hashing " + snapshot.size() + " SnapVault items for exact-duplicate review…");
+        status.setText(Loc.t("Hashing ") + snapshot.size() + Loc.t(" SnapVault items for exact-duplicate review…"));
         io.execute(() -> {
             final List<VaultTools.HashItem> hashed = new ArrayList<>();
             final Map<String, Item> byKey = new HashMap<>();
@@ -684,7 +685,7 @@ public final class VaultBrowserDialog extends Dialog {
             final int scanned = snapshot.size();
             main.post(() -> {
                 if (!isShowing()) return;
-                status.setText(scanned + " items scanned · " + groups.size() + " duplicate group" + (groups.size() == 1 ? "" : "s"));
+                status.setText(scanned + Loc.t(" items scanned · ") + groups.size() + Loc.t(" duplicate group") + (groups.size() == 1 ? "" : "s"));
                 showDuplicates(groups, byKey, scanned);
             });
         });
@@ -743,33 +744,33 @@ public final class VaultBrowserDialog extends Dialog {
         }
         scroll.addView(box, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         duplicatesDialog = new AlertDialog.Builder(c, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("SnapVault duplicate review")
+                .setTitle(Loc.t("SnapVault duplicate review"))
                 .setView(scroll)
-                .setNegativeButton("Close", null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .show();
     }
 
     private void confirmDuplicateRemoval(final VaultTools.HashItem entry, final Item item, final int groupSize) {
         if (!VaultTools.canRemoveCopy(groupSize)) {
-            Toast.makeText(activity, "At least one copy must stay in SnapVault", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("At least one copy must stay in SnapVault"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (item == null) {
-            Toast.makeText(activity, "This copy is no longer available", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("This copy is no longer available"), Toast.LENGTH_SHORT).show();
             return;
         }
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Remove this copy?")
-                .setMessage(entry.name + "\n" + CacheCleaner.formatBytes(Math.max(0L, entry.size))
-                        + "\n\n" + entry.detail + "\n\nOnly this saved copy is removed. At least one identical copy stays in SnapVault.")
-                .setPositiveButton("Remove copy", (d, w) -> deleteItem(item, () -> {
+                .setTitle(Loc.t("Remove this copy?"))
+                .setMessage(entry.name + Loc.t("\n") + CacheCleaner.formatBytes(Math.max(0L, entry.size))
+                        + Loc.t("\n\n") + entry.detail + Loc.t("\n\nOnly this saved copy is removed. At least one identical copy stays in SnapVault."))
+                .setPositiveButton(Loc.t("Remove copy"), (d, w) -> deleteItem(item, () -> {
                     if (duplicatesDialog != null) {
                         try { duplicatesDialog.dismiss(); } catch (Throwable ignored) {}
                     }
                     reviewAfterReload = true;
                     reload();
                 }))
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.ContentValues;
@@ -311,7 +312,7 @@ public final class DeletedItems {
         row.setFocusable(true);
         row.setBackground(BC.pressable(new ColorDrawable(0x00000000), BC.alpha(0xFFFFFFFF, 0.10f)));
         row.setPadding(dp(activity, 14f), dp(activity, 14f), dp(activity, 14f), dp(activity, 14f));
-        row.setContentDescription(label);
+        row.setContentDescription(Loc.t(label));
         View icon = new IconView(activity, glyph, 22, BC.text());
         LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(dp(activity, 26f), dp(activity, 26f));
         ilp.rightMargin = dp(activity, 14f);
@@ -901,7 +902,7 @@ public final class DeletedItems {
 
         View eye = new EyeOffView(c, dp(c, 14f), BC.dim());
         eye.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        eye.setContentDescription(null);
+        eye.setContentDescription(Loc.t(null));
         eye.setOnClickListener(v -> openFeatureSettings(c));
         row.addView(eye, new LinearLayout.LayoutParams(dp(c, 16f), dp(c, 18f)));
 
@@ -973,13 +974,13 @@ public final class DeletedItems {
 
         if (!expanded) {
             TextView toggle = new TextView(c);
-            toggle.setText("Edited \u00b7 " + history.size() + (history.size() == 1 ? " earlier version" : " earlier versions"));
+            toggle.setText(Loc.t("Edited \u00b7 ") + history.size() + (history.size() == 1 ? " earlier version" : " earlier versions"));
             toggle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
             toggle.setTextColor(BC.dim());
             toggle.setTypeface(BC.typeface(c, false));
             toggle.setIncludeFontPadding(false);
             toggle.setPadding(0, dp(c, 2f), 0, dp(c, 2f));
-            toggle.setContentDescription("Show earlier versions");
+            toggle.setContentDescription(Loc.t("Show earlier versions"));
             toggle.setOnClickListener(v -> {
                 if (forceExpanded) return;
                 EXPANDED.add(key);
@@ -1014,7 +1015,7 @@ public final class DeletedItems {
         quote.setAlpha(0.78f);
         box.addView(quote);
         TextView remove = new TextView(c);
-        remove.setText("Remove edit history");
+        remove.setText(Loc.t("Remove edit history"));
         remove.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
         remove.setTextColor(BC.accent(c));
         remove.setTypeface(BC.typeface(c, false));
@@ -1147,7 +1148,7 @@ public final class DeletedItems {
                 }
                 image.setImageBitmap(bmp);
             }
-            image.setContentDescription("Saved copy" + (video ? " video" : " photo"));
+            image.setContentDescription(Loc.t("Saved copy") + (video ? " video" : " photo"));
             card.addView(image, new LinearLayout.LayoutParams(thumb, thumb));
             if (video) {
                 FrameLayout overlay = new FrameLayout(c);
@@ -1211,7 +1212,7 @@ public final class DeletedItems {
         subView.setPadding(0, dp(c, 3f), 0, 0);
         texts.addView(subView);
         card.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        card.setContentDescription(title + ", " + (saved ? "Saved copy" : "No saved copy"));
+        card.setContentDescription(title + Loc.t(", ") + (saved ? "Saved copy" : "No saved copy"));
         return card;
     }
 
@@ -1300,7 +1301,7 @@ public final class DeletedItems {
         try {
             Bitmap bmp = synthetic ? syntheticSavedBitmap(view) : loadLocalThumb(view, path, dp(view, 420f), false);
             if (bmp == null) {
-                Toast.makeText(view, "Saved copy is no longer available", Toast.LENGTH_SHORT).show();
+                Toast.makeText(view, Loc.t("Saved copy is no longer available"), Toast.LENGTH_SHORT).show();
                 return;
             }
             Dialog d = new Dialog(view);
@@ -1312,10 +1313,10 @@ public final class DeletedItems {
             iv.setAdjustViewBounds(true);
             iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
             iv.setImageBitmap(bmp);
-            iv.setContentDescription("Saved copy");
+            iv.setContentDescription(Loc.t("Saved copy"));
             box.addView(iv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView label = new TextView(view);
-            label.setText("Saved copy");
+            label.setText(Loc.t("Saved copy"));
             label.setTextColor(BC.dim());
             label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             label.setPadding(0, dp(view, 8f), 0, 0);
@@ -1324,22 +1325,22 @@ public final class DeletedItems {
             d.show();
         } catch (Throwable t) {
             Log.w(TAG, "saved copy open failed: " + t);
-            Toast.makeText(view, "Could not open saved copy", Toast.LENGTH_SHORT).show();
+            Toast.makeText(view, Loc.t("Could not open saved copy"), Toast.LENGTH_SHORT).show();
         }
     }
 
     private static void playSavedVideo(Context c, LinearLayout card, Record rec, boolean synthetic, ImageView image, String path) {
         if (synthetic) {
-            Toast.makeText(c, "Preview: saved video plays only after tap", Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, Loc.t("Preview: saved video plays only after tap"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (path == null || path.trim().isEmpty()) {
-            Toast.makeText(c, "Saved copy is no longer available", Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, Loc.t("Saved copy is no longer available"), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
             final VideoView video = new VideoView(c);
-            video.setContentDescription("Saved copy video, playing");
+            video.setContentDescription(Loc.t("Saved copy video, playing"));
             LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(Math.max(image.getWidth(), dp(c, 150f)), Math.max(image.getHeight(), dp(c, 150f)));
             card.addView(video, 0, vlp);
             image.setVisibility(View.GONE);
@@ -1356,7 +1357,7 @@ public final class DeletedItems {
             video.setOnErrorListener((mp, what, extra) -> {
                 try { card.removeView(video); } catch (Throwable ignored) {}
                 image.setVisibility(View.VISIBLE);
-                Toast.makeText(c, "Could not play saved video", Toast.LENGTH_SHORT).show();
+                Toast.makeText(c, Loc.t("Could not play saved video"), Toast.LENGTH_SHORT).show();
                 return true;
             });
             video.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
@@ -1366,7 +1367,7 @@ public final class DeletedItems {
                 }
             });
         } catch (Throwable t) {
-            Toast.makeText(c, "Could not play saved video", Toast.LENGTH_SHORT).show();
+            Toast.makeText(c, Loc.t("Could not play saved video"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -2037,7 +2038,7 @@ public final class DeletedItems {
 
         if (Prefs.getBool(Prefs.APP_LOCK, false)) {
             TextView locked = new TextView(c);
-            locked.setText("Preview hidden while App Lock is on");
+            locked.setText(Loc.t("Preview hidden while App Lock is on"));
             locked.setTextColor(BC.dim());
             locked.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             locked.setPadding(dp(c, 8f), dp(c, 16f), dp(c, 8f), dp(c, 16f));
@@ -2112,7 +2113,7 @@ public final class DeletedItems {
         col.addView(bubble);
         if (edited) {
             TextView mark = new TextView(c);
-            mark.setText("Edited");
+            mark.setText(Loc.t("Edited"));
             mark.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
             mark.setTextColor(BC.dim());
             mark.setPadding(0, dp(c, 2f), 0, 0);
@@ -2120,7 +2121,7 @@ public final class DeletedItems {
         }
         if (deleted) {
             View footer = buildFooter(c, "chat", () -> {
-                try { Toast.makeText(c, "Preview: Dismiss is local-only", Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) {}
+                try { Toast.makeText(c, Loc.t("Preview: Dismiss is local-only"), Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) {}
             });
             col.addView(footer);
         }
@@ -2148,7 +2149,7 @@ public final class DeletedItems {
         lp.gravity = Gravity.START;
         outer.addView(card, lp);
         View footer = buildFooter(c, kind, () -> {
-            try { Toast.makeText(c, "Preview: Dismiss is local-only", Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) {}
+            try { Toast.makeText(c, Loc.t("Preview: Dismiss is local-only"), Toast.LENGTH_SHORT).show(); } catch (Throwable ignored) {}
         });
         outer.addView(footer);
         return outer;

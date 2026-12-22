@@ -10,7 +10,8 @@
   <a href="https://github.com/AP-Dro1d/ChapChap/releases/latest"><img src="https://img.shields.io/github/v/release/AP-Dro1d/ChapChap?include_prereleases&style=flat&label=release&color=6366f1" alt="Latest release" /></a>
   <a href="https://github.com/AP-Dro1d/ChapChap/tree/dev"><img src="https://img.shields.io/badge/channel-dev%20pre--release-f59e0b?style=flat" alt="Development pre-release" /></a>
   <a href="PATCHES.md"><img src="https://img.shields.io/badge/Snapchat-14.37.0.56%20%7C%2014.33.1.0-FFFC00?style=flat&logo=snapchat&logoColor=black" alt="Snapchat 14.37.0.56 and 14.33.1.0" /></a>
-  <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-438%20patches%20%C2%B7%20417%20options-10b981?style=flat" alt="438 Morphe patches and 417 options" /></a>
+  <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-439%20patches%20%C2%B7%20418%20options-10b981?style=flat" alt="439 Morphe patches and 418 options" /></a>
+  <a href="#features"><img src="https://img.shields.io/badge/UI%20languages-English%20%7C%20T%C3%BCrk%C3%A7e-0ea5e9?style=flat" alt="Panel UI in English and Turkish" /></a>
   <a href="morphe-signing.pub"><img src="https://img.shields.io/badge/release%20signing-MorpheSig1%20Ed25519-475569?style=flat" alt="MorpheSig1 Ed25519 signed releases" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-475569?style=flat" alt="License GPL-3.0" /></a>
 </p>
@@ -54,23 +55,24 @@ Each release is built by the `Release` GitHub Action, signed with **MorpheSig1 (
 
 | Category | Highlights |
 | :--- | :--- |
-| **Hub & Presets** | Bettercord-style SnapTweaks hub: collapsible categories, typo-tolerant search, **Jump** quick switcher, pinned favourites, recent history, 12 built-in **Presets** (Essentials, Clean Chat, Performance, Ghost Privacy, AMOLED Aurora, etc.) with preview and undo, welcome onboarding card, panel wallpaper gradients, in-app branding, and performance mode. |
+| **Hub & Presets** | Bettercord-style SnapTweaks hub: collapsible categories, typo-tolerant search, **Jump** quick switcher, pinned favourites, recent history, 12 built-in **Presets** (Essentials, Clean Chat, Performance, Ghost Privacy, AMOLED Aurora, etc.) with preview and undo, welcome onboarding card, panel wallpaper gradients, in-app branding, performance mode, and **English / Türkçe interface language** (Language row on the hub, Quick Jump, System & diagnostics, and the standalone **Panel language** patch). |
+| **Language (English / Türkçe)** | The Language picker on the hub (and the **Panel language** feature patch) translates the **entire app**, not only the patch menu: Android 13+ per-app locale (`LocaleManager`) switches Snapchat itself to its bundled official Turkish resources (chat list, camera home, menus, settings, action sheets, prompts), while ChapChap's own UI, injected rows, dialogs, toasts and native menu entries switch through the 4,259-entry English→Turkish dictionary. Switching is instant, applies on both `en` and `tr` directions, survives restarts, and legacy Android falls back to app locale configuration. Machine-assisted ChapChap strings can be corrected via PRs. |
 | **Themes & Branding** | Light / Dark / AMOLED, 8 accents, Material You 3, custom JSON theme, **6 panel wallpapers**, in-app hub title/subtitle branding, icon-pack preview, liquid-glass tab switcher, optional black Spotlight bars, Snapchat app-theme presets, and Snapchat-native UI tokens. |
 | **Messaging & Privacy** | Deleted Chats & Snaps presentation (inline/edit history/highlight style), persistent drafts, live character counter, expanded writer, quick replies, macros, text transforms, translation, ghost receipts/saves/typing/presence, screen shield, keyword highlights, spoiler word filter, quiet hours, message bookmarks, reminders, pinned conversations, local friend notes, and a confirmed **Link shortener** (is.gd / TinyURL). |
 | **Media & Vault** | SnapVault auto-save (photo/video/audio), favourites, duplicate review, audio mini-player, photo Snap composer with built-in image editor, attachment compression, private upload names, full-quality option, profile picture and chat wallpaper downloaders, **local TXT + offline HTML chat transcript export**, and a **Reverse image search** launcher (Google Lens, TinEye, SauceNAO, Yandex). |
 | **Travel & Automation** | Fake Traveler mock GPS with Valdi Snap Map right-rail button, teleport, saved places, OSRM routes, schedules, instant reset; Auto Spotlight, Auto Snap, Auto Streak, scheduled native sender, auto-reply/read/open, and auto-delete controls. |
 | **Safety & Diagnostics** | AppLock PIN, friend/group/call guards, **crash-loop safe mode**, Pause all, settings JSON backup/import, **Troubleshooting report** (dynamic Snapchat version, hook flags, manifest patch defaults, memory), **Raw data inspector** (copyable redacted local JSON), startup & memory report, cache cleaner, clear manual account backup/restore, and registry coverage audit. |
 
-[**Browse all 438 patches and 417 options (`PATCHES.md`)**](PATCHES.md) — complete auto-generated table with descriptions, defaults, choices and option details. Every `FeatureRegistry` toggle/choice plus every UI-label hide rule is a separate selectable Morphe patch. The 409-entry baseline inventory is tracked in [`REGISTRY_COVERAGE.md`](REGISTRY_COVERAGE.md) and [`CHAPCHAP_LEDGER.md`](CHAPCHAP_LEDGER.md).
+[**Browse all 439 patches and 418 options (`PATCHES.md`)**](PATCHES.md) — complete auto-generated table with descriptions, defaults, choices and option details. Every `FeatureRegistry` toggle/choice plus every UI-label hide rule is a separate selectable Morphe patch. The 409-entry baseline inventory is tracked in [`REGISTRY_COVERAGE.md`](REGISTRY_COVERAGE.md) and [`CHAPCHAP_LEDGER.md`](CHAPCHAP_LEDGER.md).
 
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0-dev.9](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.9)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**438 patches** · **417 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.0-dev.9](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.9)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**439 patches** · **418 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Options | Version | Package |
 |---|---|---|---|---|---|
-| 1 | [**Snapchat**](PATCHES.md#snapchat-comsnapchatandroid) | 438 | 417 | `14.37.0.56`, `14.33.1.0` | [`com.snapchat.android`](https://play.google.com/store/apps/details?id=com.snapchat.android) |
+| 1 | [**Snapchat**](PATCHES.md#snapchat-comsnapchatandroid) | 439 | 418 | `14.37.0.56`, `14.33.1.0` | [`com.snapchat.android`](https://play.google.com/store/apps/details?id=com.snapchat.android) |
 <!-- PATCHES_END -->
 
 ## Reference & Troubleshooting

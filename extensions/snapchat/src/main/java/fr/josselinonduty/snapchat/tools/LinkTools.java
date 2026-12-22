@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -244,23 +245,23 @@ public final class LinkTools {
         LinearLayout box = BC.vertical(a);
         box.setPadding(28, 16, 28, 8);
         final CheckBox labels = new CheckBox(a);
-        labels.setText("Show destination hostname when label differs (BC50)");
+        labels.setText(Loc.t("Show destination hostname when label differs (BC50)"));
         labels.setChecked(Prefs.getBool(Prefs.BC_LINK_LABELS, true));
         box.addView(labels);
         final CheckBox previews = new CheckBox(a);
-        previews.setText("Allow local link preview controls (BC49)");
+        previews.setText(Loc.t("Allow local link preview controls (BC49)"));
         previews.setChecked(Prefs.getBool(Prefs.BC_LINK_PREVIEWS, true));
         box.addView(previews);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Link controls")
+                .setTitle(Loc.t("Link controls"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setBool(Prefs.BC_LINK_LABELS, labels.isChecked());
                     Prefs.setBool(Prefs.BC_LINK_PREVIEWS, previews.isChecked());
-                    Toast.makeText(a, "Link controls saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Link controls saved"), Toast.LENGTH_SHORT).show();
                     try { MessageTools.refreshLiveChat(); } catch (Throwable ignored) {}
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     public static void showLinkPreview(final Activity a, final String url) {
@@ -269,16 +270,16 @@ public final class LinkTools {
         final String host = hostOf(url);
         final String[] stateText = {st.previewVisible ? ("Local preview: " + (host.isEmpty() ? "link" : host)) : "Preview removed (original URL retained)"};
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Link preview")
-                .setMessage("Destination: " + (host.isEmpty() ? "unavailable" : host) + "\n" + url + "\n\n" + stateText[0] + "\nNothing is sent or opened from here.")
-                .setPositiveButton("Retry preview", (d, w) -> {
-                    if (st.retry()) Toast.makeText(a, "Local preview retried", Toast.LENGTH_SHORT).show();
+                .setTitle(Loc.t("Link preview"))
+                .setMessage(Loc.t("Destination: ") + (host.isEmpty() ? "unavailable" : host) + Loc.t("\n") + url + Loc.t("\n\n") + stateText[0] + Loc.t("\nNothing is sent or opened from here."))
+                .setPositiveButton(Loc.t("Retry preview"), (d, w) -> {
+                    if (st.retry()) Toast.makeText(a, Loc.t("Local preview retried"), Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("Remove preview", (d, w) -> {
+                .setNeutralButton(Loc.t("Remove preview"), (d, w) -> {
                     st.remove();
-                    Toast.makeText(a, "Preview removed; original URL retained", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Preview removed; original URL retained"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     public static String runSelfTest(Context c) {

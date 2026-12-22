@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -87,42 +88,42 @@ public final class QuietHours {
         LinearLayout box = BC.vertical(a);
         box.setPadding(28, 16, 28, 8);
         final CheckBox enabled = new CheckBox(a);
-        enabled.setText("Enable local quiet hours");
+        enabled.setText(Loc.t("Enable local quiet hours"));
         enabled.setChecked(Prefs.getBool(Prefs.BC_QUIET_ENABLED, false));
         box.addView(enabled);
         final EditText start = new EditText(a);
-        start.setHint("Start HH:mm (e.g. 22:00)");
+        start.setHint(Loc.t("Start HH:mm (e.g. 22:00)"));
         start.setText(Prefs.getString(Prefs.BC_QUIET_START, "22:00"));
         start.setTextColor(BC.text()); start.setHintTextColor(BC.dim());
         box.addView(start);
         final EditText end = new EditText(a);
-        end.setHint("End HH:mm (e.g. 07:00)");
+        end.setHint(Loc.t("End HH:mm (e.g. 07:00)"));
         end.setText(Prefs.getString(Prefs.BC_QUIET_END, "07:00"));
         end.setTextColor(BC.text()); end.setHintTextColor(BC.dim());
         box.addView(end);
         final CheckBox important = new CheckBox(a);
-        important.setText("Allow important reminders during quiet hours");
+        important.setText(Loc.t("Allow important reminders during quiet hours"));
         important.setChecked(Prefs.getBool(Prefs.BC_QUIET_IMPORTANT, true));
         box.addView(important);
         TextView help = BC.text(a, "Schedule may cross midnight. Only local ChapChap reminders consult this window; public presence and Snapchat notifications are unchanged.", 11.5f, BC.dim());
         box.addView(help);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Quiet hours")
+                .setTitle(Loc.t("Quiet hours"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     int s = parseMinutes(start.getText().toString(), -1);
                     int e = parseMinutes(end.getText().toString(), -1);
                     if (s < 0 || e < 0) {
-                        Toast.makeText(a, "Use HH:mm, e.g. 22:00 and 07:00", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(a, Loc.t("Use HH:mm, e.g. 22:00 and 07:00"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     Prefs.setBool(Prefs.BC_QUIET_ENABLED, enabled.isChecked());
                     Prefs.setString(Prefs.BC_QUIET_START, formatMinutes(s));
                     Prefs.setString(Prefs.BC_QUIET_END, formatMinutes(e));
                     Prefs.setBool(Prefs.BC_QUIET_IMPORTANT, important.isChecked());
-                    Toast.makeText(a, "Quiet hours saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Quiet hours saved"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     public static String runSelfTest(Context c) {

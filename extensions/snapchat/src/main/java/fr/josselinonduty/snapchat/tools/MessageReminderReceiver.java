@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -32,7 +33,7 @@ public final class MessageReminderReceiver extends BroadcastReceiver {
             if (snippet.length() > 120) snippet = snippet.substring(0, 120) + "\u2026";
             NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
             if (nm == null) {
-                Toast.makeText(context, "ChapChap reminder: " + snippet, Toast.LENGTH_LONG).show();
+                Toast.makeText(context, Loc.t("ChapChap reminder: ") + snippet, Toast.LENGTH_LONG).show();
                 return;
             }
             if (Build.VERSION.SDK_INT >= 26) {
@@ -59,7 +60,7 @@ public final class MessageReminderReceiver extends BroadcastReceiver {
             nm.notify((int) (System.currentTimeMillis() & 0x7fffffff), b.build());
         } catch (Throwable t) {
             try {
-                Toast.makeText(context, "ChapChap reminder", Toast.LENGTH_LONG).show();
+                Toast.makeText(context, Loc.t("ChapChap reminder"), Toast.LENGTH_LONG).show();
             } catch (Throwable ignored) {
             }
         }

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -75,8 +76,8 @@ public final class AutoSnapDialog extends Dialog {
 
     private EditText field(Context c, String hint, String value, boolean numeric) {
         EditText e = new EditText(c);
-        e.setHint(hint);
-        e.setText(value == null ? "" : value);
+        e.setHint(Loc.t(hint));
+        e.setText(value == null ? Loc.t("") : value);
         e.setHintTextColor(BC.faint());
         e.setTextColor(BC.text());
         e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13.5f);
@@ -279,11 +280,11 @@ public final class AutoSnapDialog extends Dialog {
         alarmTest.setOnClickListener(v -> {
             saveFields();
             if (Prefs.getString(Prefs.AUTO_RECIPIENTS, "").trim().isEmpty()) {
-                Toast.makeText(activity, "Add at least one recipient first", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Add at least one recipient first"), Toast.LENGTH_SHORT).show();
                 return;
             }
             AutoSnapScheduler.scheduleTestIn(activity.getApplicationContext(), 5000L);
-            Toast.makeText(activity, "Real alarm armed: background run in 5s", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Real alarm armed: background run in 5s"), Toast.LENGTH_SHORT).show();
             dismiss();
         });
         content.addView(alarmTest, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 40f)), 0, BC.dp(c, 8f), 0, 0));
@@ -336,11 +337,11 @@ public final class AutoSnapDialog extends Dialog {
 
     private void offerOverlayPermission() {
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Allow background launch")
-                .setMessage("Photo Snap opens Snapchat's camera from the alarm. Android 15+ needs "
-                        + "\u201CDisplay over other apps\u201D for Snapchat so the background alarm can open it. "
-                        + "SnapTweaks does not draw any overlay.")
-                .setPositiveButton("Open settings", (d, w) -> {
+                .setTitle(Loc.t("Allow background launch"))
+                .setMessage(Loc.t("Photo Snap opens Snapchat's camera from the alarm. Android 15+ needs ")
+                        + Loc.t("\u201CDisplay over other apps\u201D for Snapchat so the background alarm can open it. ")
+                        + Loc.t("SnapTweaks does not draw any overlay."))
+                .setPositiveButton(Loc.t("Open settings"), (d, w) -> {
                     try {
                         Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                                 android.net.Uri.parse("package:" + activity.getPackageName()));
@@ -349,7 +350,7 @@ public final class AutoSnapDialog extends Dialog {
                     } catch (Throwable ignored) {
                     }
                 })
-                .setNegativeButton("Later", null)
+                .setNegativeButton(Loc.t("Later"), null)
                 .show();
     }
 
@@ -359,8 +360,8 @@ public final class AutoSnapDialog extends Dialog {
         boolean photo = PhotoSnapRunner.isPhotoMode();
         scheduleSwitch.setChecked(enabled);
         boolean daily = AutoSnapScheduler.MODE_DAILY.equals(AutoSnapScheduler.getMode());
-        cadenceButton.setText(daily ? "Mode: Daily" : "Every " + AutoSnapScheduler.getIntervalHours() + " h");
-        valueButton.setText(daily ? AutoSnapScheduler.timeLabel(AutoSnapScheduler.getMinutes()) : "Change hours");
+        cadenceButton.setText(daily ? Loc.t("Mode: Daily") : Loc.t("Every ") + AutoSnapScheduler.getIntervalHours() + Loc.t(" h"));
+        valueButton.setText(daily ? AutoSnapScheduler.timeLabel(AutoSnapScheduler.getMinutes()) : Loc.t("Change hours"));
         String line = enabled ? AutoSnapScheduler.nextTriggerLabel() + "\n" + AutoSnapScheduler.lastRunLabel()
                 : "Schedule off\n" + AutoSnapScheduler.lastRunLabel();
         if (photo && !canDrawOverlays()) {
@@ -374,15 +375,15 @@ public final class AutoSnapDialog extends Dialog {
         styleModeChips(photo);
         if (engineButton != null) {
             String e = PhotoSnapRunner.engine();
-            engineButton.setText("Engine: " + ("stealth".equals(e) ? "Invisible window (no visible UI)"
+            engineButton.setText(Loc.t("Engine: ") + ("stealth".equals(e) ? "Invisible window (no visible UI)"
                     : ("virtual".equals(e) ? "Virtual display (blocked)"
                     : ("headless".equals(e) ? "Headless camera + native upload" : "Visible Snapchat UI"))));
         }
         if (subLabel != null) {
             subLabel.setText(photo
-                    ? "Photo Snap: Snapchat's front camera capture with the " + PhotoSnapRunner.lensLabel().split(" · ")[0]
-                    + " lens, then native send \u2014 no gallery, no photo picker."
-                    : "Chat message: native ConversationManager send \u2014 no WebView, no screen.");
+                    ? Loc.t("Photo Snap: Snapchat's front camera capture with the ") + PhotoSnapRunner.lensLabel().split(" · ")[0]
+                    + Loc.t(" lens, then native send \u2014 no gallery, no photo picker.")
+                    : Loc.t("Chat message: native ConversationManager send \u2014 no WebView, no screen."));
         }
     }
 
@@ -403,9 +404,9 @@ public final class AutoSnapDialog extends Dialog {
     private void offerExactAlarmPermission() {
         if (Build.VERSION.SDK_INT < 31 || AutoSnapScheduler.canScheduleExact(activity)) return;
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Allow exact alarms")
-                .setMessage("Android 12+ needs Alarms & reminders so background runs fire at the exact slot.")
-                .setPositiveButton("Allow", (d, w) -> {
+                .setTitle(Loc.t("Allow exact alarms"))
+                .setMessage(Loc.t("Android 12+ needs Alarms & reminders so background runs fire at the exact slot."))
+                .setPositiveButton(Loc.t("Allow"), (d, w) -> {
                     Intent i = AutoSnapScheduler.exactAlarmSettingsIntent(activity);
                     if (i != null) {
                         try {
@@ -414,7 +415,7 @@ public final class AutoSnapDialog extends Dialog {
                         }
                     }
                 })
-                .setNegativeButton("Later", null)
+                .setNegativeButton(Loc.t("Later"), null)
                 .show();
     }
 
@@ -422,7 +423,7 @@ public final class AutoSnapDialog extends Dialog {
         if (running) return;
         saveFields();
         if (Prefs.getString(Prefs.AUTO_RECIPIENTS, "").trim().isEmpty()) {
-            Toast.makeText(activity, "Add at least one recipient first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Add at least one recipient first"), Toast.LENGTH_SHORT).show();
             return;
         }
         running = true;

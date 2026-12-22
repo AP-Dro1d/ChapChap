@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -152,7 +153,7 @@ public final class AccountSwitcherDialog {
                 if (holder.switcher == dialog) holder.switcher = null;
             });
         } catch (Throwable t) {
-            Toast.makeText(activity, "Account switcher could not open: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t("Account switcher could not open: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -204,7 +205,7 @@ public final class AccountSwitcherDialog {
         header.addView(logo, logoLp);
         TextView addTop = label(c, "+ Add", 14f, INK, true, Gravity.CENTER_VERTICAL | Gravity.END);
         addTop.setPadding(dp(c, 10), dp(c, 8), dp(c, 2), dp(c, 8));
-        addTop.setContentDescription("Add account");
+        addTop.setContentDescription(Loc.t("Add account"));
         addTop.setOnClickListener(v -> promptAdd(activity, () -> rebuild(activity, dialog, selected)));
         FrameLayout.LayoutParams addLp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(c, 44), Gravity.END | Gravity.TOP);
         header.addView(addTop, addLp);
@@ -233,7 +234,7 @@ public final class AccountSwitcherDialog {
         // Horizontal swipeable card carousel: neighbours peek in from both sides, cards scale and
         // fade with distance from centre, taps/flings and slow drags snap smoothly to the centre.
         final CarouselScrollView carousel = new CarouselScrollView(c);
-        carousel.setContentDescription("Account carousel");
+        carousel.setContentDescription(Loc.t("Account carousel"));
         LinearLayout cards = new LinearLayout(c);
         cards.setOrientation(LinearLayout.HORIZONTAL);
         int screenW = c.getResources().getDisplayMetrics().widthPixels;
@@ -323,16 +324,16 @@ public final class AccountSwitcherDialog {
         login.setPadding(dp(c, 16), 0, dp(c, 16), 0);
         login.setClickable(true);
         login.setFocusable(true);
-        login.setContentDescription("Log in");
+        login.setContentDescription(Loc.t("Log in"));
         login.setOnClickListener(v -> {
             String target = selected[0];
             if (target == null || target.isEmpty()) {
-                Toast.makeText(activity, "Add or sign up for an account first", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Add or sign up for an account first"), Toast.LENGTH_SHORT).show();
                 return;
             }
             String cur = AccountSwitcher.currentUsername(activity);
             if (target.equalsIgnoreCase(cur)) {
-                Toast.makeText(activity, "Already signed in as @" + target, Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Already signed in as @") + target, Toast.LENGTH_SHORT).show();
                 dialog.dismiss();
                 return;
             }
@@ -352,7 +353,7 @@ public final class AccountSwitcherDialog {
         signUp.setPadding(dp(c, 12), dp(c, 14), dp(c, 12), dp(c, 14));
         signUp.setClickable(true);
         signUp.setFocusable(true);
-        signUp.setContentDescription("Sign Up");
+        signUp.setContentDescription(Loc.t("Sign Up"));
         signUp.setOnClickListener(v -> {
             dialog.dismiss();
             showSignup(activity, () -> {
@@ -364,7 +365,7 @@ public final class AccountSwitcherDialog {
         switchAccount.setPadding(dp(c, 12), dp(c, 14), dp(c, 12), dp(c, 14));
         switchAccount.setClickable(true);
         switchAccount.setFocusable(true);
-        switchAccount.setContentDescription("Switch Account");
+        switchAccount.setContentDescription(Loc.t("Switch Account"));
         switchAccount.setOnClickListener(v -> {
             if (accounts.size() > 1) {
                 int next = (carousel.getSelectedIndex() + 1) % accounts.size();
@@ -612,7 +613,7 @@ public final class AccountSwitcherDialog {
         card.setElevation(isSelected ? dp(c, 7) : dp(c, 3));
         card.setClickable(true);
         card.setFocusable(true);
-        card.setContentDescription("Account " + acct.displayLabel() + " @" + acct.username + (isCurrent ? " signed in" : "") + (isSelected ? " selected" : ""));
+        card.setContentDescription(Loc.t("Account ") + acct.displayLabel() + Loc.t(" @") + acct.username + (isCurrent ? " signed in" : "") + (isSelected ? " selected" : ""));
         card.setOnClickListener(onClick);
 
         LinearLayout top = new LinearLayout(c);
@@ -696,27 +697,27 @@ public final class AccountSwitcherDialog {
         String msg = "ChapChap will log out the current account, clear Snapchat's official saved-login tiles, and sign in as @" + acct.username
                 + (hasPw ? " using the locally saved encrypted password." : ". No local password is saved yet, so enter it once on Snapchat's login screen (it will be saved locally when you tap Log in).");
         new AlertDialog.Builder(activity, android.R.style.Theme_Material_Light_Dialog_Alert)
-                .setTitle("Switch to @" + acct.username + "?")
-                .setMessage(msg)
-                .setPositiveButton("Log out & continue", (d, w) -> {
+                .setTitle(Loc.t("Switch to @") + acct.username + Loc.t("?"))
+                .setMessage(Loc.t(msg))
+                .setPositiveButton(Loc.t("Log out & continue"), (d, w) -> {
                     try {
                         if (AccountSwitcher.requestSwitch(activity, acct.username)) dialog.dismiss();
                     } catch (Throwable t) {
-                        Toast.makeText(activity, "Switch failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(activity, Loc.t("Switch failed: ") + t.getMessage(), Toast.LENGTH_LONG).show();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     private static EditText field(Context c, String hint, String value, int inputType) {
         EditText e = new EditText(c);
-        e.setHint(hint);
+        e.setHint(Loc.t(hint));
         e.setSingleLine(true);
         e.setInputType(inputType);
         e.setTextColor(INK);
         e.setHintTextColor(0xFF8A8A8A);
-        e.setText(value == null ? "" : value);
+        e.setText(value == null ? Loc.t("") : value);
         return e;
     }
 
@@ -744,12 +745,12 @@ public final class AccountSwitcherDialog {
         final EditText label = field(c, "Label (optional)", "", InputType.TYPE_CLASS_TEXT);
         final EditText password = field(c, "Password (saved locally, optional)", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         new AlertDialog.Builder(activity, android.R.style.Theme_Material_Light_Dialog_Alert)
-                .setTitle("Add account to vault")
+                .setTitle(Loc.t("Add account to vault"))
                 .setView(lightDialogBox(c, "Password is optional here and stored only on this device (AES-256-GCM via Android Keystore).", user, label, password))
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String u = AccountSwitcher.cleanUsername(user.getText().toString());
                     if (u.isEmpty()) {
-                        Toast.makeText(activity, "Enter a valid Snapchat username (letters, digits, . _ -)", Toast.LENGTH_LONG).show();
+                        Toast.makeText(activity, Loc.t("Enter a valid Snapchat username (letters, digits, . _ -)"), Toast.LENGTH_LONG).show();
                         return;
                     }
                     AccountSwitcher.addOrUpdate(u, label.getText().toString(), false);
@@ -757,7 +758,7 @@ public final class AccountSwitcherDialog {
                     if (!pw.isEmpty()) AccountSwitcher.saveLocalCredential(activity, u, pw);
                     if (onDone != null) onDone.run();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -766,20 +767,20 @@ public final class AccountSwitcherDialog {
         final EditText password = field(c, "Password for @" + acct.username, "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         final boolean has = LocalCredentialVault.has(c, acct.username);
         AlertDialog.Builder b = new AlertDialog.Builder(activity, android.R.style.Theme_Material_Light_Dialog_Alert)
-                .setTitle("Local password for @" + acct.username)
+                .setTitle(Loc.t("Local password for @") + acct.username)
                 .setView(lightDialogBox(c, "Stored only on this device, encrypted with Android Keystore (AES-256-GCM). Never uploaded.", password))
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String pw = password.getText().toString();
                     if (pw.isEmpty()) {
-                        Toast.makeText(activity, "Enter a password to save locally", Toast.LENGTH_LONG).show();
+                        Toast.makeText(activity, Loc.t("Enter a password to save locally"), Toast.LENGTH_LONG).show();
                         return;
                     }
                     AccountSwitcher.saveLocalCredential(activity, acct.username, pw);
                     if (onDone != null) onDone.run();
                 })
-                .setNegativeButton("Cancel", null);
+                .setNegativeButton(Loc.t("Cancel"), null);
         if (has) {
-            b.setNeutralButton("Remove", (d, w) -> {
+            b.setNeutralButton(Loc.t("Remove"), (d, w) -> {
                 LocalCredentialVault.remove(activity, acct.username);
                 if (onDone != null) onDone.run();
             });
@@ -791,25 +792,25 @@ public final class AccountSwitcherDialog {
         final Context c = activity;
         final EditText labelField = field(c, "Label", acct.label != null ? acct.label : acct.username, InputType.TYPE_CLASS_TEXT);
         new AlertDialog.Builder(activity, android.R.style.Theme_Material_Light_Dialog_Alert)
-                .setTitle("Rename account label")
+                .setTitle(Loc.t("Rename account label"))
                 .setView(lightDialogBox(c, "Username: @" + acct.username, labelField))
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     AccountSwitcher.addOrUpdate(acct.username, labelField.getText().toString(), false);
                     if (onDone != null) onDone.run();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     private static void confirmRemove(final Activity activity, final AccountSwitcher.Account acct, final Runnable onDone) {
         new AlertDialog.Builder(activity, android.R.style.Theme_Material_Light_Dialog_Alert)
-                .setTitle("Remove @" + acct.username + " from vault?")
-                .setMessage("This removes the saved username label, its local encrypted password and its vault entry. It does not delete the Snapchat account.")
-                .setPositiveButton("Remove", (d, w) -> {
+                .setTitle(Loc.t("Remove @") + acct.username + Loc.t(" from vault?"))
+                .setMessage(Loc.t("This removes the saved username label, its local encrypted password and its vault entry. It does not delete the Snapchat account."))
+                .setPositiveButton(Loc.t("Remove"), (d, w) -> {
                     AccountSwitcher.removeAccount(acct.username);
                     if (onDone != null) onDone.run();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -877,7 +878,7 @@ public final class AccountSwitcherDialog {
             bar.setBackgroundColor(WHITE);
             bar.setPadding(dp(c, 8), BC.statusBar(c) + dp(c, 4), dp(c, 8), dp(c, 4));
             TextView back = label(c, "\u2039", 30f, INK, false, Gravity.CENTER);
-            back.setContentDescription("Back");
+            back.setContentDescription(Loc.t("Back"));
             back.setPadding(dp(c, 10), 0, dp(c, 10), dp(c, 4));
             back.setClickable(true);
             back.setFocusable(true);
@@ -885,7 +886,7 @@ public final class AccountSwitcherDialog {
             TextView title = label(c, "Sign up", 19f, INK, true, Gravity.CENTER);
             bar.addView(title, lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView close = label(c, "\u00d7", 26f, INK, false, Gravity.CENTER);
-            close.setContentDescription("Close sign up");
+            close.setContentDescription(Loc.t("Close sign up"));
             close.setPadding(dp(c, 10), 0, dp(c, 10), 0);
             close.setClickable(true);
             close.setFocusable(true);
@@ -987,7 +988,7 @@ public final class AccountSwitcherDialog {
 
             web.loadUrl(SIGNUP_URL_STR);
         } catch (Throwable t) {
-            Toast.makeText(activity, "Sign up page could not open: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t("Sign up page could not open: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 

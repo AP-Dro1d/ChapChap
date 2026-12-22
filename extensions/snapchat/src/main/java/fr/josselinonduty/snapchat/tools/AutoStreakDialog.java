@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -81,8 +82,8 @@ public final class AutoStreakDialog extends Dialog {
 
     private EditText field(Context c, String hint, String value, boolean numeric) {
         EditText e = new EditText(c);
-        e.setHint(hint);
-        e.setText(value == null ? "" : value);
+        e.setHint(Loc.t(hint));
+        e.setText(value == null ? Loc.t("") : value);
         e.setHintTextColor(BC.faint());
         e.setTextColor(BC.text());
         e.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f);
@@ -124,7 +125,7 @@ public final class AutoStreakDialog extends Dialog {
         header.addView(BC.text(c, "Auto Snap Streak", 22f, BC.text(), true), BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView close = BC.text(c, "\u00D7", 24f, BC.text(), true);
         close.setGravity(Gravity.CENTER);
-        close.setContentDescription("Close");
+        close.setContentDescription(Loc.t("Close"));
         close.setBackground(BC.pressable(new ColorDrawable(Color.TRANSPARENT), BC.alpha(0xFFFFFFFF, 0.12f)));
         close.setClickable(true);
         close.setOnClickListener(v -> dismiss());
@@ -178,17 +179,17 @@ public final class AutoStreakDialog extends Dialog {
                             recipientReviewPending = false;
                             recipientReviewBeforeRaw = null;
                             rebuildList();
-                            Toast.makeText(activity, "Recipient changes accepted", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(activity, Loc.t("Recipient changes accepted"), Toast.LENGTH_SHORT).show();
                         },
                         () -> {
                             if (recipientReviewBeforeRaw != null) AutoStreak.restoreTargetsRaw(recipientReviewBeforeRaw);
                             recipientReviewPending = false;
                             recipientReviewBeforeRaw = null;
                             rebuildList();
-                            Toast.makeText(activity, "Recipient changes cancelled; previous list kept", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(activity, Loc.t("Recipient changes cancelled; previous list kept"), Toast.LENGTH_SHORT).show();
                         });
             } else {
-                Toast.makeText(activity, "Refreshed \u00b7 " + AutoStreak.summary() + (added > 0 ? " (+" + added + ")" : "") + " \u00b7 no recipient changes", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Refreshed \u00b7 ") + AutoStreak.summary() + (added > 0 ? " (+" + added + ")" : "") + Loc.t(" \u00b7 no recipient changes"), Toast.LENGTH_SHORT).show();
             }
         });
         View selAll = chipButton(c, "Select all", false);
@@ -216,7 +217,7 @@ public final class AutoStreakDialog extends Dialog {
             recipientReviewPending = false;
             recipientReviewBeforeRaw = null;
             rebuildList();
-            Toast.makeText(activity, "Learned targets cleared \u00b7 tap Refresh users to re-learn", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Learned targets cleared \u00b7 tap Refresh users to re-learn"), Toast.LENGTH_SHORT).show();
         });
         content.addView(forgetLabel);
 
@@ -330,8 +331,8 @@ public final class AutoStreakDialog extends Dialog {
         }
         if (targetSummary != null) {
             List<AutoStreak.Target> run = AutoStreak.targetsForRun();
-            targetSummary.setText("Known " + all.size() + " · streaks " + AutoStreak.streakCount()
-                    + " · run targets " + run.size() + " (" + AutoStreak.modeLabel() + ")");
+            targetSummary.setText(Loc.t("Known ") + all.size() + Loc.t(" · streaks ") + AutoStreak.streakCount()
+                    + Loc.t(" · run targets ") + run.size() + Loc.t(" (") + AutoStreak.modeLabel() + Loc.t(")"));
         }
         updateModeUi();
     }
@@ -346,20 +347,20 @@ public final class AutoStreakDialog extends Dialog {
         styleChip(chipSnap, snap);
         styleChip(chipChat, !snap);
         if (AutoStreak.MODE_STREAKS.equals(mode)) {
-            modeDesc.setText("Auto targets every learned chat with an active streak (streak count > 0). "
-                    + "Anyone checked below is ignored in this mode.");
+            modeDesc.setText(Loc.t("Auto targets every learned chat with an active streak (streak count > 0). ")
+                    + Loc.t("Anyone checked below is ignored in this mode."));
         } else if (AutoStreak.MODE_SELECTED.equals(mode)) {
-            modeDesc.setText("Targets only the people you check below — including friends with no streak yet. "
-                    + "Long-press a chat row to pre-select that person, then tick more.");
+            modeDesc.setText(Loc.t("Targets only the people you check below — including friends with no streak yet. ")
+                    + Loc.t("Long-press a chat row to pre-select that person, then tick more."));
         } else {
-            modeDesc.setText("Targets everyone with a streak PLUS every checked person (even without a streak).");
+            modeDesc.setText(Loc.t("Targets everyone with a streak PLUS every checked person (even without a streak)."));
         }
         if (runButton != null) NativeUi.setButtonLabel(runButton, snap ? "Spam snaps" : "Spam chats");
         if (targetSummary != null) {
             List<AutoStreak.Target> all = AutoStreak.allTargets();
             List<AutoStreak.Target> run = AutoStreak.targetsForRun();
-            targetSummary.setText("Known " + all.size() + " · streaks " + AutoStreak.streakCount()
-                    + " · run targets " + run.size() + " (" + AutoStreak.modeLabel() + ")");
+            targetSummary.setText(Loc.t("Known ") + all.size() + Loc.t(" · streaks ") + AutoStreak.streakCount()
+                    + Loc.t(" · run targets ") + run.size() + Loc.t(" (") + AutoStreak.modeLabel() + Loc.t(")"));
         }
     }
 
@@ -370,7 +371,7 @@ public final class AutoStreakDialog extends Dialog {
         String sched = AutoStreak.isEnabled()
                 ? ("Background ON · " + AutoSnapScheduler.nextTriggerLabel())
                 : "Background OFF · turn on to run on the Auto-Sender alarm";
-        statusLabel.setText(last + "\n" + sched + "\n" + AutoStreak.summary());
+        statusLabel.setText(last + Loc.t("\n") + sched + Loc.t("\n") + AutoStreak.summary());
     }
 
     private void saveFields() {
@@ -389,7 +390,7 @@ public final class AutoStreakDialog extends Dialog {
     private void startRun(boolean test) {
         if (running) return;
         if (recipientReviewPending) {
-            Toast.makeText(activity, "Review recipient changes: Accept or Cancel first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Review recipient changes: Accept or Cancel first"), Toast.LENGTH_SHORT).show();
             return;
         }
         saveFields();
@@ -400,14 +401,14 @@ public final class AutoStreakDialog extends Dialog {
                     ? "Open Snapchat's Chat list once so SnapTweaks can learn chats, then tap Refresh users"
                     : "No targets for " + AutoStreak.modeLabel() + " — select people or change mode";
             statusLabel.setText(msg);
-            Toast.makeText(activity, msg, Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t(msg), Toast.LENGTH_LONG).show();
             return;
         }
         running = true;
         if (testButton != null) testButton.setAlpha(0.5f);
         if (runButton != null) runButton.setAlpha(0.5f);
-        statusLabel.setText((test ? "Test: " : "Spam: ") + "sending " + AutoStreak.kind() + " via multi-recipient to "
-                + run.size() + " target(s)…");
+        statusLabel.setText((test ? "Test: " : "Spam: ") + Loc.t("sending ") + AutoStreak.kind() + Loc.t(" via multi-recipient to ")
+                + run.size() + Loc.t(" target(s)…"));
         AutoStreakRunner.run(activity.getApplicationContext(), test, (success, text) -> activity.runOnUiThread(() -> {
             running = false;
             if (testButton != null) testButton.setAlpha(1f);

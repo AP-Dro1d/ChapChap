@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -36,7 +37,7 @@ public final class ToggleView extends FrameLayout {
         snapSwitch = NativeUi.nativeSwitch(context);
         if (snapSwitch != null) {
             // Only the real SnapSwitch node carries the accessibility tag, so uiautomator sees one toggle.
-            snapSwitch.setContentDescription("Toggle");
+            snapSwitch.setContentDescription(Loc.t("Toggle"));
             LayoutParams lp = new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.gravity = Gravity.CENTER_VERTICAL;
             addView(snapSwitch, lp);
@@ -46,7 +47,7 @@ public final class ToggleView extends FrameLayout {
             });
             setOnClickListener(v -> snapSwitch.performClick());
         } else {
-            setContentDescription("Toggle");
+            setContentDescription(Loc.t("Toggle"));
             fallback = new PillFallback(context);
             LayoutParams lp = new LayoutParams(Math.round(dp(context, 52f)), Math.round(dp(context, 32f)));
             lp.gravity = Gravity.CENTER_VERTICAL;

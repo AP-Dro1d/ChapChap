@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -127,7 +128,7 @@ public final class RecentChatSwitcher {
         box.setPadding(BC.dp(a, 18f), BC.dp(a, 8f), BC.dp(a, 18f), BC.dp(a, 8f));
         final TextView status = BC.text(a, "", 11.5f, BC.dim());
         final EditText search = new EditText(a);
-        search.setHint("Search recent chats");
+        search.setHint(Loc.t("Search recent chats"));
         search.setSingleLine(true);
         final LinearLayout list = BC.vertical(a);
         final ScrollView scroll = new ScrollView(a);
@@ -137,7 +138,7 @@ public final class RecentChatSwitcher {
                 List<Recent> all = list();
                 List<Recent> shown = filter(all, search.getText() == null ? "" : search.getText().toString());
                 String prev = previousTitle(all);
-                status.setText(all.size() + " recent (max 20)" + (prev.isEmpty() ? "" : (" \u00b7 previous: " + prev)));
+                status.setText(all.size() + Loc.t(" recent (max 20)") + (prev.isEmpty() ? "" : (" \u00b7 previous: " + prev)));
                 list.removeAllViews();
                 if (shown.isEmpty()) {
                     list.addView(BC.text(a, all.isEmpty() ? "No recent chats recorded yet. Open a conversation so its messages bind, then reopen." : "No recent chat matches that search.", 12.5f, BC.dim()));
@@ -152,7 +153,7 @@ public final class RecentChatSwitcher {
                         col.addView(BC.text(a, fmt.format(new Date(r.openedAt)) + " \u00b7 " + r.conv, 10.5f, BC.dim()));
                         row.addView(col, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                         TextView rm = BC.text(a, "\u00d7", 18f, BC.dim(), true);
-                        rm.setContentDescription("Remove recent " + r.title);
+                        rm.setContentDescription(Loc.t("Remove recent ") + r.title);
                         rm.setPadding(BC.dp(a, 12f), BC.dp(a, 6f), BC.dp(a, 12f), BC.dp(a, 6f));
                         rm.setClickable(true);
                         rm.setOnClickListener(v -> { remove(r.conv); run(); });
@@ -172,10 +173,10 @@ public final class RecentChatSwitcher {
         box.addView(scroll, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(a, 380f)));
         rebuild.run();
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Recent chat switcher")
+                .setTitle(Loc.t("Recent chat switcher"))
                 .setView(box)
-                .setPositiveButton("Close", null)
-                .setNeutralButton("Clear recents", (d, w) -> { clear(); Toast.makeText(a, "Recent chats cleared", Toast.LENGTH_SHORT).show(); })
+                .setPositiveButton(Loc.t("Close"), null)
+                .setNeutralButton(Loc.t("Clear recents"), (d, w) -> { clear(); Toast.makeText(a, Loc.t("Recent chats cleared"), Toast.LENGTH_SHORT).show(); })
                 .show();
     }
 

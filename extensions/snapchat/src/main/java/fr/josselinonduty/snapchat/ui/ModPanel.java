@@ -40,6 +40,7 @@ import java.util.Map;
 import java.util.Set;
 
 import fr.josselinonduty.snapchat.FeatureFlags;
+import fr.josselinonduty.snapchat.Loc;
 import fr.josselinonduty.snapchat.ModOverlay;
 import fr.josselinonduty.snapchat.Prefs;
 import fr.josselinonduty.snapchat.filter.RemoveAnythingCatalog;
@@ -220,7 +221,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         LinearLayout box = BC.vertical(c);
         box.setPadding(BC.dp(c, 18f), BC.dp(c, 8f), BC.dp(c, 18f), BC.dp(c, 8f));
-        final TextView status = BC.text(c, "Active pack: " + fr.josselinonduty.snapchat.tools.IconPacks.label(original) + " \u00b7 preview: " + fr.josselinonduty.snapchat.tools.IconPacks.label(original), 12f, BC.dim());
+        final TextView status = BC.text(c, Loc.t("Active pack: ") + fr.josselinonduty.snapchat.tools.IconPacks.label(original) + Loc.t(" \u00b7 preview: ") + fr.josselinonduty.snapchat.tools.IconPacks.label(original), 12f, BC.dim());
         box.addView(status);
         box.addView(BC.text(c, "Preview approved local variants for ChapChap controls only; standard Snapchat glyphs stay unchanged.", 11.5f, BC.dim()));
         final java.util.List<IconView> previews = new java.util.ArrayList<>();
@@ -249,23 +250,23 @@ public final class ModPanel extends Dialog {
             View chip = NativeUi.button(c, fr.josselinonduty.snapchat.tools.IconPacks.label(pack), pack.equals(original), true, () -> {
                 String chosen = state.choose(pack);
                 for (IconView iv : previews) iv.setPack(chosen);
-                status.setText("Active pack: " + fr.josselinonduty.snapchat.tools.IconPacks.label(original)
-                        + " \u00b7 preview: " + fr.josselinonduty.snapchat.tools.IconPacks.label(chosen) + " (not applied yet)");
+                status.setText(Loc.t("Active pack: ") + fr.josselinonduty.snapchat.tools.IconPacks.label(original)
+                        + Loc.t(" \u00b7 preview: ") + fr.josselinonduty.snapchat.tools.IconPacks.label(chosen) + Loc.t(" (not applied yet)"));
             });
             packRow.addView(chip, BC.margins(BC.lp(0, BC.dp(c, 38f), 1f), 0, 0, BC.dp(c, 6f), 0));
         }
         box.addView(packRow);
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Icon pack preview")
+                .setTitle(Loc.t("Icon pack preview"))
                 .setView(box)
-                .setPositiveButton("Apply", (d, w) -> {
+                .setPositiveButton(Loc.t("Apply"), (d, w) -> {
                     state.commit();
-                    Toast.makeText(activity, "Icon pack applied: " + fr.josselinonduty.snapchat.tools.IconPacks.label(state.candidate()), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Icon pack applied: ") + fr.josselinonduty.snapchat.tools.IconPacks.label(state.candidate()), Toast.LENGTH_SHORT).show();
                     rerender();
                 })
-                .setNegativeButton("Cancel", (d, w) -> {
+                .setNegativeButton(Loc.t("Cancel"), (d, w) -> {
                     state.cancel();
-                    Toast.makeText(activity, "Icon pack preview cancelled; kept " + fr.josselinonduty.snapchat.tools.IconPacks.label(original), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Icon pack preview cancelled; kept ") + fr.josselinonduty.snapchat.tools.IconPacks.label(original), Toast.LENGTH_SHORT).show();
                 })
                 .show();
     }
@@ -397,7 +398,7 @@ public final class ModPanel extends Dialog {
         box.addView(iv, ilp);
         box.setLayoutParams(new LinearLayout.LayoutParams(BC.dp(c, sizeDp), BC.dp(c, sizeDp)));
         box.setClickable(true);
-        box.setContentDescription(key);
+        box.setContentDescription(Loc.t(key));
         box.setOnClickListener(v -> onClick.run());
         return box;
     }
@@ -593,7 +594,7 @@ public final class ModPanel extends Dialog {
                         Intent i = new Intent(activity, PhotoSnapActivity.class);
                         activity.startActivity(i);
                     } catch (Throwable t) {
-                        Toast.makeText(activity, "Could not open Photo Snap", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Could not open Photo Snap"), Toast.LENGTH_SHORT).show();
                     }
                 });
             }
@@ -619,7 +620,7 @@ public final class ModPanel extends Dialog {
             LinearLayout welcome = BC.vertical(c);
             welcome.setBackground(BC.round(BC.card(), BC.dpf(c, 16f), BC.stroke(), BC.dpf(c, 1f)));
             welcome.setPadding(BC.dp(c, 16f), BC.dp(c, 14f), BC.dp(c, 16f), BC.dp(c, 14f));
-            welcome.addView(BC.text(c, "Welcome to " + hubTitle(), 16.5f, BC.text(), true));
+            welcome.addView(BC.text(c, Loc.t("Welcome to") + " " + hubTitle(), 16.5f, BC.text(), true));
             TextView wb = BC.text(c, "A local-first control center for Snapchat. Jump to any feature, apply a preset, pick a panel wallpaper, or open Tools for archives, transcript export and troubleshooting. Nothing here signs in or talks to Snapchat servers.", 12.5f, BC.dim());
             wb.setLineSpacing(BC.dpf(c, 3f), 1.05f);
             wb.setPadding(0, BC.dp(c, 6f), 0, BC.dp(c, 10f));
@@ -689,6 +690,12 @@ public final class ModPanel extends Dialog {
         } catch (Throwable ignored) {
         }
 
+        // 2c. Language row: visible directly on the hub; also available in Quick Jump and System.
+        LinearLayout langCard = BC.vertical(c);
+        langCard.setBackground(BC.round(BC.card(), BC.dpf(c, 16f), BC.stroke(), BC.dpf(c, 1f)));
+        addSettingsRow(langCard, "sliders-horizontal", "Language", Loc.t("Interface language") + " \u00b7 " + Loc.languageLabel(), null, this::showLanguageDialog, false);
+        contentBox.addView(langCard, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 10f)));
+
         // 3. Two-column shortcut grid (48.5% cards, one column on narrow / large text).
         sectionLabel("Shortcuts");
         String themeSummary = "Dark";
@@ -711,11 +718,11 @@ public final class ModPanel extends Dialog {
         } catch (Throwable t) {
             reminderCount = 0;
         }
-        String streakSummary = reminderCount + (reminderCount == 1 ? " reminder" : " reminders");
+        String streakSummary = Loc.count(reminderCount, "reminder", "reminders");
         boolean maxQuality = Prefs.getBool(Prefs.MEDIA_UPLOAD_QUALITY, false);
         String qualitySummary = maxQuality ? "Max quality" : "Standard quality";
         int presetCount = PresetStore.builtins().size() + PresetStore.customPresets().size();
-        String presetSummary = presetCount + (presetCount == 1 ? " preset" : " presets");
+        String presetSummary = Loc.count(presetCount, "preset", "presets");
         int hiddenControls = RemoveAnythingCatalog.activeCount();
         String removeSummary = hiddenControls + " controls hidden";
         int[] privCounts = FeatureRegistry.categoryCounts("privacy");
@@ -775,7 +782,7 @@ public final class ModPanel extends Dialog {
                 if (pf == null) continue;
                 String catTitle = FeatureRegistry.category(pf.category) != null ? FeatureRegistry.category(pf.category).title : "";
                 String state = pf.kind == FeatureRegistry.KIND_CHOICE ? currentChoiceLabel(pf) : (FeatureRegistry.isOn(pf) ? "On" : "Off");
-                addSettingsRow(pinnedCard, pf.icon, pf.title, catTitle + " \u00b7 " + state, null, () -> {
+                addSettingsRow(pinnedCard, pf.icon, pf.title, Loc.t(catTitle) + " \u00b7 " + Loc.t(state), null, () -> {
                     FeatureRegistry.Feature live = FeatureRegistry.byId(pid);
                     RemoveAnythingCatalog.Entry ra = RemoveAnythingCatalog.byId(pid);
                     boolean locked = ra != null && !ra.eligible;
@@ -800,19 +807,19 @@ public final class ModPanel extends Dialog {
             int[] mv = MessageVault.counts();
             String vaultSummary = "Local copies \u00b7 " + fr.josselinonduty.snapchat.tools.VaultTools.favourites().size() + " favourites";
             int drafts = draftCount(c);
-            String draftSummary = drafts + (drafts == 1 ? " draft saved" : " drafts saved");
+            String draftSummary = Loc.count(drafts, "draft saved", "drafts saved");
             String linkSummary = "Saved direct media links \u00b7 download locally";
             addSettingsRow(toolsCard, "archive", "Saved messages", mv[0] + " kept \u00b7 " + mv[1] + " deleted locally", null, () -> new MessageVaultDialog(activity).show(), true);
             addSettingsRow(toolsCard, "folder-open", "SnapVault", vaultSummary, null, () -> new VaultBrowserDialog(activity).show(), true);
             addSettingsRow(toolsCard, "link", "Saved links", linkSummary, null, () -> new LinkVaultDialog(activity).show(), true);
             addSettingsRow(toolsCard, "pencil", "Drafts", draftSummary, null, () -> {
                 if (fr.josselinonduty.snapchat.tools.PhotoDraftStore.hasDraft(c)) {
-                    try { activity.startActivity(new Intent(activity, PhotoSnapActivity.class)); } catch (Throwable t) { Toast.makeText(activity, "Could not open Photo Snap", Toast.LENGTH_SHORT).show(); }
+                    try { activity.startActivity(new Intent(activity, PhotoSnapActivity.class)); } catch (Throwable t) { Toast.makeText(activity, Loc.t("Could not open Photo Snap"), Toast.LENGTH_SHORT).show(); }
                 } else {
-                    Toast.makeText(activity, "No photo draft saved; unsent chats restore in their conversation.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, Loc.t("No photo draft saved; unsent chats restore in their conversation."), Toast.LENGTH_LONG).show();
                 }
             }, true);
-            addSettingsRow(toolsCard, "clock", "Reminders", reminderCount + (reminderCount == 1 ? " pending local reminder" : " pending local reminders"), null, this::showRemindersDialog, false);
+            addSettingsRow(toolsCard, "clock", "Reminders", Loc.count(reminderCount, "pending local reminder", "pending local reminders"), null, this::showRemindersDialog, false);
         }
         contentBox.addView(toolsCard, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 10f)));
 
@@ -821,6 +828,7 @@ public final class ModPanel extends Dialog {
         systemCard.setBackground(BC.round(BC.card(), BC.dpf(c, 16f), BC.stroke(), BC.dpf(c, 1f)));
         addCollapsibleHeader(systemCard, "wrench", "System & diagnostics", "Backup, import preview, redacted diagnostics, recovery, About, restart", systemExpanded, () -> { systemExpanded = !systemExpanded; rerender(); });
         if (systemExpanded) {
+            addSettingsRow(systemCard, "sliders-horizontal", "Language", Loc.t("Interface language") + " \u00b7 " + Loc.languageLabel(), null, this::showLanguageDialog, true);
             addSettingsRow(systemCard, "download", "Settings backup", "Copy every ChapChap setting as JSON to clipboard", null, this::exportConfigJson, true);
             addSettingsRow(systemCard, "send", "Import preview", "Paste JSON, review confirmation, then apply", null, this::importConfigJson, true);
             addSettingsRow(systemCard, "info", "Redacted diagnostics", "Version, hook flags, active counts; no account identifiers", null, this::copyDiagnostics, true);
@@ -865,7 +873,7 @@ public final class ModPanel extends Dialog {
         card.setPadding(BC.dp(c, 12f), BC.dp(c, 12f), BC.dp(c, 12f), BC.dp(c, 12f));
         card.setMinimumHeight(BC.dp(c, 98f));
         card.setClickable(true);
-        card.setContentDescription(title + ", " + summary);
+        card.setContentDescription(title + Loc.t(", ") + summary);
         card.addView(BC.icon(c, icon, 24, false), BC.margins(BC.lp(BC.dp(c, 24f), BC.dp(c, 24f)), 0, 0, 0, BC.dp(c, 6f)));
         card.addView(BC.text(c, title, 14f, BC.text(), true));
         TextView s = BC.text(c, summary, 11.5f, BC.dim());
@@ -927,15 +935,15 @@ public final class ModPanel extends Dialog {
             UpsellHider.refresh(activity);
         } catch (Throwable ignored) {
         }
-        Toast.makeText(activity, next ? "Optional effects paused; preferences kept" : "Resumed; effective state recomputed", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, next ? Loc.t("Optional effects paused; preferences kept") : Loc.t("Resumed; effective state recomputed"), Toast.LENGTH_SHORT).show();
         rerender();
     }
 
     private void restartSnapchat() {
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Restart Snapchat?")
-                .setMessage("Closes this dialog and relaunches Snapchat. Saved settings are kept; pending sends and posts are never dispatched on launch.")
-                .setPositiveButton("Restart", (d, w) -> {
+                .setTitle(Loc.t("Restart Snapchat?"))
+                .setMessage(Loc.t("Closes this dialog and relaunches Snapchat. Saved settings are kept; pending sends and posts are never dispatched on launch."))
+                .setPositiveButton(Loc.t("Restart"), (d, w) -> {
                     try {
                         dismiss();
                         Context ctx = getContext();
@@ -946,10 +954,10 @@ public final class ModPanel extends Dialog {
                         }
                         activity.finishAffinity();
                     } catch (Throwable t) {
-                        Toast.makeText(activity, "Restart is not available in this host", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Restart is not available in this host"), Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -972,9 +980,22 @@ public final class ModPanel extends Dialog {
         }
         String msg = n == 0 ? "No pending local reminders. Add one from a message long-press \u2192 Tools \u2192 Remind me." : (n + " pending local reminder(s):\n\n" + sb);
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Reminders")
-                .setMessage(msg)
-                .setPositiveButton("Close", null)
+                .setTitle(Loc.t("Reminders"))
+                .setMessage(Loc.t(msg))
+                .setPositiveButton(Loc.t("Close"), null)
+                .show();
+    }
+
+    private void showLanguageDialog() {
+        final int current = Prefs.getIntRaw(Prefs.APP_LANGUAGE, Loc.LANG_EN);
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Loc.t("Language"))
+                .setSingleChoiceItems(Loc.OPTION_LABELS, current, (d, which) -> {
+                    Prefs.setInt(Prefs.APP_LANGUAGE, which == Loc.LANG_TR ? Loc.LANG_TR : Loc.LANG_EN);
+                    d.dismiss();
+                    rerender();
+                })
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -983,7 +1004,7 @@ public final class ModPanel extends Dialog {
         LinearLayout box = BC.vertical(c);
         box.setPadding(BC.dp(c, 14f), BC.dp(c, 8f), BC.dp(c, 14f), BC.dp(c, 8f));
         EditText q = new EditText(c);
-        q.setHint("Search enabled features, favourites, presets, tools");
+        q.setHint(Loc.t("Search enabled features, favourites, presets, tools"));
         q.setSingleLine(true);
         q.setTextColor(BC.text());
         q.setHintTextColor(BC.faint());
@@ -995,9 +1016,9 @@ public final class ModPanel extends Dialog {
         sc.addView(list);
         box.addView(sc, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 420f)));
         final AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Quick Jump")
+                .setTitle(Loc.t("Quick Jump"))
                 .setView(box)
-                .setNegativeButton("Close", null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .create();
         final Runnable[] populate = new Runnable[1];
         populate[0] = () -> {
@@ -1010,14 +1031,14 @@ public final class ModPanel extends Dialog {
             }
             any |= populateJumpSection(list, "Enabled features", enabled.size(), i -> {
                 FeatureRegistry.Feature f = enabled.get(i);
-                return new String[]{f.title, (FeatureRegistry.category(f.category) == null ? "" : FeatureRegistry.category(f.category).title) + " \u00b7 On", "open:" + f.id};
+                return new String[]{f.title, Loc.t(FeatureRegistry.category(f.category) == null ? "" : FeatureRegistry.category(f.category).title) + " \u00b7 " + Loc.t("On"), "open:" + f.id};
             }, query, dialog);
             List<String> pins = new ArrayList<>();
             for (String id : pinnedIds()) if (!isHidden(id) && FeatureRegistry.byId(id) != null) pins.add(id);
             any |= populateJumpSection(list, "Favourites", pins.size(), i -> {
                 String id = pins.get(i);
                 FeatureRegistry.Feature f = FeatureRegistry.byId(id);
-                return new String[]{f.title, "Pinned \u00b7 " + (FeatureRegistry.isOn(f) ? "On" : "Off"), "open:" + id};
+                return new String[]{f.title, Loc.t("Pinned") + " \u00b7 " + Loc.t(FeatureRegistry.isOn(f) ? "On" : "Off"), "open:" + id};
             }, query, dialog);
             List<PresetStore.Preset> presets = new ArrayList<>();
             presets.addAll(PresetStore.builtins());
@@ -1041,6 +1062,7 @@ public final class ModPanel extends Dialog {
                     {"Raw data inspector", "Redacted local state, manifest defaults and recent vault rows as JSON", "action:raw"},
                     {"Reverse image search", "Open an image URL in Lens, TinEye, SauceNAO or Yandex", "action:reverse"},
                     {"Link shortener", "Create an is.gd or TinyURL link after confirmation", "action:shorten"},
+                    {"Language", "Panel interface language: English or T\u00fcrk\u00e7e", "action:language"},
                     {"Panel wallpaper", "Gradient backdrop behind the ChapChap panel", "open:panel_wallpaper"},
                     {"Performance mode", "Skip blur, animations and wallpaper for maximum speed", "open:performance_mode"},
                     {"Custom in-app branding", "Custom hub title and subtitle", "open:in_app_branding"}};
@@ -1066,7 +1088,7 @@ public final class ModPanel extends Dialog {
         for (int i = 0; i < count; i++) {
             String[] data = row.get(i);
             if (data == null) continue;
-            String hay = (data[0] + " " + data[1]).toLowerCase(Locale.US);
+            String hay = (data[0] + " " + data[1] + " " + Loc.t(data[0]) + " " + Loc.t(data[1])).toLowerCase(Locale.US);
             if (!query.isEmpty() && !hay.contains(query)) continue;
             if (!header) { addJumpHeader(list, title); header = true; }
             final String action = data[2];
@@ -1081,7 +1103,7 @@ public final class ModPanel extends Dialog {
     private boolean populateJumpTools(LinearLayout list, String[][] tools, String query, AlertDialog dialog) {
         boolean header = false;
         for (final String[] t : tools) {
-            String hay = (t[0] + " " + t[1]).toLowerCase(Locale.US);
+            String hay = (t[0] + " " + t[1] + " " + Loc.t(t[0]) + " " + Loc.t(t[1])).toLowerCase(Locale.US);
             if (!query.isEmpty() && !hay.contains(query)) continue;
             if (!header) { addJumpHeader(list, "Tools & routes"); header = true; }
             addJumpRow(list, t[0], t[1], () -> {
@@ -1096,7 +1118,7 @@ public final class ModPanel extends Dialog {
 
     private void addJumpHeader(LinearLayout list, String title) {
         Context c = getContext();
-        TextView h = BC.text(c, title.toUpperCase(Locale.US), 11f, BC.dim(), true);
+        TextView h = BC.text(c, Loc.upper(title), 11f, BC.dim(), true);
         h.setPadding(BC.dp(c, 4f), BC.dp(c, 10f), BC.dp(c, 4f), BC.dp(c, 4f));
         list.addView(h);
     }
@@ -1107,7 +1129,7 @@ public final class ModPanel extends Dialog {
         row.setPadding(BC.dp(c, 10f), BC.dp(c, 9f), BC.dp(c, 10f), BC.dp(c, 9f));
         row.setBackground(BC.pressable(BC.round(BC.card(), BC.dpf(c, 12f)), BC.alpha(BC.accent(c), 0.10f)));
         row.setClickable(true);
-        row.setContentDescription(title);
+        row.setContentDescription(Loc.t(title));
         row.addView(BC.text(c, title, 14f, BC.text(), true));
         TextView s = BC.text(c, subtitle, 11.5f, BC.dim());
         s.setSingleLine(true);
@@ -1152,16 +1174,18 @@ public final class ModPanel extends Dialog {
             exportChatTranscript();
         } else if ("action:html".equals(action)) {
             if (Prefs.getBool(Prefs.BC_HTML_EXPORT, true)) exportChatTranscriptHtml();
-            else Toast.makeText(activity, "Enable HTML transcript export in All Patches first", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(activity, Loc.t("Enable HTML transcript export in All Patches first"), Toast.LENGTH_SHORT).show();
         } else if ("action:raw".equals(action)) {
             if (Prefs.getBool(Prefs.BC_RAW_DATA_INSPECTOR, true)) showRawDataInspector();
-            else Toast.makeText(activity, "Enable Raw data inspector in All Patches first", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(activity, Loc.t("Enable Raw data inspector in All Patches first"), Toast.LENGTH_SHORT).show();
         } else if ("action:reverse".equals(action)) {
             if (Prefs.getBool(Prefs.BC_REVERSE_IMAGE_SEARCH, false)) reverseImageSearchDialog();
-            else Toast.makeText(activity, "Enable Reverse image search in All Patches first", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(activity, Loc.t("Enable Reverse image search in All Patches first"), Toast.LENGTH_SHORT).show();
         } else if ("action:shorten".equals(action)) {
             if (Prefs.getBool(Prefs.BC_LINK_SHORTENER, false)) shortenLinkDialog();
-            else Toast.makeText(activity, "Enable Link shortener in All Patches first", Toast.LENGTH_SHORT).show();
+            else Toast.makeText(activity, Loc.t("Enable Link shortener in All Patches first"), Toast.LENGTH_SHORT).show();
+        } else if ("action:language".equals(action)) {
+            showLanguageDialog();
         }
     }
 
@@ -1269,11 +1293,11 @@ public final class ModPanel extends Dialog {
         addToolRow(v, "link", "Link Vault", "Download direct media links", () -> new LinkVaultDialog(activity).show(), true);
         addToolRow(v, "trash", "Clear message vault", "Delete the local message log", () -> {
             MessageVault.clearAll(activity);
-            Toast.makeText(activity, "Message vault cleared", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Message vault cleared"), Toast.LENGTH_SHORT).show();
         }, true);
         addToolRow(v, "trash", "Clear SnapVault dedupe list", "Allow re-saving the same files", () -> {
             Prefs.setPrefsStrings("vault_hashes", new HashSet<>());
-            Toast.makeText(activity, "SnapVault dedupe list cleared", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("SnapVault dedupe list cleared"), Toast.LENGTH_SHORT).show();
         }, true);
         contentBox.addView(v, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 8f)));
 
@@ -1322,39 +1346,39 @@ public final class ModPanel extends Dialog {
         addToolRow(m, "paintbrush", "Custom JSON theme", "Colors: bg, card, text, accent, chip", this::editCustomTheme, false);
         addToolRow(m, "eraser", "Clear Snapchat cache", CacheCleaner.formatBytes(CacheCleaner.cacheSize(activity)) + " disposable cache", () -> {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Clear Snapchat cache?")
-                    .setMessage("Removes disposable cache files. SnapVault, map tiles, chats and settings stay.")
-                    .setPositiveButton("Clear", (d, w) -> {
+                    .setTitle(Loc.t("Clear Snapchat cache?"))
+                    .setMessage(Loc.t("Removes disposable cache files. SnapVault, map tiles, chats and settings stay."))
+                    .setPositiveButton(Loc.t("Clear"), (d, w) -> {
                         long freed = CacheCleaner.clear(activity);
-                        Toast.makeText(activity, "Freed " + CacheCleaner.formatBytes(freed), Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Freed ") + CacheCleaner.formatBytes(freed), Toast.LENGTH_SHORT).show();
                         rerender();
                     })
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
         }, false);
         addToolRow(m, "clipboard-check", "Clean clipboard now", "Strip tracking parameters", () -> {
             String cleaned = LinkTools.cleanClipboard(activity);
-            Toast.makeText(activity, cleaned == null ? "Clipboard is already clean" : "Clipboard link cleaned", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, cleaned == null ? Loc.t("Clipboard is already clean") : Loc.t("Clipboard link cleaned"), Toast.LENGTH_SHORT).show();
         }, true);
         addToolRow(m, "info", "Show welcome card again", "Re-display the hub onboarding card", () -> {
             Prefs.remove(Prefs.BC_HUB_WELCOME_SEEN);
-            Toast.makeText(activity, "Welcome card restored", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Welcome card restored"), Toast.LENGTH_SHORT).show();
             rerender();
         }, true);
         addToolRow(m, "restore", "Reset SnapTweaks settings", "Restore feature defaults", () -> {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Reset SnapTweaks settings?")
-                    .setMessage("Features, privacy switches and appearance go back to defaults.")
-                    .setPositiveButton("Reset", (d, w) -> {
+                    .setTitle(Loc.t("Reset SnapTweaks settings?"))
+                    .setMessage(Loc.t("Features, privacy switches and appearance go back to defaults."))
+                    .setPositiveButton(Loc.t("Reset"), (d, w) -> {
                         Prefs.resetTweaks();
                         UpsellHider.refresh(activity);
                         MediaVault.sync();
                         ModOverlay.applyWindowFlags(activity);
-                        Toast.makeText(activity, "Settings reset", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Settings reset"), Toast.LENGTH_SHORT).show();
                         savedScroll = 0;
                         render();
                     })
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
         }, true);
         contentBox.addView(m, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 8f)));
@@ -1517,12 +1541,12 @@ public final class ModPanel extends Dialog {
         addToolRow(historyCard, "archive", "Message history", dc[0] + " local records \u00b7 " + dc[1] + " deleted \u00b7 " + dc[2] + " earlier versions", () -> new MessageVaultDialog(activity).show(), false);
         addToolRow(historyCard, "eraser", "Clear edit history only", "Removes earlier versions; keeps latest bodies and saved copies", () -> {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Clear edit history?")
-                    .setMessage("Earlier edit versions are removed. Latest message bodies and independently saved media stay.")
-                    .setPositiveButton("Clear history", (d, w) -> {
+                    .setTitle(Loc.t("Clear edit history?"))
+                    .setMessage(Loc.t("Earlier edit versions are removed. Latest message bodies and independently saved media stay."))
+                    .setPositiveButton(Loc.t("Clear history"), (d, w) -> {
                         DeletedItems.clearHistoryOnly();
                         rerender();
-                    }).setNegativeButton("Cancel", null).show();
+                    }).setNegativeButton(Loc.t("Cancel"), null).show();
         }, true);
         addToolRow(historyCard, "restore", "Reset appearance", "Restore #F23F43, brightness 50, 2 dp bar; leaves history untouched", () -> {
             DeletedItems.resetAppearance();
@@ -1531,9 +1555,9 @@ public final class ModPanel extends Dialog {
         addToolRow(historyCard, "info", "Run synthetic renderer check", "Local fixtures only; no conversation or network action", () -> {
             String result = DeletedItems.runSyntheticSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Deleted items self-test")
-                    .setMessage(result)
-                    .setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Deleted items self-test"))
+                    .setMessage(Loc.t(result))
+                    .setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "message-circle", "Message tools demo", "Precise details, select/copy, code block, quote card, bookmarks", () -> fr.josselinonduty.snapchat.tools.MessageTools.showDemo(activity), true);
         addToolRow(historyCard, "pencil", "Composer tools (BC15/BC16/BC17/BC18)", "Persistent drafts, char counter, expanded writer, quick bar", () -> fr.josselinonduty.snapchat.tools.EditTextOverride.showConfig(activity), true);
@@ -1542,14 +1566,14 @@ public final class ModPanel extends Dialog {
         addToolRow(historyCard, "check-check", "Run draft translator self-test", "BC22 masks @handles/URLs, restores strictly, rejects lossy result, consent/lang gate", () -> {
             String result = fr.josselinonduty.snapchat.tools.DraftTranslator.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Draft translator self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Draft translator self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run composer tools self-test", "Draft save/restore/scope, emoji counter, stable keys", () -> {
             String result = fr.josselinonduty.snapchat.tools.EditTextOverride.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Composer tools self-test")
-                    .setMessage(result)
-                    .setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Composer tools self-test"))
+                    .setMessage(Loc.t(result))
+                    .setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "bell", "Unread & mentions inbox (BC30)", "All/Direct/Groups/Mentions filters, per-row badges, display-only", () -> fr.josselinonduty.snapchat.tools.ChatFeedIndex.showInbox(activity), true);
         addToolRow(historyCard, "message-circle", "Groups in common (BC34)", "Visible active-user group chats from ChatFeedIndex; private membership not exposed", () -> fr.josselinonduty.snapchat.tools.GroupsInCommon.showDialog(activity), true);
@@ -1576,30 +1600,30 @@ public final class ModPanel extends Dialog {
         addToolRow(historyCard, "check-check", "Run quiet hours self-test", "Parse, midnight crossing, important exception toggle", () -> {
             String result = fr.josselinonduty.snapchat.tools.QuietHours.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Quiet hours self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Quiet hours self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "link", "Link controls (BC49/BC50)", "Destination hostname labels, full-address hold preview, local preview retry/remove", () -> fr.josselinonduty.snapchat.tools.LinkTools.showLinkConfig(activity), true);
         addToolRow(historyCard, "check-check", "Run link tools self-test", "Extract host, label mismatch, preview remove retains URL", () -> {
             String result = fr.josselinonduty.snapchat.tools.LinkTools.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Link tools self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Link tools self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "pencil", "Friend extras (BC31/BC32/BC35)", "Private nickname, manual time zone, compact friend card", () -> fr.josselinonduty.snapchat.tools.FriendExtras.showConfig(activity, "", ""), true);
         addToolRow(historyCard, "check-check", "Run friend extras self-test", "Nickname scope/reset, timezone DST/day, compact card", () -> {
             String result = fr.josselinonduty.snapchat.tools.FriendExtras.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Friend extras self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Friend extras self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "flame", "Streak priority list (CC02)", "Known deadlines by urgency, unknown times separate, tap to snooze 1h", () -> fr.josselinonduty.snapchat.tools.StreakPriority.show(activity), true);
         addToolRow(historyCard, "check-check", "Run streak priority self-test", "Urgent/unknown order, snooze, renewed leaves urgent", () -> {
             String result = fr.josselinonduty.snapchat.tools.StreakPriority.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Streak priority self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Streak priority self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run vault audio player self-test", "BC51 time format, account switch stop, play/pause state, name fallback", () -> {
             String result = fr.josselinonduty.snapchat.tools.VaultAudioPlayer.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Vault audio player self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Vault audio player self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run final extras self-test", "BC29/34/38/40/41/42/48: recents, groups, colours, invites, guards, stickers", () -> {
             String result = "Recent chats:\n" + fr.josselinonduty.snapchat.tools.RecentChatSwitcher.runSelfTest()
@@ -1610,7 +1634,7 @@ public final class ModPanel extends Dialog {
                     + "Leave group guard:\n" + fr.josselinonduty.snapchat.tools.GroupLeaveGuard.runSelfTest()
                     + "Sticker playback:\n" + fr.josselinonduty.snapchat.tools.StickerPlayback.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Final extras self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Final extras self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run chat extras self-test", "BC14/24/26/27/28/36/37 helpers: swipe, voice guard, reaction, sticker, assistant, bio", () -> {
             String result = "Swipe reply:\n" + fr.josselinonduty.snapchat.tools.SwipeReplyChoice.runSelfTest()
@@ -1620,90 +1644,90 @@ public final class ModPanel extends Dialog {
                     + "Draft assistant:\n" + fr.josselinonduty.snapchat.tools.DraftAssistant.runSelfTest()
                     + "Bio tools:\n" + fr.josselinonduty.snapchat.tools.BioTools.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Chat extras self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Chat extras self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run wide chat self-test", "BC64 sensor rotation gate, restore orientation, stable pref key", () -> {
             String result = fr.josselinonduty.snapchat.tools.WideChat.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Wide chat self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Wide chat self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run chat jump self-test", "BC13 oldest target, save/return offset, graceful history boundary", () -> {
             String result = fr.josselinonduty.snapchat.tools.ChatJump.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Chat jump self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Chat jump self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run call tools self-test", "BC54-60 timer grace, haptic edges, format, routes, sleep timer, keep-screen", () -> {
             String result = fr.josselinonduty.snapchat.tools.CallTools.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Call tools self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Call tools self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run call guard self-test", "BC53 confirm message contact/type, cancel never starts call, stable pref", () -> {
             String result = fr.josselinonduty.snapchat.tools.CallGuard.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Call guard self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Call guard self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run unread inbox self-test", "BC30 parse unread/mention/group counts, filters, badges, bounded persistence", () -> {
             String result = fr.josselinonduty.snapchat.tools.ChatFeedIndex.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Unread inbox self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Unread inbox self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run audience check self-test", "CC04 summary fields, empty caption, manual gate, stable pref key", () -> {
             String result = fr.josselinonduty.snapchat.tools.SpotlightAudience.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Audience check self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Audience check self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run photo draft recovery self-test", "CC08 draft save/restore, caption/filter/edits summary, discard clears", () -> {
             String result = fr.josselinonduty.snapchat.tools.PhotoDraftStore.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Photo draft recovery self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Photo draft recovery self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run camera presets self-test", "CC05 preset table, preview/commit, cancel restores previous, clamped index", () -> {
             String result = fr.josselinonduty.snapchat.tools.CameraPresets.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Camera presets self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Camera presets self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run icon pack self-test", "BC63 multipliers, preview-only, cancel keeps active, apply persists", () -> {
             String result = fr.josselinonduty.snapchat.tools.IconPacks.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Icon pack self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Icon pack self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run image editor self-test", "BC44 rotate/crop/text/shapes/mosaic, undo/reset preserves original", () -> {
             String result = fr.josselinonduty.snapchat.tools.ImageEditor.runSelfTest();
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Image editor self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Image editor self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run chat feed tools self-test", "BC39 favourites keep pins, CC07 note/thumb/density overrides scoped", () -> {
             String result = fr.josselinonduty.snapchat.tools.ChatFeedTools.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Chat feed tools self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Chat feed tools self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run recipient review self-test", "CC03 added/removed diff, groups isolated, duplicate names flagged", () -> {
             String result = fr.josselinonduty.snapchat.tools.RecipientReview.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Recipient review self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Recipient review self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run vault tools self-test", "BC47 favourites keep originals, SHA-256 duplicate groups, keep-one guard", () -> {
             String result = fr.josselinonduty.snapchat.tools.VaultTools.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Vault tools self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Vault tools self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run attachment tools self-test", "Size labels, neutral upload name, compression estimate", () -> {
             String result = fr.josselinonduty.snapchat.tools.AttachmentTools.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Attachment tools self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Attachment tools self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "activity", "Startup & memory report (BC62)", "Live Android process/memory metrics, redacted", () -> fr.josselinonduty.snapchat.tools.DiagnosticsReport.show(activity), true);
         addToolRow(historyCard, "check-check", "Run diagnostics self-test", "Byte formatting, report sections, redaction check", () -> {
             String result = fr.josselinonduty.snapchat.tools.DiagnosticsReport.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Diagnostics self-test").setMessage(result).setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Diagnostics self-test")).setMessage(Loc.t(result)).setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         addToolRow(historyCard, "check-check", "Run message tools self-test", "BC03/BC04/BC08/BC09/BC10 local fixture checks", () -> {
             String result = fr.josselinonduty.snapchat.tools.MessageTools.runSelfTest(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Message tools self-test")
-                    .setMessage(result)
-                    .setPositiveButton("Close", null).show();
+                    .setTitle(Loc.t("Message tools self-test"))
+                    .setMessage(Loc.t(result))
+                    .setPositiveButton(Loc.t("Close"), null).show();
         }, true);
         contentBox.addView(historyCard, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 10f)));
     }
@@ -1746,13 +1770,13 @@ public final class ModPanel extends Dialog {
         EditText input = new EditText(c);
         input.setSingleLine(true);
         input.setText(Prefs.getString(Prefs.BC_HIGHLIGHT_COLOR, DeletedItems.DEFAULT_COLOR));
-        input.setHint("#F23F43");
+        input.setHint(Loc.t("#F23F43"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Highlight colour")
+                .setTitle(Loc.t("Highlight colour"))
                 .setView(input)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String raw = input.getText().toString().trim();
                     if (!raw.startsWith("#")) raw = "#" + raw;
                     try {
@@ -1760,14 +1784,14 @@ public final class ModPanel extends Dialog {
                         Prefs.setString(Prefs.BC_HIGHLIGHT_COLOR, String.format(Locale.US, "#%06X", parsed & 0x00FFFFFF));
                         rerender();
                     } catch (Throwable t) {
-                        Toast.makeText(activity, "Use a hex colour such as #F23F43", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Use a hex colour such as #F23F43"), Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNeutralButton("Default", (d, w) -> {
+                .setNeutralButton(Loc.t("Default"), (d, w) -> {
                     Prefs.setString(Prefs.BC_HIGHLIGHT_COLOR, DeletedItems.DEFAULT_COLOR);
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -1777,22 +1801,22 @@ public final class ModPanel extends Dialog {
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
         input.setText(String.valueOf(DeletedItems.brightness()));
-        input.setHint("0-100");
+        input.setHint(Loc.t("0-100"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Custom brightness (0-100)")
+                .setTitle(Loc.t("Custom brightness (0-100)"))
                 .setView(input)
-                .setPositiveButton("Apply", (d, w) -> {
+                .setPositiveButton(Loc.t("Apply"), (d, w) -> {
                     try {
                         int v = Integer.parseInt(input.getText().toString().trim());
                         Prefs.setInt(Prefs.BC_HIGHLIGHT_BRIGHTNESS, Math.max(0, Math.min(100, v)));
                         rerender();
                     } catch (Throwable t) {
-                        Toast.makeText(activity, "Enter a number from 0 to 100", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Enter a number from 0 to 100"), Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -1803,12 +1827,12 @@ public final class ModPanel extends Dialog {
         card.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
         card.setPadding(BC.dp(c, 16f), BC.dp(c, 14f), BC.dp(c, 16f), BC.dp(c, 14f));
         card.addView(BC.text(c, hubTitle() + " " + VERSION, 17f, BC.text(), true));
-        TextView body = BC.text(c, snapVersionLine() + "\nNo root, no WebView, no launcher icon, no floating overlay.\nEntry: Chat \u22EF \u2192 Patch menu \u00B7 Deleted Chats & Snaps \u00B7 Friend Notes.", 12.5f, BC.dim());
+        TextView body = BC.text(c, snapVersionLine() + "\n" + Loc.t("No root, no WebView, no launcher icon, no floating overlay.") + "\n" + Loc.t("Entry: Chat \u22EF \u2192 Patch menu \u00B7 Deleted Chats & Snaps \u00B7 Friend Notes."), 12.5f, BC.dim());
         body.setLineSpacing(BC.dpf(c, 3f), 1.05f);
         body.setPadding(0, BC.dp(c, 8f), 0, 0);
         card.addView(body);
-        TextView flags = BC.text(c, "Hooks: " + flagLine() + "\nManifest patch defaults loaded: " + manifestOptionCount()
-                + " \u00b7 registry entries: " + FeatureRegistry.features().size(), 11.5f, BC.faint());
+        TextView flags = BC.text(c, Loc.t("Hooks") + ": " + flagLine() + "\n" + Loc.t("Manifest patch defaults loaded") + ": " + manifestOptionCount()
+                + " \u00b7 " + Loc.t("registry entries") + ": " + FeatureRegistry.features().size(), 11.5f, BC.faint());
         flags.setPadding(0, BC.dp(c, 10f), 0, 0);
         card.addView(flags);
         addToolRow(card, "info", "Troubleshooting report", "Dynamic version, hooks, manifest defaults, memory and registry counts", this::showTroubleshootingReport, true);
@@ -1859,7 +1883,7 @@ public final class ModPanel extends Dialog {
         if (PresetStore.hasUndo()) {
             actions.addView(smallActionButton(c, "restore", "Undo last apply", () -> {
                 int n = PresetStore.undoLast();
-                Toast.makeText(activity, "Restored " + n + " setting(s)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Restored ") + n + Loc.t(" setting(s)"), Toast.LENGTH_SHORT).show();
                 rerender();
             }));
         }
@@ -1872,7 +1896,7 @@ public final class ModPanel extends Dialog {
         int n = 0;
         for (final PresetStore.Preset p : PresetStore.builtins()) {
             PresetStore.Preview pr = PresetStore.preview(p);
-            String desc = p.desc + " \u00b7 " + pr.changes.size() + " change(s)" + (pr.skips.isEmpty() ? "" : ", " + pr.skips.size() + " skipped");
+            String desc = Loc.t(p.desc) + " \u00b7 " + pr.changes.size() + " " + Loc.t("change(s)") + (pr.skips.isEmpty() ? "" : ", " + pr.skips.size() + " " + Loc.t("skipped"));
             addSettingsRow(builtCard, "layout-grid", p.title, desc, null, () -> showPresetPreview(p), n > 0);
             n++;
         }
@@ -1890,7 +1914,7 @@ public final class ModPanel extends Dialog {
         int cn = 0;
         for (final PresetStore.Preset p : customs) {
             PresetStore.Preview pr = PresetStore.preview(p);
-            String desc = p.desc + " \u00b7 " + pr.changes.size() + " change(s) \u00b7 tap to preview or delete";
+            String desc = Loc.t(p.desc) + " \u00b7 " + pr.changes.size() + " " + Loc.t("change(s)") + " \u00b7 " + Loc.t("tap to preview or delete");
             addSettingsRow(customCard, "bookmark", p.title, desc, null, () -> showPresetPreview(p), cn > 0);
             cn++;
         }
@@ -1905,7 +1929,7 @@ public final class ModPanel extends Dialog {
     private void showSavePresetDialog() {
         Context c = getContext();
         final EditText input = new EditText(c);
-        input.setHint("Preset name");
+        input.setHint(Loc.t("Preset name"));
         input.setSingleLine(true);
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -1914,19 +1938,19 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Save custom preset")
-                .setMessage("Captures current supported toggles and choice values; excludes sensitive, permission and audit-only keys.")
+                .setTitle(Loc.t("Save custom preset"))
+                .setMessage(Loc.t("Captures current supported toggles and choice values; excludes sensitive, permission and audit-only keys."))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     PresetStore.Preset saved = PresetStore.saveCurrentAsCustom(input.getText() == null ? "" : input.getText().toString());
                     if (saved == null) {
-                        Toast.makeText(activity, "Enter a preset name", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Enter a preset name"), Toast.LENGTH_SHORT).show();
                     } else {
-                        Toast.makeText(activity, "Saved preset: " + saved.title, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Saved preset: ") + saved.title, Toast.LENGTH_SHORT).show();
                         rerender();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -1934,53 +1958,53 @@ public final class ModPanel extends Dialog {
         final PresetStore.Preview pr = PresetStore.preview(p);
         StringBuilder sb = new StringBuilder();
         if (pr.changes.isEmpty()) {
-            sb.append("No setting changes; current values already match this preset.\n");
+            sb.append(Loc.t("No setting changes; current values already match this preset.")).append("\n");
         } else {
-            sb.append("Changes (").append(pr.changes.size()).append("):\n");
+            sb.append(Loc.t("Changes")).append(" (").append(pr.changes.size()).append("):\n");
             for (PresetStore.Change ch : pr.changes) {
-                sb.append("\u2022 ").append(ch.title).append(": ").append(ch.oldLabel).append(" \u2192 ").append(ch.newLabel).append("\n");
+                sb.append("\u2022 ").append(Loc.t(ch.title)).append(": ").append(Loc.t(ch.oldLabel)).append(" \u2192 ").append(Loc.t(ch.newLabel)).append("\n");
             }
         }
         if (!pr.skips.isEmpty()) {
-            sb.append("\nSkipped (").append(pr.skips.size()).append("):\n");
+            sb.append("\n").append(Loc.t("Skipped")).append(" (").append(pr.skips.size()).append("):\n");
             for (String s : pr.skips) sb.append("\u2022 ").append(s).append("\n");
         }
         if (!pr.restarts.isEmpty()) {
-            sb.append("\nRestarts (").append(pr.restarts.size()).append("):\n");
+            sb.append("\n").append(Loc.t("Restarts")).append(" (").append(pr.restarts.size()).append("):\n");
             for (String s : pr.restarts) sb.append("\u2022 ").append(s).append("\n");
         }
         if (!pr.unchanged.isEmpty()) {
-            sb.append("\nUnchanged: ").append(pr.unchanged.size()).append(" setting(s) already at target.\n");
+            sb.append("\n").append(Loc.t("Unchanged")).append(": ").append(pr.unchanged.size()).append(" ").append(Loc.t("setting(s) already at target.")).append("\n");
         }
         AlertDialog.Builder b = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(p.title)
+                .setTitle(Loc.t(p.title))
                 .setMessage(sb.toString().trim());
         if (!pr.changes.isEmpty()) {
-            b.setPositiveButton("Apply", (d, w) -> {
+            b.setPositiveButton(Loc.t("Apply"), (d, w) -> {
                 int applied = PresetStore.apply(p);
-                Toast.makeText(activity, p.title + " applied: " + applied + " change(s)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t(p.title) + Loc.t(" applied: ") + applied + Loc.t(" change(s)"), Toast.LENGTH_SHORT).show();
                 rerender();
             });
         } else {
-            b.setPositiveButton("Close", null);
+            b.setPositiveButton(Loc.t("Close"), null);
         }
         if (!p.builtin) {
-            b.setNeutralButton("Delete", (d, w) -> confirmDeletePreset(p));
+            b.setNeutralButton(Loc.t("Delete"), (d, w) -> confirmDeletePreset(p));
         }
-        b.setNegativeButton("Cancel", null);
+        b.setNegativeButton(Loc.t("Cancel"), null);
         b.show();
     }
 
     private void confirmDeletePreset(final PresetStore.Preset p) {
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Delete custom preset \"" + p.title + "\"?")
-                .setMessage("Removes only the saved preset; current settings are untouched.")
-                .setPositiveButton("Delete", (d, w) -> {
+                .setTitle(Loc.t("Delete custom preset \"") + p.title + Loc.t("\"?"))
+                .setMessage(Loc.t("Removes only the saved preset; current settings are untouched."))
+                .setPositiveButton(Loc.t("Delete"), (d, w) -> {
                     boolean removed = PresetStore.deleteCustom(p.id);
-                    Toast.makeText(activity, removed ? "Deleted preset: " + p.title : "Preset not found", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, removed ? Loc.t("Deleted preset: ") + p.title : Loc.t("Preset not found"), Toast.LENGTH_SHORT).show();
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -2037,7 +2061,7 @@ public final class ModPanel extends Dialog {
         if (RemoveAnythingEditor.hasUndo()) {
             btnRow.addView(smallActionButton(c, "restore", "Undo", () -> {
                 int restored = RemoveAnythingEditor.undo();
-                Toast.makeText(activity, "Restored " + restored + " control(s)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Restored ") + restored + Loc.t(" control(s)"), Toast.LENGTH_SHORT).show();
                 rerender();
             }));
         }
@@ -2050,14 +2074,14 @@ public final class ModPanel extends Dialog {
         if (active > 0) {
             TextView restoreAll = BC.badge(c, "Restore all hidden controls", BC.onAccent(c), BC.accent(c));
             restoreAll.setPadding(BC.dp(c, 13f), BC.dp(c, 8f), BC.dp(c, 13f), BC.dp(c, 8f));
-            restoreAll.setContentDescription("Restore all hidden controls");
+            restoreAll.setContentDescription(Loc.t("Restore all hidden controls"));
             restoreAll.setOnClickListener(v -> confirmRestoreAll());
             summary.addView(restoreAll, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, BC.dp(c, 10f), 0, 0));
         }
         contentBox.addView(summary, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 10f)));
 
         EditText searchField = new EditText(c);
-        searchField.setHint("Search by screen, label or rule key");
+        searchField.setHint(Loc.t("Search by screen, label or rule key"));
         searchField.setText(raQuery);
         searchField.setSingleLine(true);
         searchField.setHintTextColor(BC.faint());
@@ -2152,7 +2176,7 @@ public final class ModPanel extends Dialog {
         } else {
             row.setBackground(new ColorDrawable(Color.TRANSPARENT));
         }
-        row.setContentDescription(e.title + ", " + (active ? "hidden" : "shown") + ", " + e.screen);
+        row.setContentDescription(e.title + Loc.t(", ") + (active ? "hidden" : "shown") + Loc.t(", ") + e.screen);
         LinearLayout texts = BC.vertical(c);
         texts.addView(BC.text(c, e.title, 14f, BC.text(), true));
         TextView d = BC.text(c, (active ? "Hidden \u00b7 " : "Shown \u00b7 ") + "label \u201c" + e.label + "\u201d \u00b7 " + (e.prefix ? "prefix" : "exact") + " \u00b7 " + e.id, 11.5f, active ? BC.accent(c) : BC.dim());
@@ -2164,13 +2188,13 @@ public final class ModPanel extends Dialog {
             TextView x = BC.text(c, "\u00d7", 22f, BC.accent(c), true);
             x.setGravity(Gravity.CENTER);
             x.setPadding(BC.dp(c, 12f), BC.dp(c, 4f), BC.dp(c, 12f), BC.dp(c, 4f));
-            x.setContentDescription("Review " + e.title + " on " + e.screen);
+            x.setContentDescription(Loc.t("Review ") + e.title + Loc.t(" on ") + e.screen);
             x.setOnClickListener(v -> showRemoveConfirm(e));
             row.addView(x);
         } else if (active) {
             TextView back = BC.badge(c, "Bring back", BC.onAccent(c), BC.accent(c));
             back.setPadding(BC.dp(c, 12f), BC.dp(c, 7f), BC.dp(c, 12f), BC.dp(c, 7f));
-            back.setContentDescription("Bring back " + e.title);
+            back.setContentDescription(Loc.t("Bring back ") + e.title);
             back.setOnClickListener(v -> setRuleValue(e, false));
             row.addView(back);
         }
@@ -2185,10 +2209,10 @@ public final class ModPanel extends Dialog {
                 + (willHide ? "Only this identified optional label is hidden. Settings, Back, consent, destructive confirmations, reporting, blocking, account security and content disclosures stay reachable."
                 : "The control returns immediately on the identified screen.");
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(willHide ? "Hide this control?" : "Bring back this control?")
-                .setMessage(msg)
-                .setPositiveButton(willHide ? "Hide" : "Bring back", (d, w) -> setRuleValue(e, willHide))
-                .setNegativeButton("Cancel", null)
+                .setTitle(willHide ? Loc.t("Hide this control?") : Loc.t("Bring back this control?"))
+                .setMessage(Loc.t(msg))
+                .setPositiveButton(willHide ? Loc.t("Hide") : Loc.t("Bring back"), (d, w) -> setRuleValue(e, willHide))
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -2201,18 +2225,18 @@ public final class ModPanel extends Dialog {
     private void confirmRestoreAll() {
         final int active = RemoveAnythingCatalog.activeCount();
         if (active == 0) {
-            Toast.makeText(activity, "No hidden controls to restore", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("No hidden controls to restore"), Toast.LENGTH_SHORT).show();
             return;
         }
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Restore all hidden controls?")
-                .setMessage("Bring back all " + active + " hidden optional label(s). Other settings, edit history and saved media are untouched.")
-                .setPositiveButton("Restore all", (d, w) -> {
+                .setTitle(Loc.t("Restore all hidden controls?"))
+                .setMessage(Loc.t("Bring back all ") + active + Loc.t(" hidden optional label(s). Other settings, edit history and saved media are untouched."))
+                .setPositiveButton(Loc.t("Restore all"), (d, w) -> {
                     int n = RemoveAnythingEditor.restoreAll();
-                    Toast.makeText(activity, "Restored " + n + " control(s)", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Restored ") + n + Loc.t(" control(s)"), Toast.LENGTH_SHORT).show();
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -2232,11 +2256,11 @@ public final class ModPanel extends Dialog {
         addPrefToggleRow(appearance, "Liquid glass navbar", "Floating frosted-glass capsule on Snapchat's bottom tab bar", fr.josselinonduty.snapchat.ui.LiquidGlassNav.PREF_KEY, true, true);
         String activePack = fr.josselinonduty.snapchat.tools.IconPacks.label(
                 fr.josselinonduty.snapchat.tools.IconPacks.activePack());
-        addSettingsRow(appearance, "sparkles", "Icon pack preview", "Active: " + activePack + " \u00b7 preview Regular/Bold/Light, apply or cancel", null,
+        addSettingsRow(appearance, "sparkles", "Icon pack preview", Loc.t("Active: ") + activePack + " \u00b7 " + Loc.t("preview Regular/Bold/Light, apply or cancel"), null,
                 this::showIconPackPreview, true);
         addPrefToggleRow(appearance, "Performance mode", "Skip panel blur, slide motion and wallpaper; solid cards", Prefs.PERFORMANCE_MODE, false, true);
         addPrefToggleRow(appearance, "Custom in-app branding", "Use your own hub title and subtitle", Prefs.BC_INAPP_BRANDING, false, true);
-        addSettingsRow(appearance, "pencil", "Edit hub title & subtitle", "Current: " + hubTitle() + " \u00b7 " + hubSubtitle(), null,
+        addSettingsRow(appearance, "pencil", "Edit hub title & subtitle", Loc.t("Current: ") + hubTitle() + " \u00b7 " + hubSubtitle(), null,
                 this::editBrandingDialog, true);
         addSettingsRow(appearance, "image", "Panel wallpaper", "Gradient backdrop: Off, Aurora, Midnight, Ember, Ocean, Sunset", null,
                 () -> openDetail("panel_wallpaper"), true);
@@ -2255,7 +2279,7 @@ public final class ModPanel extends Dialog {
 
         LinearLayout searchRow = BC.horizontal(c);
         EditText searchField = new EditText(c);
-        searchField.setHint("Search");
+        searchField.setHint(Loc.t("Search"));
         searchField.setText(search);
         searchField.setSingleLine(true);
         searchField.setHintTextColor(BC.faint());
@@ -2266,7 +2290,7 @@ public final class ModPanel extends Dialog {
         searchRow.addView(searchField, BC.margins(BC.lp(0, BC.dp(c, 44f), 1f), 0, 0, BC.dp(c, 8f), 0));
         TextView editBtn = BC.badge(c, catalogueEdit ? "Done" : "Edit", BC.text(), BC.chip());
         editBtn.setPadding(BC.dp(c, 13f), BC.dp(c, 9f), BC.dp(c, 13f), BC.dp(c, 9f));
-        editBtn.setContentDescription(catalogueEdit ? "Done editing catalogue" : "Edit catalogue");
+        editBtn.setContentDescription(catalogueEdit ? Loc.t("Done editing catalogue") : Loc.t("Edit catalogue"));
         editBtn.setOnClickListener(v -> { catalogueEdit = !catalogueEdit; rerender(); });
         searchRow.addView(editBtn, BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         contentBox.addView(searchRow, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 8f)));
@@ -2286,7 +2310,7 @@ public final class ModPanel extends Dialog {
             if ((val == 6 || val == 7 || val == 8 || val == 9) && filterCount(val) == 0) continue;
             TextView chip = BC.badge(c, chipLabels[i], filter == val ? BC.onAccent(c) : BC.text(), filter == val ? BC.accent(c) : BC.cardAlt());
             chip.setPadding(BC.dp(c, 13f), BC.dp(c, 8f), BC.dp(c, 13f), BC.dp(c, 8f));
-            chip.setContentDescription("Filter " + chipLabels[i]);
+            chip.setContentDescription(Loc.t("Filter ") + chipLabels[i]);
             chip.setOnClickListener(v -> { filter = val; rerender(); });
             chipsRow.addView(chip, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, BC.dp(c, 6f), 0));
         }
@@ -2305,7 +2329,7 @@ public final class ModPanel extends Dialog {
                 boolean sel = cat.id.equals(focusCategory);
                 TextView cc = BC.badge(c, cat.title, sel ? BC.onAccent(c) : BC.text(), sel ? BC.accent(c) : BC.cardAlt());
                 cc.setPadding(BC.dp(c, 12f), BC.dp(c, 7f), BC.dp(c, 12f), BC.dp(c, 7f));
-                cc.setContentDescription("Category " + cat.title);
+                cc.setContentDescription(Loc.t("Category ") + cat.title);
                 cc.setOnClickListener(v -> { focusCategory = cat.id; filter = 3; rerender(); });
                 catRow.addView(cc, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, BC.dp(c, 6f), 0));
             }
@@ -2474,7 +2498,7 @@ public final class ModPanel extends Dialog {
         b.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), BC.dp(c, 8f));
         b.setBackground(BC.pressable(BC.round(BC.chip(), BC.dpf(c, 14f)), BC.alpha(BC.accent(c), 0.16f)));
         b.setClickable(true);
-        b.setContentDescription(label);
+        b.setContentDescription(Loc.t(label));
         b.addView(BC.icon(c, icon, 16, false), BC.margins(BC.lp(BC.dp(c, 16f), BC.dp(c, 16f)), 0, 0, BC.dp(c, 6f), 0));
         b.addView(BC.text(c, label, 12.5f, BC.text(), true));
         b.setOnClickListener(v -> onClick.run());
@@ -2483,7 +2507,7 @@ public final class ModPanel extends Dialog {
 
     private FrameLayout iconTap(Context c, String key, int sizeDp, String contentDesc, Runnable onClick) {
         FrameLayout box = new FrameLayout(c);
-        box.setContentDescription(contentDesc);
+        box.setContentDescription(Loc.t(contentDesc));
         IconView iv = new IconView(c, key, sizeDp, BC.faint());
         FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(BC.dp(c, sizeDp), BC.dp(c, sizeDp));
         ilp.gravity = Gravity.CENTER;
@@ -2517,7 +2541,7 @@ public final class ModPanel extends Dialog {
         String catTitle = cat == null ? "" : cat.title + " " + cat.id + " " + cat.blurb;
         RemoveAnythingCatalog.Entry ra = RemoveAnythingCatalog.byId(f.id);
         String raHint = ra == null ? "" : (ra.screen + " " + ra.label + " remove anything visibility rule " + ra.mode);
-        String hay = java.text.Normalizer.normalize((f.title + " " + f.desc + " " + f.id + " " + f.category + " " + catTitle + " " + f.tag + " " + featureAliases(f) + " " + raHint), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.US);
+        String hay = java.text.Normalizer.normalize((f.title + " " + f.desc + " " + Loc.t(f.title) + " " + Loc.t(f.desc) + " " + f.id + " " + f.category + " " + catTitle + " " + f.tag + " " + featureAliases(f) + " " + raHint), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(Locale.US);
         if (hay.contains(q)) return true;
         for (String token : q.split("\\s+")) {
             if (token.length() < 3) continue;
@@ -2558,7 +2582,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         listBox.removeAllViews();
         int[] counts = FeatureRegistry.counts();
-        countPill.setText((pausedNow() ? "Paused ? " : "") + counts[0] + "/" + counts[1] + " active");
+        countPill.setText((pausedNow() ? "Paused ? " : "") + counts[0] + Loc.t("/") + counts[1] + Loc.t(" active"));
 
         String q = search == null ? "" : search.trim();
         boolean flat = !q.isEmpty() || (filter != 0 && filter != 3);
@@ -2638,7 +2662,7 @@ public final class ModPanel extends Dialog {
             hiddenBox.addView(hd);
             TextView showAll = BC.badge(c, "Show all", BC.onAccent(c), BC.accent(c));
             showAll.setPadding(BC.dp(c, 14f), BC.dp(c, 8f), BC.dp(c, 14f), BC.dp(c, 8f));
-            showAll.setContentDescription("Show all hidden features");
+            showAll.setContentDescription(Loc.t("Show all hidden features"));
             showAll.setOnClickListener(v -> {
                 Prefs.setString(Prefs.BC_HIDDEN_FEATURES, "");
                 rerender();
@@ -2691,7 +2715,7 @@ public final class ModPanel extends Dialog {
         final boolean pinned = isPinned(f.id);
         TextView pin = BC.text(c, "\u2605", 15f, pinned ? BC.accent(c) : BC.faint());
         pin.setGravity(Gravity.CENTER);
-        pin.setContentDescription(pinned ? "Unpin " + f.title : "Pin " + f.title);
+        pin.setContentDescription(pinned ? Loc.t("Unpin ") + f.title : Loc.t("Pin ") + f.title);
         pin.setPadding(BC.dp(c, 8f), BC.dp(c, 8f), BC.dp(c, 8f), BC.dp(c, 8f));
         pin.setOnClickListener(v -> {
             togglePin(f.id);
@@ -2751,7 +2775,7 @@ public final class ModPanel extends Dialog {
         top.addView(texts, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         final boolean pinnedDetail = isPinned(f.id);
         FrameLayout pinBox = new FrameLayout(c);
-        pinBox.setContentDescription(pinnedDetail ? "Unpin " + f.title : "Pin " + f.title);
+        pinBox.setContentDescription(pinnedDetail ? Loc.t("Unpin ") + f.title : Loc.t("Pin ") + f.title);
         IconView pinIcon = new IconView(c, "star", 19, pinnedDetail ? BC.accent(c) : BC.faint());
         FrameLayout.LayoutParams pinLp = new FrameLayout.LayoutParams(BC.dp(c, 19f), BC.dp(c, 19f));
         pinLp.gravity = Gravity.CENTER;
@@ -2814,7 +2838,7 @@ public final class ModPanel extends Dialog {
                 : ("Experimental".equalsIgnoreCase(f.tag) ? "Verified scope: beta / unverified; effects depend on host build and are not guaranteed."
                 : ("Advanced".equalsIgnoreCase(f.tag) ? "Verified scope: advanced tool; unverified for normal use."
                 : "Verified scope: client-only behaviour; no account-safety guarantee.")));
-        TextView desc = BC.text(c, (lockedDetail ? "" : f.desc + ". ") + scopeLine, 13f, BC.dim());
+        TextView desc = BC.text(c, (lockedDetail ? "" : Loc.t(f.desc) + ". ") + Loc.t(scopeLine), 13f, BC.dim());
         desc.setPadding(0, BC.dp(c, 12f), 0, 0);
         desc.setLineSpacing(BC.dpf(c, 2f), 1.05f);
         card.addView(desc);
@@ -2964,13 +2988,13 @@ public final class ModPanel extends Dialog {
             actions.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
             addToolRow(actions, "download", "Save cached media now", "One-shot scan of Snapchat cache, deduped by SHA-1", () -> {
                 fr.josselinonduty.snapchat.vault.MediaVault.saveNowAsync(activity);
-                Toast.makeText(activity, "Scanning Snapchat cache...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Scanning Snapchat cache..."), Toast.LENGTH_SHORT).show();
                 contentBox.postDelayed(this::rerender, 1200L);
             }, false);
             addToolRow(actions, "folder-open", "Open SnapVault browser", "Saved media, favourites, duplicate review & audio mini player", () -> new VaultBrowserDialog(activity).show(), true);
             addToolRow(actions, "trash", "Clear dedupe list", "Allow re-saving the same files", () -> {
                 Prefs.setPrefsStrings("vault_hashes", new HashSet<>());
-                Toast.makeText(activity, "SnapVault dedupe list cleared", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("SnapVault dedupe list cleared"), Toast.LENGTH_SHORT).show();
             }, true);
             contentBox.addView(actions);
         } else if (f.id.equals("emoji_custom")) {
@@ -3150,7 +3174,7 @@ public final class ModPanel extends Dialog {
             callActions.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
             addToolRow(callActions, "music", "Test 5 second recording", "Record 5 s now and publish WAV to Music/SnapTweaks/CallRecordings", () -> {
                 fr.josselinonduty.snapchat.tools.CallRecorder.testRecording(activity, 5);
-                Toast.makeText(activity, "Recording 5 seconds...", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Recording 5 seconds..."), Toast.LENGTH_SHORT).show();
                 contentBox.postDelayed(this::rerender, 6000L);
             }, false);
             contentBox.addView(callActions, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 10f)));
@@ -3174,17 +3198,17 @@ public final class ModPanel extends Dialog {
             addToolRow(actions, "restore", "Restore latest backup", "Overwrite shared_prefs/databases/small files from newest zip, then restart Snapchat", () -> {
                 final java.io.File latest = fr.josselinonduty.snapchat.tools.AccountSwitcherBackup.latestBackup(activity);
                 if (latest == null) {
-                    Toast.makeText(activity, "No backup archive found", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("No backup archive found"), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Restore account backup?")
-                        .setMessage(latest.getName() + " will replace Snapchat shared_prefs/databases/small files. SnapTweaks settings are preserved. Restart Snapchat after restore.")
-                        .setPositiveButton("Restore", (d, w) -> {
+                        .setTitle(Loc.t("Restore account backup?"))
+                        .setMessage(latest.getName() + Loc.t(" will replace Snapchat shared_prefs/databases/small files. SnapTweaks settings are preserved. Restart Snapchat after restore."))
+                        .setPositiveButton(Loc.t("Restore"), (d, w) -> {
                             fr.josselinonduty.snapchat.tools.AccountSwitcherBackup.restoreLatest(activity);
                             contentBox.postDelayed(this::rerender, 1500L);
                         })
-                        .setNegativeButton("Cancel", null)
+                        .setNegativeButton(Loc.t("Cancel"), null)
                         .show();
             }, true);
             contentBox.addView(actions);
@@ -3242,7 +3266,7 @@ public final class ModPanel extends Dialog {
             sectionLabel("This feature");
             LinearLayout resetCard = BC.vertical(c);
             resetCard.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 0.5f)));
-            addToolRow(resetCard, "restore", "Reset " + f.title, "Restore only this feature's default; other settings stay untouched", () -> {
+            addToolRow(resetCard, "restore", Loc.t("Reset") + ": " + Loc.t(f.title), "Restore only this feature's default; other settings stay untouched", () -> {
                 if (f.kind == FeatureRegistry.KIND_STEALTH) {
                     Prefs.setStealth(false);
                 } else if (f.kind == FeatureRegistry.KIND_CHOICE) {
@@ -3251,7 +3275,7 @@ public final class ModPanel extends Dialog {
                     Prefs.setBool(f.prefKey, f.def);
                 }
                 try { UpsellHider.refresh(activity); } catch (Throwable ignored) {}
-                Toast.makeText(activity, "Reset " + f.title + " to default", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Reset ") + f.title + Loc.t(" to default"), Toast.LENGTH_SHORT).show();
                 rerender();
             }, false);
             contentBox.addView(resetCard, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, BC.dp(c, 10f), 0, BC.dp(c, 10f)));
@@ -3262,7 +3286,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        input.setHint("MODEL=Pixel 8 Pro\nMANUFACTURER=Google\nBRAND=google\nDEVICE=husky\nPRODUCT=husky");
+        input.setHint(Loc.t("MODEL=Pixel 8 Pro\nMANUFACTURER=Google\nBRAND=google\nDEVICE=husky\nPRODUCT=husky"));
         input.setText(Prefs.getString(Prefs.DEVICE_SPOOF_CONFIG, ""));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3271,17 +3295,17 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Build field overrides")
+                .setTitle(Loc.t("Build field overrides"))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.DEVICE_SPOOF_CONFIG, input.getText().toString().trim());
                     rerender();
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear"), (d, w) -> {
                     Prefs.setString(Prefs.DEVICE_SPOOF_CONFIG, "");
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3289,7 +3313,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        input.setHint("ANDROID_ACTION_MENU_V2, ANDROID_FF_ACTION_MENU_CLEANUP");
+        input.setHint(Loc.t("ANDROID_ACTION_MENU_V2, ANDROID_FF_ACTION_MENU_CLEANUP"));
         input.setText(Prefs.getString(Prefs.COF_EXPERIMENTS, ""));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3298,17 +3322,17 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("COF forced config IDs")
+                .setTitle(Loc.t("COF forced config IDs"))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.COF_EXPERIMENTS, input.getText().toString().trim());
                     rerender();
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear"), (d, w) -> {
                     Prefs.setString(Prefs.COF_EXPERIMENTS, "");
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3316,7 +3340,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
-        input.setHint("en");
+        input.setHint(Loc.t("en"));
         input.setText(Prefs.getString(Prefs.TRANSLATE_TARGET, "en"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3325,14 +3349,14 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Translation target language")
+                .setTitle(Loc.t("Translation target language"))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String v = input.getText().toString().trim();
                     Prefs.setString(Prefs.TRANSLATE_TARGET, v.isEmpty() ? "en" : v);
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3340,7 +3364,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
-        input.setHint("en-US");
+        input.setHint(Loc.t("en-US"));
         input.setText(Prefs.getString(Prefs.TRANSCRIPT_LANGUAGE, "en-US"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3349,14 +3373,14 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Transcript language")
+                .setTitle(Loc.t("Transcript language"))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String v = input.getText().toString().trim();
                     Prefs.setString(Prefs.TRANSCRIPT_LANGUAGE, v.isEmpty() ? "en-US" : v);
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3364,7 +3388,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        input.setHint("Alice, Bob, 0123abcdef...");
+        input.setHint(Loc.t("Alice, Bob, 0123abcdef..."));
         input.setText(Prefs.getString(Prefs.PINNED_CONVERSATIONS, ""));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3373,17 +3397,17 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Pinned chats")
+                .setTitle(Loc.t("Pinned chats"))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.PINNED_CONVERSATIONS, input.getText().toString().trim());
                     rerender();
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear"), (d, w) -> {
                     Prefs.setString(Prefs.PINNED_CONVERSATIONS, "");
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3391,7 +3415,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        input.setHint("Alice, Bob, Team Snapchat");
+        input.setHint(Loc.t("Alice, Bob, Team Snapchat"));
         input.setText(Prefs.getString(Prefs.HIDDEN_CHAT_NAMES, ""));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3400,17 +3424,17 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Hide friends from chat feed")
+                .setTitle(Loc.t("Hide friends from chat feed"))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.HIDDEN_CHAT_NAMES, input.getText().toString().trim());
                     rerender();
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear"), (d, w) -> {
                     Prefs.setString(Prefs.HIDDEN_CHAT_NAMES, "");
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3418,7 +3442,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
-        input.setHint("Auto reply text");
+        input.setHint(Loc.t("Auto reply text"));
         input.setText(Prefs.getString(Prefs.AUTO_REPLY_TEXT, "Auto reply: I'll get back to you soon."));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3427,13 +3451,13 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Auto-reply text")
+                .setTitle(Loc.t("Auto-reply text"))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.AUTO_REPLY_TEXT, input.getText().toString().trim());
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3441,7 +3465,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_NUMBER);
-        input.setHint("e.g. 1234567");
+        input.setHint(Loc.t("e.g. 1234567"));
         input.setText(Prefs.getString(key, ""));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3450,17 +3474,17 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title)
+                .setTitle(Loc.t(title))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(key, input.getText().toString().trim());
                     rerender();
                 })
-                .setNeutralButton("Clear", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear"), (d, w) -> {
                     Prefs.setString(key, "");
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3468,9 +3492,9 @@ public final class ModPanel extends Dialog {
         try {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
             if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText(label, text));
-            Toast.makeText(activity, label + " copied", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, label + Loc.t(" copied"), Toast.LENGTH_SHORT).show();
         } catch (Throwable t) {
-            Toast.makeText(activity, "Clipboard unavailable", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Clipboard unavailable"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -3482,7 +3506,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        input.setHint("Password to audit locally");
+        input.setHint(Loc.t("Password to audit locally"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         input.setPadding(BC.dp(c, 16f), BC.dp(c, 12f), BC.dp(c, 16f), BC.dp(c, 12f));
@@ -3490,20 +3514,20 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("SnapCrack audit (offline)")
-                .setMessage("Local credential-strength check: dictionary words, sequences, repeats, years, entropy and offline crack time. No network, no login attempts, nothing stored.")
+                .setTitle(Loc.t("SnapCrack audit (offline)"))
+                .setMessage(Loc.t("Local credential-strength check: dictionary words, sequences, repeats, years, entropy and offline crack time. No network, no login attempts, nothing stored."))
                 .setView(wrap)
-                .setPositiveButton("Analyze", (d, w) -> {
+                .setPositiveButton(Loc.t("Analyze"), (d, w) -> {
                     String pw = input.getText().toString();
                     String rep = fr.josselinonduty.snapchat.tools.PasswordAudit.report(pw);
-                    input.setText("");
+                    input.setText(Loc.t(""));
                     new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Audit result")
-                            .setMessage(rep)
-                            .setPositiveButton("Close", null)
+                            .setTitle(Loc.t("Audit result"))
+                            .setMessage(Loc.t(rep))
+                            .setPositiveButton(Loc.t("Close"), null)
                             .show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3511,7 +3535,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setHint("One entry per line, e.g.\npassword\nsnapchat123\nqwerty");
+        input.setHint(Loc.t("One entry per line, e.g.\npassword\nsnapchat123\nqwerty"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f);
@@ -3523,19 +3547,19 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Wordlist weakness report")
-                .setMessage("Audit a pasted list locally: duplicates, weak/fair/strong counts, average entropy and common patterns. No network, no login attempts, nothing stored.")
+                .setTitle(Loc.t("Wordlist weakness report"))
+                .setMessage(Loc.t("Audit a pasted list locally: duplicates, weak/fair/strong counts, average entropy and common patterns. No network, no login attempts, nothing stored."))
                 .setView(wrap)
-                .setPositiveButton("Analyze", (d, w) -> {
+                .setPositiveButton(Loc.t("Analyze"), (d, w) -> {
                     String rep = fr.josselinonduty.snapchat.tools.WordlistAudit.report(input.getText().toString());
-                    input.setText("");
+                    input.setText(Loc.t(""));
                     new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Wordlist report")
-                            .setMessage(rep)
-                            .setPositiveButton("Close", null)
+                            .setTitle(Loc.t("Wordlist report"))
+                            .setMessage(Loc.t(rep))
+                            .setPositiveButton(Loc.t("Close"), null)
                             .show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3563,10 +3587,10 @@ public final class ModPanel extends Dialog {
         sb.append(fr.josselinonduty.snapchat.tools.DiagnosticsReport.build(activity));
         final String report = sb.toString();
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Troubleshooting report")
-                .setMessage(report)
-                .setPositiveButton("Copy", (d, w) -> copyToClipboard("ChapChap troubleshooting report", report))
-                .setNegativeButton("Close", null)
+                .setTitle(Loc.t("Troubleshooting report"))
+                .setMessage(Loc.t(report))
+                .setPositiveButton(Loc.t("Copy"), (d, w) -> copyToClipboard("ChapChap troubleshooting report", report))
+                .setNegativeButton(Loc.t("Close"), null)
                 .show();
     }
 
@@ -3574,12 +3598,12 @@ public final class ModPanel extends Dialog {
         try {
             java.io.File out = fr.josselinonduty.snapchat.tools.ChatExporter.export(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Chat transcript exported")
-                    .setMessage("Saved locally to:\n" + out.getAbsolutePath() + "\n\n" + out.length() + " bytes. No network request was made.")
-                    .setPositiveButton("Close", null)
+                    .setTitle(Loc.t("Chat transcript exported"))
+                    .setMessage(Loc.t("Saved locally to:\n") + out.getAbsolutePath() + Loc.t("\n\n") + out.length() + Loc.t(" bytes. No network request was made."))
+                    .setPositiveButton(Loc.t("Close"), null)
                     .show();
         } catch (Throwable t) {
-            Toast.makeText(activity, "Export failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t("Export failed: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -3587,12 +3611,12 @@ public final class ModPanel extends Dialog {
         try {
             java.io.File out = fr.josselinonduty.snapchat.tools.ChatExporter.exportHtml(activity);
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("HTML transcript exported")
-                    .setMessage("Saved offline HTML to:\n" + out.getAbsolutePath() + "\n\n" + out.length() + " bytes. No network request was made.")
-                    .setPositiveButton("Close", null)
+                    .setTitle(Loc.t("HTML transcript exported"))
+                    .setMessage(Loc.t("Saved offline HTML to:\n") + out.getAbsolutePath() + Loc.t("\n\n") + out.length() + Loc.t(" bytes. No network request was made."))
+                    .setPositiveButton(Loc.t("Close"), null)
                     .show();
         } catch (Throwable t) {
-            Toast.makeText(activity, "HTML export failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t("HTML export failed: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -3643,17 +3667,17 @@ public final class ModPanel extends Dialog {
             } catch (Throwable ignored) {
             }
             root.put("recent_vault_rows", rows);
-            root.put("note", "Local redacted snapshot; message previews stay on this device. Never share tokens or private chats.");
+            root.put("note", Loc.t("Local redacted snapshot; message previews stay on this device. Never share tokens or private chats."));
             final String json = root.toString(2);
             android.util.Log.i("ChapChapRawData", "Raw data inspector opened json_bytes=" + json.length());
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Raw data inspector")
-                    .setMessage(json)
-                    .setPositiveButton("Copy JSON", (d, w) -> copyToClipboard("ChapChap raw data", json))
-                    .setNegativeButton("Close", null)
+                    .setTitle(Loc.t("Raw data inspector"))
+                    .setMessage(Loc.t(json))
+                    .setPositiveButton(Loc.t("Copy JSON"), (d, w) -> copyToClipboard("ChapChap raw data", json))
+                    .setNegativeButton(Loc.t("Close"), null)
                     .show();
         } catch (Throwable t) {
-            Toast.makeText(activity, "Raw data unavailable: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t("Raw data unavailable: ") + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -3664,7 +3688,7 @@ public final class ModPanel extends Dialog {
         box.addView(BC.text(c, "Paste a public image URL. The selected provider opens in your browser and receives the URL.", 11.5f, BC.dim()));
         final EditText input = new EditText(c);
         input.setSingleLine(true);
-        input.setHint("https://example.com/image.jpg");
+        input.setHint(Loc.t("https://example.com/image.jpg"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         try {
@@ -3677,19 +3701,19 @@ public final class ModPanel extends Dialog {
         }
         box.addView(input, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 46f)), 0, BC.dp(c, 8f), 0, 0));
         final AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Reverse image search")
+                .setTitle(Loc.t("Reverse image search"))
                 .setView(box)
-                .setPositiveButton("Choose provider", null)
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(Loc.t("Choose provider"), null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             final String url = input.getText() == null ? "" : input.getText().toString().trim();
             if (!fr.josselinonduty.snapchat.tools.ReverseImageSearch.validImageUrl(url)) {
-                Toast.makeText(activity, "Enter a valid http(s) image URL", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Enter a valid http(s) image URL"), Toast.LENGTH_SHORT).show();
                 return;
             }
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Open with")
+                    .setTitle(Loc.t("Open with"))
                     .setItems(fr.josselinonduty.snapchat.tools.ReverseImageSearch.PROVIDERS, (dd, which) -> {
                         try {
                             String target = fr.josselinonduty.snapchat.tools.ReverseImageSearch.searchUrl(which, url);
@@ -3699,10 +3723,10 @@ public final class ModPanel extends Dialog {
                             android.util.Log.i("ChapChapReverseImage", "Opened provider=" + which + " target_host=" + android.net.Uri.parse(target).getHost());
                             dialog.dismiss();
                         } catch (Throwable t) {
-                            Toast.makeText(activity, "No browser available: " + t.getMessage(), Toast.LENGTH_LONG).show();
+                            Toast.makeText(activity, Loc.t("No browser available: ") + t.getMessage(), Toast.LENGTH_LONG).show();
                         }
                     })
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
         }));
         dialog.show();
@@ -3715,7 +3739,7 @@ public final class ModPanel extends Dialog {
         box.addView(BC.text(c, "The link text leaves your device only after you confirm the provider.", 11.5f, BC.dim()));
         final EditText input = new EditText(c);
         input.setSingleLine(true);
-        input.setHint("https://example.com/long-link");
+        input.setHint(Loc.t("https://example.com/long-link"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         try {
@@ -3728,23 +3752,23 @@ public final class ModPanel extends Dialog {
         }
         box.addView(input, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 46f)), 0, BC.dp(c, 8f), 0, 0));
         final AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Shorten link")
+                .setTitle(Loc.t("Shorten link"))
                 .setView(box)
-                .setPositiveButton("Continue", null)
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(Loc.t("Continue"), null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .create();
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             final String url = input.getText() == null ? "" : input.getText().toString().trim();
             if (fr.josselinonduty.snapchat.tools.LinkShortener.validate(url) == null) {
-                Toast.makeText(activity, "Enter a valid http(s) URL", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Loc.t("Enter a valid http(s) URL"), Toast.LENGTH_SHORT).show();
                 return;
             }
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Send URL to shortener?")
-                    .setMessage("This sends the full link text to an external shortener:\n\n" + url)
-                    .setPositiveButton("is.gd", (dd, w) -> { dialog.dismiss(); runLinkShorten(url, "is.gd"); })
-                    .setNeutralButton("TinyURL", (dd, w) -> { dialog.dismiss(); runLinkShorten(url, "tinyurl"); })
-                    .setNegativeButton("Cancel", null)
+                    .setTitle(Loc.t("Send URL to shortener?"))
+                    .setMessage(Loc.t("This sends the full link text to an external shortener:\n\n") + url)
+                    .setPositiveButton(Loc.t("is.gd"), (dd, w) -> { dialog.dismiss(); runLinkShorten(url, "is.gd"); })
+                    .setNeutralButton(Loc.t("TinyURL"), (dd, w) -> { dialog.dismiss(); runLinkShorten(url, "tinyurl"); })
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
         }));
         dialog.show();
@@ -3761,16 +3785,16 @@ public final class ModPanel extends Dialog {
                 activity.runOnUiThread(() -> {
                     if (activity.isFinishing()) return;
                     new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Short link ready")
-                            .setMessage(shortUrl)
-                            .setPositiveButton("Copy", (d, w) -> copyToClipboard("Short link", shortUrl))
-                            .setNegativeButton("Close", null)
+                            .setTitle(Loc.t("Short link ready"))
+                            .setMessage(Loc.t(shortUrl))
+                            .setPositiveButton(Loc.t("Copy"), (d, w) -> copyToClipboard("Short link", shortUrl))
+                            .setNegativeButton(Loc.t("Close"), null)
                             .show();
                 });
             } catch (Throwable t) {
                 final String message = t.getMessage() == null ? t.getClass().getSimpleName() : t.getMessage();
                 android.util.Log.w("ChapChapLinkShortener", "Failed provider=" + provider + ": " + message);
-                activity.runOnUiThread(() -> Toast.makeText(activity, "Shorten failed: " + message, Toast.LENGTH_LONG).show());
+                activity.runOnUiThread(() -> Toast.makeText(activity, Loc.t("Shorten failed: ") + message, Toast.LENGTH_LONG).show());
             }
         }, "ChapChapLinkShorten").start();
     }
@@ -3782,22 +3806,22 @@ public final class ModPanel extends Dialog {
         box.addView(BC.text(c, "Shown in the hub header and About screen when Custom in-app branding is enabled. Leave empty to use defaults.", 11.5f, BC.dim()));
         final EditText title = new EditText(c);
         title.setSingleLine(true);
-        title.setHint("Hub title (default ChapChap)");
+        title.setHint(Loc.t("Hub title (default ChapChap)"));
         title.setText(Prefs.getString(Prefs.BC_HUB_TITLE, ""));
         title.setTextColor(BC.text());
         title.setHintTextColor(BC.faint());
         box.addView(title);
         final EditText subtitle = new EditText(c);
         subtitle.setSingleLine(true);
-        subtitle.setHint("Hub subtitle (default SnapTweaks " + VERSION + ")");
+        subtitle.setHint(Loc.t("Hub subtitle (default SnapTweaks ") + VERSION + Loc.t(")"));
         subtitle.setText(Prefs.getString(Prefs.BC_HUB_SUBTITLE, ""));
         subtitle.setTextColor(BC.text());
         subtitle.setHintTextColor(BC.faint());
         box.addView(subtitle);
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("In-app branding")
+                .setTitle(Loc.t("In-app branding"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String t = title.getText() == null ? "" : title.getText().toString().trim();
                     String s = subtitle.getText() == null ? "" : subtitle.getText().toString().trim();
                     if (t.length() > 32) t = t.substring(0, 32);
@@ -3808,14 +3832,14 @@ public final class ModPanel extends Dialog {
                     android.util.Log.i("ChapChapBranding", "Saved custom branding title=" + hubTitle() + " subtitle=" + hubSubtitle());
                     rerender();
                 })
-                .setNeutralButton("Reset", (d, w) -> {
+                .setNeutralButton(Loc.t("Reset"), (d, w) -> {
                     Prefs.remove(Prefs.BC_HUB_TITLE);
                     Prefs.remove(Prefs.BC_HUB_SUBTITLE);
                     Prefs.setBool(Prefs.BC_INAPP_BRANDING, false);
                     android.util.Log.i("ChapChapBranding", "Reset to default hub branding");
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3823,7 +3847,7 @@ public final class ModPanel extends Dialog {
         Context c = getContext();
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        input.setHint("{\"hide_reads\": true, \"fake_snap_score\": \"1234567\"}");
+        input.setHint(Loc.t("{\"hide_reads\": true, \"fake_snap_score\": \"1234567\"}"));
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f);
@@ -3841,19 +3865,19 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 10f), BC.dp(c, 8f), BC.dp(c, 10f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 220f)));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Import config JSON")
+                .setTitle(Loc.t("Import config JSON"))
                 .setView(wrap)
-                .setPositiveButton("Import", (d, w) -> {
+                .setPositiveButton(Loc.t("Import"), (d, w) -> {
                     int n = Prefs.importJson(input.getText().toString().trim());
                     if (n >= 0) {
-                        Toast.makeText(activity, "Imported " + n + " setting(s)", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Imported ") + n + Loc.t(" setting(s)"), Toast.LENGTH_SHORT).show();
                         root.setBackgroundColor(BC.bg());
                         rerender();
                     } else {
-                        Toast.makeText(activity, "Invalid JSON", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Invalid JSON"), Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3862,7 +3886,7 @@ public final class ModPanel extends Dialog {
         final EditText input = new EditText(c);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         String cur = Prefs.getString(Prefs.CUSTOM_EMOJI_JSON, "");
-        input.setText(cur.isEmpty() ? "{\n  \"\\uD83D\\uDD25\": \"FIRE\",\n  \"\\uD83D\\uDE02\": \"lol\"\n}" : cur);
+        input.setText(cur.isEmpty() ? Loc.t("{\n  \"\\uD83D\\uDD25\": \"FIRE\",\n  \"\\uD83D\\uDE02\": \"lol\"\n}") : cur);
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
         input.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f);
@@ -3872,26 +3896,26 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 10f), BC.dp(c, 8f), BC.dp(c, 10f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 200f)));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Custom emoji map (JSON)")
-                .setMessage("Keys are emojis, values are the replacement text used when sending.")
+                .setTitle(Loc.t("Custom emoji map (JSON)"))
+                .setMessage(Loc.t("Keys are emojis, values are the replacement text used when sending."))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.CUSTOM_EMOJI_JSON, input.getText().toString().trim());
                     Prefs.setBool(Prefs.CUSTOM_EMOJI_ON, true);
                     rerender();
                 })
-                .setNeutralButton("Disable", (d, w) -> {
+                .setNeutralButton(Loc.t("Disable"), (d, w) -> {
                     Prefs.setBool(Prefs.CUSTOM_EMOJI_ON, false);
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     private void appLockPinDialog() {
         Context c = getContext();
         final EditText input = new EditText(c);
-        input.setHint("4-8 digit PIN (default 1234)");
+        input.setHint(Loc.t("4-8 digit PIN (default 1234)"));
         input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         input.setSingleLine(true);
         input.setTextColor(BC.text());
@@ -3902,19 +3926,19 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("AppLock PIN")
-                .setMessage("Used when Privacy -> AppLock is on. Unlocks for 2 minutes or until Snapchat restarts.")
+                .setTitle(Loc.t("AppLock PIN"))
+                .setMessage(Loc.t("Used when Privacy -> AppLock is on. Unlocks for 2 minutes or until Snapchat restarts."))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String raw = input.getText().toString();
                     if (fr.josselinonduty.snapchat.tools.AppLock.setPin(raw)) {
                         fr.josselinonduty.snapchat.tools.AppLock.lockNow();
-                        Toast.makeText(activity, "AppLock PIN saved", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("AppLock PIN saved"), Toast.LENGTH_SHORT).show();
                     } else {
-                        Toast.makeText(activity, "PIN must be 4-8 digits", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("PIN must be 4-8 digits"), Toast.LENGTH_SHORT).show();
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3933,28 +3957,28 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 10f), BC.dp(c, 8f), BC.dp(c, 10f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 240f)));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Custom JSON theme")
-                .setMessage("Colors as #RRGGBB: bg, card, cardAlt, stroke, divider, text, dim, faint, chip, accent.")
+                .setTitle(Loc.t("Custom JSON theme"))
+                .setMessage(Loc.t("Colors as #RRGGBB: bg, card, cardAlt, stroke, divider, text, dim, faint, chip, accent."))
                 .setView(wrap)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.CUSTOM_THEME_JSON, input.getText().toString().trim());
                     Prefs.setBool(Prefs.CUSTOM_THEME_ON, true);
                     root.setBackgroundColor(BC.bg());
                     rerender();
                 })
-                .setNeutralButton("Disable", (d, w) -> {
+                .setNeutralButton(Loc.t("Disable"), (d, w) -> {
                     Prefs.setBool(Prefs.CUSTOM_THEME_ON, false);
                     root.setBackgroundColor(BC.bg());
                     rerender();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     private void nukeChatDialog() {
         Context c = getContext();
         final EditText input = new EditText(c);
-        input.setHint("Exact chat name from your chat list");
+        input.setHint(Loc.t("Exact chat name from your chat list"));
         input.setSingleLine(true);
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.faint());
@@ -3963,17 +3987,17 @@ public final class ModPanel extends Dialog {
         wrap.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), 0);
         wrap.addView(input, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Chat nuke (native)")
-                .setMessage("Calls ConversationManager.clearConversationHistory for the learned chat id. Native Snapchat behaviour applies.")
+                .setTitle(Loc.t("Chat nuke (native)"))
+                .setMessage(Loc.t("Calls ConversationManager.clearConversationHistory for the learned chat id. Native Snapchat behaviour applies."))
                 .setView(wrap)
-                .setPositiveButton("Nuke", (d, w) -> {
+                .setPositiveButton(Loc.t("Nuke"), (d, w) -> {
                     String name = input.getText().toString().trim();
                     if (name.isEmpty()) return;
                     String immediate = fr.josselinonduty.snapchat.tools.NativeSender.clearChat(name, (ok, msg) ->
-                            Toast.makeText(activity, msg, Toast.LENGTH_LONG).show());
-                    if (immediate != null) Toast.makeText(activity, immediate, Toast.LENGTH_LONG).show();
+                            Toast.makeText(activity, Loc.t(msg), Toast.LENGTH_LONG).show());
+                    if (immediate != null) Toast.makeText(activity, Loc.t(immediate), Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -3984,7 +4008,7 @@ public final class ModPanel extends Dialog {
             if (!FeatureRegistry.available(f)) return false;
             RemoveAnythingCatalog.Entry ra = RemoveAnythingCatalog.byId(f.id);
             if (ra != null && !ra.eligible) {
-                Toast.makeText(activity, ra.ambiguous ? "Ledger-only rule: target is ambiguous" : "Preserved target stays reachable", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, ra.ambiguous ? Loc.t("Ledger-only rule: target is ambiguous") : Loc.t("Preserved target stays reachable"), Toast.LENGTH_SHORT).show();
                 return false;
             }
             noteRecent(f.id);
@@ -4010,9 +4034,9 @@ public final class ModPanel extends Dialog {
                 AutoSnapScheduler.setEnabled(activity.getApplicationContext(), value);
                 if (value && Build.VERSION.SDK_INT >= 31 && !AutoSnapScheduler.canScheduleExact(activity)) {
                     new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Allow exact alarms")
-                            .setMessage("Android 12+ needs Alarms & reminders so background runs fire on time.")
-                            .setPositiveButton("Allow", (d, w) -> {
+                            .setTitle(Loc.t("Allow exact alarms"))
+                            .setMessage(Loc.t("Android 12+ needs Alarms & reminders so background runs fire on time."))
+                            .setPositiveButton(Loc.t("Allow"), (d, w) -> {
                                 Intent i = AutoSnapScheduler.exactAlarmSettingsIntent(activity);
                                 if (i != null) {
                                     try {
@@ -4021,7 +4045,7 @@ public final class ModPanel extends Dialog {
                                     }
                                 }
                             })
-                            .setNegativeButton("Later", null)
+                            .setNegativeButton(Loc.t("Later"), null)
                             .show();
                 }
                 return true;
@@ -4045,15 +4069,15 @@ public final class ModPanel extends Dialog {
 
     private void showMockHelp() {
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Allow Snapchat as mock location app")
-                .setMessage("Developer options \u2192 Select mock location app \u2192 Snapchat, then turn the spoofer on again.\n\nSamsung: Settings \u2192 About phone \u2192 Software information \u2192 tap Build number 7\u00D7 if Developer options is hidden.")
-                .setPositiveButton("Developer options", (d, w) -> {
+                .setTitle(Loc.t("Allow Snapchat as mock location app"))
+                .setMessage(Loc.t("Developer options \u2192 Select mock location app \u2192 Snapchat, then turn the spoofer on again.\n\nSamsung: Settings \u2192 About phone \u2192 Software information \u2192 tap Build number 7\u00D7 if Developer options is hidden."))
+                .setPositiveButton(Loc.t("Developer options"), (d, w) -> {
                     try {
                         activity.startActivity(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS));
                     } catch (Throwable ignored) {
                     }
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .show();
     }
 }

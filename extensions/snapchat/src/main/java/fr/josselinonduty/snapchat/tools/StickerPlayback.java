@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -68,15 +69,15 @@ public final class StickerPlayback {
             btn.setClickable(true);
             btn.setOnClickListener(v -> {
                 act.run();
-                status.setText((st.isPlaying() ? "Playing" : "Paused") + " \u00b7 visible=" + st.isVisible()
-                        + " \u00b7 plays=" + st.plays() + (rm ? " \u00b7 Reduce motion honoured" : ""));
+                status.setText((st.isPlaying() ? "Playing" : "Paused") + Loc.t(" \u00b7 visible=") + st.isVisible()
+                        + Loc.t(" \u00b7 plays=") + st.plays() + (rm ? " \u00b7 Reduce motion honoured" : ""));
             });
             box.addView(btn);
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Tap-to-play stickers (BC48)")
+                .setTitle(Loc.t("Tap-to-play stickers (BC48)"))
                 .setView(box)
-                .setPositiveButton("Close", null)
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 

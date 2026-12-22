@@ -41,6 +41,7 @@ Reference: [Kevz-ozz/Bettercord-Patches `dev`](https://github.com/Kevz-ozz/Bette
 | **HTML chat transcript export** (batch 2) | `html_transcript_export` patch, `ChatExporter.exportHtml` | Offline styled HTML transcript with `.conv`/`.msg`/`.deleted` classes alongside existing TXT export; live 736 KB export with valid doctype. |
 | **Link shortener** (batch 2) | `link_shortener` patch, `LinkShortener.java` | Opt-in is.gd/TinyURL tool with explicit confirmation dialog before the URL leaves the device; live shortened `example.com` → `https://is.gd/jGamH3`. |
 | **Reverse image search** (batch 2) | `reverse_image_search` patch, `ReverseImageSearch.java` | Opt-in image URL dialog → Google Lens, TinEye, SauceNAO or Yandex in browser; live TinEye launch logged and verified. |
+| **Language picker: English / Türkçe** (batch 3) | `panel_language` choice patch, `Loc.java`, generated `TrStrings.java`, `SnapStrings.java`, `ModOverlay.syncAppLocale` | Full-app language switching. Android 13+ calls framework `LocaleManager.setApplicationLocales` so Snapchat re-renders its entire native UI with bundled official `split_config.tr` resources (and returns to English on `en`); ChapChap's panel/dialogs/injected rows/menu entries use the 4,259-entry EN→TR table + official label fallbacks, including bilingual native chat-sheet detection and HiderRules label matching. |
 
 ## Still missing / not applicable
 

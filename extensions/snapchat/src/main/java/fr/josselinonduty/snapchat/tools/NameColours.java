@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.LinearLayout;
@@ -64,9 +65,9 @@ public final class NameColours {
             box.addView(tv);
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Stable name colours (BC38)")
+                .setTitle(Loc.t("Stable name colours (BC38)"))
                 .setView(box)
-                .setPositiveButton("Close", null)
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 

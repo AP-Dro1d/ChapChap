@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -242,8 +243,8 @@ public final class AccountSwitcher {
     public static String summary(Context ctx) {
         String cur = currentUsername(ctx);
         int n = vaultCount();
-        String who = cur.isEmpty() ? "signed out" : ("@" + cur);
-        return who + " \u00b7 " + n + (n == 1 ? " account" : " accounts") + " \u00b7 manual sign-in vault";
+        String who = cur.isEmpty() ? Loc.t("signed out") : ("@" + cur);
+        return who + " \u00b7 " + Loc.count(n, "account", "accounts") + " \u00b7 " + Loc.t("manual sign-in vault");
     }
 
     // ------------------------------------------------------------------ official saved-login cleanup
@@ -333,11 +334,11 @@ public final class AccountSwitcher {
                 try {
                     if (activity.isFinishing() || activity.isDestroyed()) return;
                     new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("ChapChap account switch")
-                            .setMessage("Sign in manually as @" + pending + "."
-                                    + "\n\nSnapchat's official saved-login tiles have been cleared on this device."
-                                    + "\n\nYour password is saved locally (encrypted with Android Keystore) after you tap Log in, so future switches can sign in from this device only.")
-                            .setPositiveButton("OK", null)
+                            .setTitle(Loc.t("ChapChap account switch"))
+                            .setMessage(Loc.t("Sign in manually as @") + pending + Loc.t(".")
+                                    + Loc.t("\n\nSnapchat's official saved-login tiles have been cleared on this device.")
+                                    + Loc.t("\n\nYour password is saved locally (encrypted with Android Keystore) after you tap Log in, so future switches can sign in from this device only."))
+                            .setPositiveButton(Loc.t("OK"), null)
                             .setCancelable(false)
                             .show();
                 } catch (Throwable t) {
@@ -538,11 +539,11 @@ public final class AccountSwitcher {
             if (saved != null && !saved.isEmpty() && passView instanceof android.widget.EditText) {
                 android.widget.EditText pe = (android.widget.EditText) passView;
                 pe.setText(saved);
-                Toast.makeText(ctx, "ChapChap: signing in as @" + pending + " from local vault", Toast.LENGTH_LONG).show();
+                Toast.makeText(ctx, Loc.t("ChapChap: signing in as @") + pending + Loc.t(" from local vault"), Toast.LENGTH_LONG).show();
                 android.util.Log.i(TAG, "auto-login fill for @" + pending + " from encrypted local credential");
                 main.postDelayed(() -> tryClickLogin(root, 0), 900L);
             } else {
-                Toast.makeText(ctx, "ChapChap: sign in as @" + pending + ". Password is saved locally (encrypted) when you tap Log in.", Toast.LENGTH_LONG).show();
+                Toast.makeText(ctx, Loc.t("ChapChap: sign in as @") + pending + Loc.t(". Password is saved locally (encrypted) when you tap Log in."), Toast.LENGTH_LONG).show();
                 android.util.Log.i(TAG, "no local credential for @" + pending + "; manual first sign-in prefilled");
             }
         } catch (Throwable t) {
@@ -575,7 +576,7 @@ public final class AccountSwitcher {
         if (target.isEmpty()) return false;
         final String cur = currentUsername(activity);
         if (target.equals(cur)) {
-            Toast.makeText(activity, "Already signed in as @" + target, Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Already signed in as @") + target, Toast.LENGTH_SHORT).show();
             return false;
         }
         try {
@@ -592,11 +593,11 @@ public final class AccountSwitcher {
             svc.setClassName(activity.getPackageName(), LOGOUT_SERVICE);
             svc.putExtra("logout_source", 0);
             activity.startService(svc);
-            Toast.makeText(activity, "Logging out. Sign in manually as @" + target, Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t("Logging out. Sign in manually as @") + target, Toast.LENGTH_LONG).show();
             return true;
         } catch (Throwable t) {
             android.util.Log.w(TAG, "switch start failed: " + t);
-            Toast.makeText(activity, "Could not start Snapchat logout: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Loc.t("Could not start Snapchat logout: ") + t.getMessage(), Toast.LENGTH_LONG).show();
             return false;
         }
     }

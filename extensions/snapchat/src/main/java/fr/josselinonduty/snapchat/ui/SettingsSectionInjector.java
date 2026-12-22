@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Rect;
@@ -372,19 +373,19 @@ public final class SettingsSectionInjector {
 
     private static List<SearchDest> searchDestinations() {
         int[] counts = FeatureRegistry.counts();
-        String active = counts[0] + " of " + counts[1] + " active";
+        String active = Loc.t(counts[0] + " of " + counts[1] + " active");
         List<SearchDest> list = new ArrayList<>();
-        list.add(new SearchDest("SnapTweaks Hub", "SnapTweaks \u00b7 Version 3.36.0 \u00b7 " + active,
+        list.add(new SearchDest(Loc.t("SnapTweaks Hub"), "SnapTweaks \u00b7 " + Loc.t("Version") + " 3.36.0 \u00b7 " + active,
                 "snaptweaks snap tweaks hub home version state pending restart summary", "home"));
-        list.add(new SearchDest("Features & Patches", "SnapTweaks \u00b7 " + active + " \u00b7 search, filters, categories",
+        list.add(new SearchDest(Loc.t("Features & Patches"), "SnapTweaks \u00b7 " + active + " \u00b7 " + Loc.t("search, filters, categories"),
                 "snaptweaks snap tweaks features patches feature browser search filters categories all on off", "features"));
-        list.add(new SearchDest("Extensions & Styling", "SnapTweaks \u00b7 Current theme, icon treatment and interface editor",
+        list.add(new SearchDest(Loc.t("Extensions & Styling"), "SnapTweaks \u00b7 " + Loc.t("Current theme, icon treatment and interface editor"),
                 "snaptweaks snap tweaks extensions styling style theme themes look icon pack preview interface editor json deleted appearance", "style"));
-        list.add(new SearchDest("About & Troubleshooting", "SnapTweaks \u00b7 Version, compatibility, redacted diagnostics, recovery and backup",
+        list.add(new SearchDest(Loc.t("About & Troubleshooting"), "SnapTweaks \u00b7 " + Loc.t("Version, compatibility, redacted diagnostics, recovery and backup"),
                 "snaptweaks snap tweaks about troubleshooting version compatibility diagnostics recovery backup support", "about"));
-        list.add(new SearchDest("Friend notes", "SnapTweaks \u00b7 Messages \u00b7 Local per-friend notes",
+        list.add(new SearchDest(Loc.t("Friend notes"), "SnapTweaks \u00b7 " + Loc.t("Messages") + " \u00b7 " + Loc.t("Local per-friend notes"),
                 "friend note notes private per-friend messages profile local note", "friend_notes"));
-        list.add(new SearchDest("Deleted Chats & Snaps", "SnapTweaks \u00b7 Messages \u00b7 Deleted rows, edit history, highlight style",
+        list.add(new SearchDest(Loc.t("Deleted Chats & Snaps"), "SnapTweaks \u00b7 " + Loc.t("Messages") + " \u00b7 " + Loc.t("Deleted rows, edit history, highlight style"),
                 "deleted chats snaps messages edit history highlight style saved copy dismiss", "deleted_settings"));
         return list;
     }
@@ -396,7 +397,7 @@ public final class SettingsSectionInjector {
         if (q.isEmpty()) return out;
         String[] tokens = q.split("[^a-z0-9]+");
         for (SearchDest d : searchDestinations()) {
-            String hay = (d.title + " " + d.subtitle + " " + d.keywords).toLowerCase(Locale.US);
+            String hay = (d.title + " " + d.subtitle + " " + Loc.t(d.title) + " " + Loc.t(d.subtitle) + " " + d.keywords).toLowerCase(Locale.US);
             boolean ok = true;
             boolean any = false;
             for (String t : tokens) {
@@ -593,7 +594,7 @@ public final class SettingsSectionInjector {
             row.setFocusable(true);
             row.setMinimumHeight(dp(c, 64f));
             row.setPadding(padH, dp(c, 12f), padH, dp(c, 12f));
-            row.setContentDescription(d.title + ", " + d.subtitle);
+            row.setContentDescription(d.title + Loc.t(", ") + d.subtitle);
             row.setTag("chapchap_search_row");
             if (ripple != null) {
                 try {
@@ -609,7 +610,7 @@ public final class SettingsSectionInjector {
             LinearLayout texts = new LinearLayout(c);
             texts.setOrientation(LinearLayout.VERTICAL);
             TextView titleView = new TextView(c);
-            titleView.setText(d.title);
+            titleView.setText(Loc.t(d.title));
             titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16.5f);
             titleView.setTextColor(primary);
             titleView.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
@@ -619,7 +620,7 @@ public final class SettingsSectionInjector {
             texts.addView(titleView, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
             TextView subView = new TextView(c);
-            subView.setText(d.subtitle);
+            subView.setText(Loc.t(d.subtitle));
             subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
             subView.setTextColor(secondary);
             subView.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
@@ -632,7 +633,7 @@ public final class SettingsSectionInjector {
             texts.addView(subView, slp);
             row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             TextView chevron = new TextView(c);
-            chevron.setText("\u203A");
+            chevron.setText(Loc.t("\u203A"));
             chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f);
             chevron.setTextColor(secondary);
             chevron.setGravity(Gravity.CENTER);
@@ -785,7 +786,7 @@ public final class SettingsSectionInjector {
         Drawable ripple = resolveDrawable(c, android.R.attr.selectableItemBackground);
 
         TextView header = new TextView(c);
-        header.setText("SnapTweaks");
+        header.setText(Loc.t("SnapTweaks"));
         header.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         header.setTextColor(secondary);
         header.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
@@ -798,14 +799,14 @@ public final class SettingsSectionInjector {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         int[] counts = FeatureRegistry.counts();
-        String active = counts[0] + " of " + counts[1] + " active";
-        addRow(activity, section, session, "SnapTweaks Hub", "Version 3.36.0 \u00b7 " + active,
+        String active = Loc.t(counts[0] + " of " + counts[1] + " active");
+        addRow(activity, section, session, Loc.t("SnapTweaks Hub"), "SnapTweaks \u00b7 " + Loc.t("Version") + " 3.36.0 \u00b7 " + active,
                 primary, secondary, padH, rowH, ripple, "home");
-        addRow(activity, section, session, "Features & Patches", active + " \u00b7 search, filters, categories",
+        addRow(activity, section, session, Loc.t("Features & Patches"), active + " \u00b7 " + Loc.t("search, filters, categories"),
                 primary, secondary, padH, rowH, ripple, "features");
-        addRow(activity, section, session, "Extensions & Styling", "Current theme, icon treatment and interface editor",
+        addRow(activity, section, session, Loc.t("Extensions & Styling"), "SnapTweaks \u00b7 " + Loc.t("Current theme, icon treatment and interface editor"),
                 primary, secondary, padH, rowH, ripple, "style");
-        addRow(activity, section, session, "About & Troubleshooting", "Version, compatibility, redacted diagnostics, recovery and backup",
+        addRow(activity, section, session, Loc.t("About & Troubleshooting"), "SnapTweaks \u00b7 " + Loc.t("Version, compatibility, redacted diagnostics, recovery and backup"),
                 primary, secondary, padH, rowH, ripple, "about");
         return section;
     }
@@ -820,7 +821,7 @@ public final class SettingsSectionInjector {
         row.setFocusable(true);
         row.setMinimumHeight(rowH);
         row.setPadding(padH, 0, padH, 0);
-        row.setContentDescription(title + ", " + subtitle);
+        row.setContentDescription(title + Loc.t(", ") + subtitle);
         if (ripple != null) {
             try {
                 Drawable.ConstantState cs = ripple.getConstantState();
@@ -836,7 +837,7 @@ public final class SettingsSectionInjector {
         LinearLayout texts = new LinearLayout(activity);
         texts.setOrientation(LinearLayout.VERTICAL);
         TextView titleView = new TextView(activity);
-        titleView.setText(title);
+        titleView.setText(Loc.t(title));
         titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         titleView.setTextColor(primary);
         titleView.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
@@ -846,7 +847,7 @@ public final class SettingsSectionInjector {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView subView = new TextView(activity);
-        subView.setText(subtitle);
+        subView.setText(Loc.t(subtitle));
         subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
         subView.setTextColor(secondary);
         subView.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
@@ -859,7 +860,7 @@ public final class SettingsSectionInjector {
         row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
         TextView chevron = new TextView(activity);
-        chevron.setText("\u203A");
+        chevron.setText(Loc.t("\u203A"));
         chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f);
         chevron.setTextColor(secondary);
         chevron.setGravity(Gravity.CENTER);

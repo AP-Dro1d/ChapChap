@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.view.ViewGroup;
@@ -204,43 +205,43 @@ public final class FriendExtras {
         LinearLayout box = BC.vertical(a);
         box.setPadding(28, 16, 28, 8);
         final EditText name = new EditText(a);
-        name.setHint("Friend name"); name.setSingleLine(true); name.setText(title); name.setTextColor(BC.text()); name.setHintTextColor(BC.dim());
+        name.setHint(Loc.t("Friend name")); name.setSingleLine(true); name.setText(title); name.setTextColor(BC.text()); name.setHintTextColor(BC.dim());
         box.addView(name);
         final EditText nick = new EditText(a);
-        nick.setHint("Private nickname (blank resets)"); nick.setSingleLine(true); nick.setText(curNick); nick.setTextColor(BC.text()); nick.setHintTextColor(BC.dim());
+        nick.setHint(Loc.t("Private nickname (blank resets)")); nick.setSingleLine(true); nick.setText(curNick); nick.setTextColor(BC.text()); nick.setHintTextColor(BC.dim());
         box.addView(nick);
         final EditText tz = new EditText(a);
-        tz.setHint("Manual time zone id, e.g. Europe/London"); tz.setSingleLine(true); tz.setText(curTz); tz.setTextColor(BC.text()); tz.setHintTextColor(BC.dim());
+        tz.setHint(Loc.t("Manual time zone id, e.g. Europe/London")); tz.setSingleLine(true); tz.setText(curTz); tz.setTextColor(BC.text()); tz.setHintTextColor(BC.dim());
         box.addView(tz);
         String preview = compactCard(curNick, FriendNotesDialog.noteFor(conv, title), localTimeSummary(curTz, System.currentTimeMillis()));
         box.addView(BC.text(a, preview.isEmpty() ? "Compact friend card: empty (hidden)" : "Compact friend card: " + preview, 11.5f, BC.dim()));
         final String fTitle = title;
         final String fConv = conv;
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Friend extras")
+                .setTitle(Loc.t("Friend extras"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String n = name.getText().toString().trim();
                     String c = fConv;
                     if (c.isEmpty() && !n.isEmpty()) {
                         String found = MessageVault.findConversationHex(n);
                         if (found != null) c = found;
                     }
-                    if (c.isEmpty() && n.isEmpty()) { Toast.makeText(a, "Enter a friend name", Toast.LENGTH_SHORT).show(); return; }
+                    if (c.isEmpty() && n.isEmpty()) { Toast.makeText(a, Loc.t("Enter a friend name"), Toast.LENGTH_SHORT).show(); return; }
                     putNickname(c, n, nick.getText().toString());
                     String zone = tz.getText().toString().trim();
                     if (!zone.isEmpty() && !putTimezone(c, n, zone)) {
-                        Toast.makeText(a, "Unknown time zone id: " + zone, Toast.LENGTH_LONG).show();
+                        Toast.makeText(a, Loc.t("Unknown time zone id: ") + zone, Toast.LENGTH_LONG).show();
                         return;
                     }
                     if (zone.isEmpty()) putTimezone(c, n, "");
-                    Toast.makeText(a, "Friend extras saved locally", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Friend extras saved locally"), Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("Reset nickname", (d, w) -> {
+                .setNeutralButton(Loc.t("Reset nickname"), (d, w) -> {
                     putNickname(fConv, title, "");
-                    Toast.makeText(a, "Private nickname reset", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Private nickname reset"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     public static String runSelfTest(Activity c) {

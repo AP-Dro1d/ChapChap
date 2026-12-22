@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.content.Context;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
@@ -190,7 +191,7 @@ public final class VaultAudioPlayer {
                 bg.setCornerRadius(dp(app, 16f));
                 bg.setStroke(Math.max(1, dp(app, 1f)), 0xFF3A4356);
                 bar.setBackground(bg);
-                bar.setContentDescription("Vault mini player");
+                bar.setContentDescription(Loc.t("Vault mini player"));
                 trackView = new TextView(app);
                 trackView.setText(trackName);
                 trackView.setTextColor(0xFFFFFFFF);
@@ -204,8 +205,8 @@ public final class VaultAudioPlayer {
                 timeView.setPadding(dp(app, 8f), 0, dp(app, 8f), 0);
                 bar.addView(timeView);
                 toggleView = new TextView(app);
-                toggleView.setText("Pause");
-                toggleView.setContentDescription("Pause audio");
+                toggleView.setText(Loc.t("Pause"));
+                toggleView.setContentDescription(Loc.t("Pause audio"));
                 toggleView.setTextColor(0xFFFFFC00);
                 toggleView.setTextSize(13f);
                 toggleView.setPadding(dp(app, 10f), dp(app, 8f), dp(app, 10f), dp(app, 8f));
@@ -213,8 +214,8 @@ public final class VaultAudioPlayer {
                 toggleView.setOnClickListener(v -> toggle());
                 bar.addView(toggleView);
                 TextView close = new TextView(app);
-                close.setText("Close");
-                close.setContentDescription("Close audio player");
+                close.setText(Loc.t("Close"));
+                close.setContentDescription(Loc.t("Close audio player"));
                 close.setTextColor(0xFFFFFFFF);
                 close.setTextSize(13f);
                 close.setPadding(dp(app, 10f), dp(app, 8f), dp(app, 10f), dp(app, 8f));
@@ -265,14 +266,14 @@ public final class VaultAudioPlayer {
                 if (trackView != null) trackView.setText(trackName);
                 if (toggleView != null) {
                     if (preparing) {
-                        toggleView.setText("\u2026");
-                        toggleView.setContentDescription("Audio loading");
+                        toggleView.setText(Loc.t("\u2026"));
+                        toggleView.setContentDescription(Loc.t("Audio loading"));
                     } else if (playing) {
-                        toggleView.setText("Pause");
-                        toggleView.setContentDescription("Pause audio");
+                        toggleView.setText(Loc.t("Pause"));
+                        toggleView.setContentDescription(Loc.t("Pause audio"));
                     } else {
-                        toggleView.setText("Play");
-                        toggleView.setContentDescription("Play audio");
+                        toggleView.setText(Loc.t("Play"));
+                        toggleView.setContentDescription(Loc.t("Play audio"));
                     }
                 }
                 updateTime();
@@ -285,12 +286,12 @@ public final class VaultAudioPlayer {
         try {
             if (timeView == null) return;
             if (preparing || player == null) {
-                timeView.setText("Loading");
+                timeView.setText(Loc.t("Loading"));
                 return;
             }
             int pos = player.getCurrentPosition();
             int dur = player.getDuration();
-            timeView.setText(formatTime(pos) + " / " + formatTime(dur));
+            timeView.setText(formatTime(pos) + Loc.t(" / ") + formatTime(dur));
         } catch (Throwable ignored) {
         }
     }

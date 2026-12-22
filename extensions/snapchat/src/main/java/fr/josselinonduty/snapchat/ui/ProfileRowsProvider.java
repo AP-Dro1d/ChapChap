@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.content.Context;
 import android.view.Gravity;
@@ -157,7 +158,7 @@ public final class ProfileRowsProvider {
             if (a == null) return;
             String bio = fr.josselinonduty.snapchat.tools.BioTools.findBioText(a);
             if (bio.isEmpty()) {
-                android.widget.Toast.makeText(a, "No bio text visible on this profile", android.widget.Toast.LENGTH_SHORT).show();
+                android.widget.Toast.makeText(a, Loc.t("No bio text visible on this profile"), android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
             fr.josselinonduty.snapchat.tools.BioTools.showBioDialog(a, bio, selectable);
@@ -188,7 +189,7 @@ public final class ProfileRowsProvider {
             } else {
                 root.setVisibility(View.VISIBLE);
                 String preview = bio.replace('\n', ' ');
-                sub.setText(preview.length() > 90 ? preview.substring(0, 90) + "\u2026" : preview);
+                sub.setText(preview.length() > 90 ? preview.substring(0, 90) + Loc.t("\u2026") : preview);
             }
             return;
         }
@@ -253,8 +254,8 @@ public final class ProfileRowsProvider {
             return;
         }
         String val = fr.josselinonduty.snapchat.tools.ValdiFakeScore.displayStreak();
-        badge.setText(val == null ? "\uD83D\uDD25 Set value" : ("\uD83D\uDD25 " + val));
-        badge.setContentDescription(val == null ? "Fake Snapstreak not set" : ("Fake Snapstreak " + val));
+        badge.setText(val == null ? Loc.t("\uD83D\uDD25 Set value") : ("\uD83D\uDD25 " + val));
+        badge.setContentDescription(val == null ? Loc.t("Fake Snapstreak not set") : ("Fake Snapstreak " + val));
         badge.setVisibility(View.VISIBLE);
     }
 

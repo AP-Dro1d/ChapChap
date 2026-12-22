@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.os.Handler;
 import android.os.Looper;
@@ -275,7 +276,7 @@ public final class LocalMessageConverter {
     private static void toast(final Activity activity, final String msg) {
         try {
             if (activity != null && !activity.isFinishing()) {
-                activity.runOnUiThread(() -> Toast.makeText(activity, msg, Toast.LENGTH_SHORT).show());
+                activity.runOnUiThread(() -> Toast.makeText(activity, Loc.t(msg), Toast.LENGTH_SHORT).show());
             }
         } catch (Throwable ignored) {
         }

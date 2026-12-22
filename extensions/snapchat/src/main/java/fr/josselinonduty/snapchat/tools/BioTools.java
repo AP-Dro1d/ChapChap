@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.text.TextUtils;
@@ -102,10 +103,10 @@ public final class BioTools {
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Math.round(380f * a.getResources().getDisplayMetrics().density)));
         final AlertDialog dialog = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(selectable ? "Select bio text" : "Expanded bio")
+                .setTitle(selectable ? Loc.t("Select bio text") : Loc.t("Expanded bio"))
                 .setView(box)
-                .setPositiveButton("Show less", null)
-                .setNegativeButton("Close", null)
+                .setPositiveButton(Loc.t("Show less"), null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .create();
         dialog.show();
         final boolean[] collapsed = {false};
@@ -113,7 +114,7 @@ public final class BioTools {
             collapsed[0] = !collapsed[0];
             body.setMaxLines(collapsed[0] ? 2 : Integer.MAX_VALUE);
             body.setEllipsize(collapsed[0] ? TextUtils.TruncateAt.END : null);
-            ((Button) v).setText(collapsed[0] ? "Show more" : "Show less");
+            ((Button) v).setText(collapsed[0] ? Loc.t("Show more") : Loc.t("Show less"));
         });
     }
 

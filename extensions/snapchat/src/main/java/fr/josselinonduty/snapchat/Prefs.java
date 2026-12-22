@@ -273,6 +273,7 @@ public final class Prefs {
     public static final String BC_BOOT_ATTEMPTS = "bc_boot_attempts";
     public static final String BC_BOOT_TS = "bc_boot_ts";
     public static final String BC_SAFE_MODE_AT = "bc_safe_mode_at";
+    public static final String APP_LANGUAGE = "app_language"; // 0 English, 1 Turkish
     // Bettercord batch 2 tools
     public static final String BC_RAW_DATA_INSPECTOR = "bc_raw_data_inspector";
     public static final String BC_LINK_SHORTENER = "bc_link_shortener";
@@ -473,7 +474,8 @@ public final class Prefs {
                     if ("app_lock".equals(f.id)) continue;
                     if (f.kind == FeatureRegistry.KIND_CHOICE) {
                         if (!(THEME_MODE.equals(f.prefKey) || ACCENT.equals(f.prefKey)
-                                || FONT_CHOICE.equals(f.prefKey) || ANIM_SPEED.equals(f.prefKey))) {
+                                || FONT_CHOICE.equals(f.prefKey) || ANIM_SPEED.equals(f.prefKey)
+                                || APP_LANGUAGE.equals(f.prefKey))) {
                             choices.add(f.prefKey);
                         }
                     } else if (!(SHOW_PROGRESS.equals(f.prefKey) || BLUR_ENABLED.equals(f.prefKey)

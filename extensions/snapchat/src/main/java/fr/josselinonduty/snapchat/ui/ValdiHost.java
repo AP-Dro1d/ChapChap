@@ -21,6 +21,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import fr.josselinonduty.snapchat.Hooks;
+import fr.josselinonduty.snapchat.Loc;
 import fr.josselinonduty.snapchat.ModOverlay;
 import fr.josselinonduty.snapchat.Prefs;
 import fr.josselinonduty.snapchat.filter.RemoveAnythingCatalog;
@@ -518,7 +519,7 @@ public final class ValdiHost {
 
     private static JSONObject basePage(String title) throws Exception {
         JSONObject page = new JSONObject();
-        page.put("title", title);
+        page.put("title", Loc.t(title));
         Activity a = hostActivity;
         double top = 48;
         double bottom = 28;
@@ -568,8 +569,8 @@ public final class ValdiHost {
 
     private static JSONObject item(String title, String subtitle, String kind, String action) throws Exception {
         JSONObject o = new JSONObject();
-        o.put("title", title == null ? "" : title);
-        if (subtitle != null && !subtitle.isEmpty()) o.put("subtitle", subtitle);
+        o.put("title", title == null ? "" : Loc.t(title));
+        if (subtitle != null && !subtitle.isEmpty()) o.put("subtitle", Loc.t(subtitle));
         if (kind != null) o.put("kind", kind);
         if (action != null) o.put("action", action);
         return o;
@@ -577,7 +578,7 @@ public final class ValdiHost {
 
     private static JSONObject section(String header, JSONArray items) throws Exception {
         JSONObject sec = new JSONObject();
-        if (header != null) sec.put("header", header);
+        if (header != null) sec.put("header", Loc.t(header));
         sec.put("items", items);
         return sec;
     }
@@ -593,12 +594,12 @@ public final class ValdiHost {
 
     private static JSONObject featureItem(FeatureRegistry.Feature f, String returnRoute) throws Exception {
         JSONObject o = new JSONObject();
-        o.put("title", f.title);
-        String desc = f.desc == null ? "" : f.desc;
+        o.put("title", Loc.t(f.title));
+        String desc = f.desc == null ? "" : Loc.t(f.desc);
         if (f.kind == FeatureRegistry.KIND_CHOICE) {
             o.put("subtitle", desc);
             o.put("kind", "choice");
-            o.put("value", choiceLabel(f));
+            o.put("value", Loc.t(choiceLabel(f)));
             o.put("action", "route|detail:" + f.id);
         } else {
             o.put("subtitle", f.tag == null || f.tag.isEmpty() ? desc : (desc));
@@ -615,14 +616,14 @@ public final class ValdiHost {
         boolean paused = false;
         try { paused = Prefs.getBool(Prefs.BC_PAUSED, false); } catch (Throwable ignored) {}
         JSONObject hero = new JSONObject();
-        hero.put("title", "SnapTweaks 3.36.0");
-        hero.put("subtitle", (paused ? "Paused · " : "") + counts[0] + " of " + counts[1] + " active · 72/72 Section 6A live-verified");
+        hero.put("title", Loc.t("SnapTweaks 3.36.0"));
+        hero.put("subtitle", (paused ? Loc.t("Paused · ") : "") + Loc.t(counts[0] + " of " + counts[1] + " active") + " · " + Loc.t("72/72 Section 6A live-verified"));
         hero.put("progress", counts[1] <= 0 ? 0.0 : (double) counts[0] / (double) counts[1]);
         page.put("hero", hero);
         JSONArray sections = new JSONArray();
 
         JSONArray shortcuts = new JSONArray();
-        shortcuts.put(item("All Patches", counts[0] + " of " + counts[1] + " active · search, filters, categories", "nav", "route|features"));
+        shortcuts.put(item("All Patches", Loc.t(counts[0] + " of " + counts[1] + " active") + " · " + Loc.t("search, filters, categories"), "nav", "route|features"));
         shortcuts.put(item("Auto Snap", "Scheduled native sender configuration", "nav", "action|tool_auto_snap"));
         shortcuts.put(item("Streak Reminders", "Streak expiry alert configuration", "nav", "route|detail:streak_alert"));
         shortcuts.put(item("Camera Quality", "Upload quality and bitrate controls", "nav", "route|detail:media_quality"));
@@ -654,7 +655,7 @@ public final class ValdiHost {
             more.put(item("Account switcher", "Custom manual sign-in vault \u00b7 official saved login tiles cleared", "nav", "action|account_switcher"));
         } catch (Throwable ignored) {
         }
-        more.put(item("Features & Patches", "Search, filters and categories for all 397 switches and 12 choices", "nav", "route|features"));
+        more.put(item("Features & Patches", "Search, filters and categories for every switch and choice", "nav", "route|features"));
         more.put(item("Extensions & Styling", "Current theme, icon treatment and interface editor", "nav", "route|style"));
         more.put(item("About & Troubleshooting", "Version, compatibility, diagnostics, recovery and backup", "nav", "route|about"));
         more.put(item("Quick Jump", "Search destinations across SnapTweaks", "nav", "route|quickjump"));
@@ -682,6 +683,7 @@ public final class ValdiHost {
             }
             FeatureRegistry.Category cat = FeatureRegistry.category(f.category);
             String hay = ((f.title == null ? "" : f.title) + " " + (f.desc == null ? "" : f.desc) + " "
+                    + Loc.t(f.title) + " " + Loc.t(f.desc) + " "
                     + f.id + " " + (f.tag == null ? "" : f.tag) + " " + (cat == null ? "" : cat.title)).toLowerCase(Locale.US);
             boolean ok = true;
             for (String t : tokens) {
@@ -736,7 +738,7 @@ public final class ValdiHost {
         for (FeatureRegistry.Feature f : FeatureRegistry.byCategory(catId)) {
             if (!FeatureRegistry.available(f)) continue;
             if (tokens.length > 0) {
-                String hay = ((f.title == null ? "" : f.title) + " " + (f.desc == null ? "" : f.desc) + " " + f.id).toLowerCase(Locale.US);
+                String hay = ((f.title == null ? "" : f.title) + " " + (f.desc == null ? "" : f.desc) + " " + Loc.t(f.title) + " " + Loc.t(f.desc) + " " + f.id).toLowerCase(Locale.US);
                 boolean ok = true;
                 for (String t : tokens) if (!t.isEmpty() && !hay.contains(t)) { ok = false; break; }
                 if (!ok) continue;
@@ -798,8 +800,8 @@ public final class ValdiHost {
     private static JSONObject buildStyle() throws Exception {
         JSONObject page = basePage("Extensions & Styling");
         JSONObject hero = new JSONObject();
-        hero.put("title", "Extensions & Styling");
-        hero.put("subtitle", "Theme, icon treatment and interface appearance");
+        hero.put("title", Loc.t("Extensions & Styling"));
+        hero.put("subtitle", Loc.t("Theme, icon treatment and interface appearance"));
         page.put("hero", hero);
         JSONArray sections = new JSONArray();
         JSONArray rows = new JSONArray();
@@ -817,8 +819,8 @@ public final class ValdiHost {
     private static JSONObject buildAbout() throws Exception {
         JSONObject page = basePage("About & Troubleshooting");
         JSONObject hero = new JSONObject();
-        hero.put("title", "SnapTweaks 3.36.0");
-        hero.put("subtitle", "Snapchat 14.33.1.0 (329222) · com.snapchat.android");
+        hero.put("title", Loc.t("SnapTweaks 3.36.0"));
+        hero.put("subtitle", "Snapchat 14.37.0.56 · com.snapchat.android");
         page.put("hero", hero);
         JSONArray sections = new JSONArray();
         JSONArray info = new JSONArray();
@@ -838,8 +840,8 @@ public final class ValdiHost {
     private static JSONObject buildDeletedSettings() throws Exception {
         JSONObject page = basePage("Deleted Chats & Snaps");
         JSONObject hero = new JSONObject();
-        hero.put("title", "Deleted Chats & Snaps");
-        hero.put("subtitle", "Inline deletion rows, edit history, saved copies and highlight style");
+        hero.put("title", Loc.t("Deleted Chats & Snaps"));
+        hero.put("subtitle", Loc.t("Inline deletion rows, edit history, saved copies and highlight style"));
         page.put("hero", hero);
         JSONArray sections = new JSONArray();
         JSONArray rows = new JSONArray();

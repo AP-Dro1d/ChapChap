@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.text.InputType;
@@ -37,26 +38,26 @@ public final class ReactionGuard {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(28, 16, 28, 8);
         final CheckBox on = new CheckBox(a);
-        on.setText("Confirm reactions on older messages");
+        on.setText(Loc.t("Confirm reactions on older messages"));
         on.setChecked(Prefs.getBool(Prefs.BC_REACTION_CONFIRM, false));
         box.addView(on);
         final EditText age = new EditText(a);
-        age.setHint("Age threshold in minutes");
+        age.setHint(Loc.t("Age threshold in minutes"));
         age.setInputType(InputType.TYPE_CLASS_NUMBER);
         age.setText(String.valueOf(Prefs.getInt(Prefs.BC_REACTION_AGE_MIN, 30)));
         box.addView(age);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Reaction confirmation (BC26)")
+                .setTitle(Loc.t("Reaction confirmation (BC26)"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     int mins = 30;
                     try { mins = Integer.parseInt(age.getText().toString().trim()); } catch (Throwable ignored) {}
                     mins = Math.max(1, Math.min(10080, mins));
                     Prefs.setBool(Prefs.BC_REACTION_CONFIRM, on.isChecked());
                     Prefs.setInt(Prefs.BC_REACTION_AGE_MIN, mins);
-                    Toast.makeText(a, "Reaction confirmation " + (on.isChecked() ? ("on, older than " + mins + " min") : "off"), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Reaction confirmation ") + (on.isChecked() ? ("on, older than " + mins + " min") : "off"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

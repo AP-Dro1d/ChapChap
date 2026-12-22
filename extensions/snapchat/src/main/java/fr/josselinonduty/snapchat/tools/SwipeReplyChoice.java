@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.Toast;
@@ -18,13 +19,13 @@ public final class SwipeReplyChoice {
         if (a == null) return;
         final boolean on = isEnabled();
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Swipe-to-reply choice (BC14)")
-                .setMessage("Turn the swipe-to-reply gesture off independently of double-tap chat actions, Back, scrolling and hold gestures.")
-                .setPositiveButton(on ? "Turn off" : "Turn on", (d, w) -> {
+                .setTitle(Loc.t("Swipe-to-reply choice (BC14)"))
+                .setMessage(Loc.t("Turn the swipe-to-reply gesture off independently of double-tap chat actions, Back, scrolling and hold gestures."))
+                .setPositiveButton(on ? Loc.t("Turn off") : Loc.t("Turn on"), (d, w) -> {
                     Prefs.setBool(Prefs.BC_SWIPE_REPLY, !on);
-                    Toast.makeText(a, !on ? "Swipe-to-reply enabled" : "Swipe-to-reply disabled (independent of double tap)", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, !on ? Loc.t("Swipe-to-reply enabled") : Loc.t("Swipe-to-reply disabled (independent of double tap)"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
@@ -38,7 +39,7 @@ public final class ViewInspector {
                     if (!originals.containsKey(v)) {
                         originals.put(v, old == null ? null : old.toString());
                     }
-                    v.setContentDescription(desc);
+                    v.setContentDescription(Loc.t(desc));
                 }
             }
         }

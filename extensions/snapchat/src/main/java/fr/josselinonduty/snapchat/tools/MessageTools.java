@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ClipData;
@@ -386,7 +387,7 @@ public final class MessageTools {
         if (activity == null) return;
         final Snapshot s = last;
         if (s == null || s.text == null || s.text.isEmpty()) {
-            Toast.makeText(activity, "Hold a message first (or open the demo from ChapChap)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Hold a message first (or open the demo from ChapChap)"), Toast.LENGTH_SHORT).show();
             return;
         }
         showSnapshot(activity, s);
@@ -460,7 +461,7 @@ public final class MessageTools {
             items[i] = (pinned.contains(id) ? "\u2605 Pinned \u00b7 " : "") + labelFor(id);
         }
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Message tools")
+                .setTitle(Loc.t("Message tools"))
                 .setItems(items, (d, which) -> {
                     String id = order.get(which);
                     if ("details".equals(id)) showDetails(activity, s);
@@ -475,14 +476,14 @@ public final class MessageTools {
                     else if ("spoilers".equals(id)) showSpoilerConfig(activity);
                     else if ("pin".equals(id)) showPinConfig(activity);
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .show();
     }
 
     private static void showReactions(final Activity a, final Snapshot s) {
         final Map<String, List<String>> groups = groupReactions(s.reactions);
         if (groups.isEmpty()) {
-            Toast.makeText(a, "No reactions on this message", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Loc.t("No reactions on this message"), Toast.LENGTH_SHORT).show();
             return;
         }
         final List<String> emojis = new ArrayList<>(groups.keySet());
@@ -492,7 +493,7 @@ public final class MessageTools {
             labels[i] = em + "  " + groups.get(em).size() + (groups.get(em).size() == 1 ? " reaction" : " reactions");
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Reactions")
+                .setTitle(Loc.t("Reactions"))
                 .setItems(labels, (d, which) -> {
                     String em = emojis.get(which);
                     List<String> users = groups.get(em);
@@ -502,76 +503,76 @@ public final class MessageTools {
                     }
                     sb.append("\nFiltered view only \u2014 no reaction was added.");
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle(em + " reactions")
+                            .setTitle(em + Loc.t(" reactions"))
                             .setMessage(sb.toString())
-                            .setPositiveButton("Close", null).show();
+                            .setPositiveButton(Loc.t("Close"), null).show();
                 })
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton(Loc.t("Close"), null).show();
     }
 
     private static void showRemind(final Activity a, final Snapshot s) {
         final String[] labels = {"15 minutes", "1 hour", "3 hours", "Tomorrow 09:00", "Custom minutes\u2026", "Cancel existing reminder"};
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Remind me")
+                .setTitle(Loc.t("Remind me"))
                 .setItems(labels, (d, which) -> {
                     if (which == 5) {
-                        Toast.makeText(a, MessageReminders.cancel(a, s) ? "Reminder cancelled" : "No reminder to cancel", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(a, MessageReminders.cancel(a, s) ? Loc.t("Reminder cancelled") : Loc.t("No reminder to cancel"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     int opt = which + 1;
                     if (opt == MessageReminders.OPT_CUSTOM) {
                         final EditText input = new EditText(a);
                         input.setInputType(InputType.TYPE_CLASS_NUMBER);
-                        input.setHint("Minutes from now (1-10080)");
+                        input.setHint(Loc.t("Minutes from now (1-10080)"));
                         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                                .setTitle("Custom reminder")
+                                .setTitle(Loc.t("Custom reminder"))
                                 .setView(input)
-                                .setPositiveButton("Set", (dd, ww) -> {
+                                .setPositiveButton(Loc.t("Set"), (dd, ww) -> {
                                     int mins;
                                     try { mins = Integer.parseInt(input.getText().toString().trim()); }
                                     catch (Throwable t) { mins = -1; }
                                     if (mins < 1 || mins > 10080) {
-                                        Toast.makeText(a, "Enter minutes 1-10080", Toast.LENGTH_SHORT).show();
+                                        Toast.makeText(a, Loc.t("Enter minutes 1-10080"), Toast.LENGTH_SHORT).show();
                                         return;
                                     }
                                     setReminder(a, s, MessageReminders.computeAt(System.currentTimeMillis(), opt, mins));
-                                }).setNegativeButton("Cancel", null).show();
+                                }).setNegativeButton(Loc.t("Cancel"), null).show();
                         return;
                     }
                     setReminder(a, s, MessageReminders.computeAt(System.currentTimeMillis(), opt, 0));
                 })
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton(Loc.t("Close"), null).show();
     }
 
     private static void setReminder(Activity a, Snapshot s, long at) {
         boolean ok = MessageReminders.schedule(a, s, at);
-        Toast.makeText(a, ok ? "Reminder set for " + MessageReminders.format(at) + " (replaces any old one)" : "Could not set reminder", Toast.LENGTH_LONG).show();
+        Toast.makeText(a, ok ? Loc.t("Reminder set for ") + MessageReminders.format(at) + Loc.t(" (replaces any old one)") : Loc.t("Could not set reminder"), Toast.LENGTH_LONG).show();
     }
 
     private static void showKeywordConfig(final Activity a) {
         LinearLayout box = BC.vertical(a);
         box.setPadding(28, 16, 28, 8);
         final EditText words = new EditText(a);
-        words.setHint("Whole words or phrases, comma separated");
+        words.setHint(Loc.t("Whole words or phrases, comma separated"));
         words.setText(Prefs.getString(Prefs.BC_KEYWORD_RULES, ""));
         words.setTextColor(BC.text()); words.setHintTextColor(BC.dim());
         box.addView(BC.text(a, "Highlight keywords", 13f, BC.text(), true));
         box.addView(words);
         final EditText muted = new EditText(a);
-        muted.setHint("Muted conversation hex ids, comma separated");
+        muted.setHint(Loc.t("Muted conversation hex ids, comma separated"));
         muted.setText(Prefs.getString(Prefs.BC_KEYWORD_MUTED, ""));
         muted.setTextColor(BC.text()); muted.setHintTextColor(BC.dim());
         box.addView(BC.text(a, "Muted threads (stay silent)", 13f, BC.text(), true));
         box.addView(muted);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Keyword highlights")
+                .setTitle(Loc.t("Keyword highlights"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.BC_KEYWORD_RULES, words.getText().toString().trim());
                     Prefs.setString(Prefs.BC_KEYWORD_MUTED, muted.getText().toString().trim());
-                    Toast.makeText(a, "Keyword highlights saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Keyword highlights saved"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     public static void applyRowHighlights(View itemView, String conv) {
@@ -710,8 +711,8 @@ public final class MessageTools {
                 Activity a = findActivity(c);
                 if (a != null && !firstUrl.isEmpty()) {
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Full link address").setMessage(firstUrl)
-                            .setPositiveButton("Close", null).show();
+                            .setTitle(Loc.t("Full link address")).setMessage(Loc.t(firstUrl))
+                            .setPositiveButton(Loc.t("Close"), null).show();
                     return true;
                 }
                 return false;
@@ -852,9 +853,9 @@ public final class MessageTools {
                 Activity a = findActivity(c);
                 if (a != null && !firstUrl.isEmpty()) {
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Full link address")
-                            .setMessage(firstUrl)
-                            .setPositiveButton("Close", null).show();
+                            .setTitle(Loc.t("Full link address"))
+                            .setMessage(Loc.t(firstUrl))
+                            .setPositiveButton(Loc.t("Close"), null).show();
                     return true;
                 }
                 return false;
@@ -882,19 +883,19 @@ public final class MessageTools {
 
     private static void showSpoilerConfig(final Activity a) {
         final EditText input = new EditText(a);
-        input.setHint("Words or phrases, comma separated");
+        input.setHint(Loc.t("Words or phrases, comma separated"));
         input.setText(Prefs.getString(Prefs.BC_SPOILER_WORDS, ""));
         input.setTextColor(BC.text()); input.setHintTextColor(BC.dim());
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Spoiler and word filters")
-                .setMessage("Matching words are covered in Chat rows and feed previews. Reveal one occurrence at a time without disabling the filter.")
+                .setTitle(Loc.t("Spoiler and word filters"))
+                .setMessage(Loc.t("Matching words are covered in Chat rows and feed previews. Reveal one occurrence at a time without disabling the filter."))
                 .setView(input)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.BC_SPOILER_WORDS, input.getText().toString().trim());
-                    Toast.makeText(a, "Spoiler filters saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Spoiler filters saved"), Toast.LENGTH_SHORT).show();
                     refreshLiveChat();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     /** BC07 pure masker: hidden occurrences become block characters; revealed keys stay visible. */
@@ -1023,9 +1024,9 @@ public final class MessageTools {
             for (int i = 0; i < ids.length; i++) if (ids[i].equals(p.trim())) checked[i] = true;
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Pin up to two shortcuts")
+                .setTitle(Loc.t("Pin up to two shortcuts"))
                 .setMultiChoiceItems(TOOL_LABELS, checked, (d, which, isChecked) -> checked[which] = isChecked)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     StringBuilder sb = new StringBuilder();
                     int n = 0;
                     for (int i = 0; i < ids.length; i++) {
@@ -1036,9 +1037,9 @@ public final class MessageTools {
                         n++;
                     }
                     Prefs.setString(Prefs.BC_PINNED_TOOLS, sb.toString());
-                    Toast.makeText(a, n + " shortcut(s) pinned", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, n + Loc.t(" shortcut(s) pinned"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     private static void showDetails(Activity a, Snapshot s) {
@@ -1053,9 +1054,9 @@ public final class MessageTools {
         sb.append("Message id: ").append(s.messageId == 0L ? "unavailable" : Long.toString(s.messageId)).append('\n');
         sb.append("Conversation: ").append(s.conv == null || s.conv.isEmpty() ? "unavailable" : s.conv);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Message details")
+                .setTitle(Loc.t("Message details"))
                 .setMessage(sb.toString())
-                .setPositiveButton("Close", null).show();
+                .setPositiveButton(Loc.t("Close"), null).show();
     }
 
     private static void showSelect(final Activity a, final Snapshot s) {
@@ -1068,22 +1069,22 @@ public final class MessageTools {
         ScrollView sc = new ScrollView(a);
         sc.addView(tv);
         AlertDialog d = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Select part of message")
+                .setTitle(Loc.t("Select part of message"))
                 .setView(sc)
-                .setPositiveButton("Copy selection", null)
-                .setNeutralButton("Quote in draft", null)
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(Loc.t("Copy selection"), null)
+                .setNeutralButton(Loc.t("Quote in draft"), null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .create();
         d.show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             int st = tv.getSelectionStart(), en = tv.getSelectionEnd();
             if (st < 0 || en < 0 || st == en) {
-                Toast.makeText(a, "Drag the selection handles first", Toast.LENGTH_SHORT).show();
+                Toast.makeText(a, Loc.t("Drag the selection handles first"), Toast.LENGTH_SHORT).show();
                 return;
             }
             String picked = safeSelection(tv.getText().toString(), Math.min(st, en), Math.max(st, en));
             copy(a, picked);
-            Toast.makeText(a, "Selected text copied", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Loc.t("Selected text copied"), Toast.LENGTH_SHORT).show();
             d.dismiss();
         });
         d.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> {
@@ -1091,7 +1092,7 @@ public final class MessageTools {
             String picked = (st < 0 || en < 0 || st == en) ? tv.getText().toString()
                     : safeSelection(tv.getText().toString(), Math.min(st, en), Math.max(st, en));
             copy(a, "> " + picked.replace("\n", "\n> "));
-            Toast.makeText(a, "Quoted in clipboard \u2014 paste into the draft", Toast.LENGTH_LONG).show();
+            Toast.makeText(a, Loc.t("Quoted in clipboard \u2014 paste into the draft"), Toast.LENGTH_LONG).show();
             d.dismiss();
         });
     }
@@ -1099,12 +1100,12 @@ public final class MessageTools {
     private static void showCodeBlocks(final Activity a, final Snapshot s) {
         final List<String> blocks = extractCodeBlocks(s.text);
         if (blocks.isEmpty()) {
-            Toast.makeText(a, "No fenced code block in this message", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Loc.t("No fenced code block in this message"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (blocks.size() == 1) {
             copy(a, blocks.get(0));
-            Toast.makeText(a, "Code block copied", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Loc.t("Code block copied"), Toast.LENGTH_SHORT).show();
             return;
         }
         String[] labels = new String[blocks.size()];
@@ -1113,12 +1114,12 @@ public final class MessageTools {
             labels[i] = "Block " + (i + 1) + ": " + (first.length() > 36 ? first.substring(0, 36) + "\u2026" : first);
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Choose a code block")
+                .setTitle(Loc.t("Choose a code block"))
                 .setItems(labels, (d, which) -> {
                     copy(a, blocks.get(which));
-                    Toast.makeText(a, "Code block copied", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Code block copied"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     private static void showQuoteCard(final Activity a, final Snapshot s) {
@@ -1130,15 +1131,15 @@ public final class MessageTools {
         preview.setPadding(24, 18, 24, 18);
         box.addView(preview, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         CheckBox author = new CheckBox(a);
-        author.setText("Show author attribution");
+        author.setText(Loc.t("Show author attribution"));
         author.setChecked(false);
         author.setTextColor(BC.dim());
         box.addView(author, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 10, 0, 0));
         author.setOnCheckedChangeListener((v, checked) -> preview.setText(quoteText(s, checked)));
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Quote card preview")
+                .setTitle(Loc.t("Quote card preview"))
                 .setView(box)
-                .setPositiveButton("Share\u2026", (d, w) -> {
+                .setPositiveButton(Loc.t("Share\u2026"), (d, w) -> {
                     Intent i = new Intent(Intent.ACTION_SEND);
                     i.setType("text/plain");
                     i.putExtra(Intent.EXTRA_TEXT, quoteText(s, author.isChecked()));
@@ -1147,30 +1148,30 @@ public final class MessageTools {
                     } catch (Throwable ignored) {
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     private static void showBookmarkTag(final Activity a, final Snapshot s) {
         final EditText input = new EditText(a);
-        input.setHint("Optional tag");
+        input.setHint(Loc.t("Optional tag"));
         input.setSingleLine(true);
         input.setTextColor(BC.text());
         input.setHintTextColor(BC.dim());
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Bookmark message")
+                .setTitle(Loc.t("Bookmark message"))
                 .setView(input)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     boolean ok = addBookmark(s, input.getText().toString());
-                    Toast.makeText(a, ok ? "Bookmarked locally" : "Could not bookmark", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, ok ? Loc.t("Bookmarked locally") : Loc.t("Could not bookmark"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     private static void showBookmarks(final Activity a) {
         final LinearLayout box = BC.vertical(a);
         final EditText search = new EditText(a);
-        search.setHint("Search tag, text or conversation");
+        search.setHint(Loc.t("Search tag, text or conversation"));
         search.setSingleLine(true);
         search.setTextColor(BC.text());
         search.setHintTextColor(BC.dim());
@@ -1203,7 +1204,7 @@ public final class MessageTools {
                 col.addView(BC.text(a, snippet.isEmpty() ? "(no stored body)" : snippet, 11.5f, BC.dim()));
                 row.addView(col, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
                 Button rm = new Button(a);
-                rm.setText("Remove");
+                rm.setText(Loc.t("Remove"));
                 rm.setTextSize(11f);
                 rm.setOnClickListener(v -> {
                     removeBookmark(id);
@@ -1220,9 +1221,9 @@ public final class MessageTools {
         });
         refresh[0].run();
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Bookmarks")
+                .setTitle(Loc.t("Bookmarks"))
                 .setView(box)
-                .setPositiveButton("Close", null).show();
+                .setPositiveButton(Loc.t("Close"), null).show();
     }
 
     private static void copy(Context c, String text) {

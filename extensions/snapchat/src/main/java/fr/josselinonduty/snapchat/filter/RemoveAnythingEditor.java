@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.filter;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -447,9 +448,9 @@ public final class RemoveAnythingEditor {
                     : "The control returns immediately on the identified screen.");
             try {
                 new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle(willHide ? "Hide this control?" : "Bring back this control?")
-                        .setMessage(msg)
-                        .setPositiveButton(willHide ? "Hide" : "Bring back", (d, w) -> {
+                        .setTitle(willHide ? Loc.t("Hide this control?") : Loc.t("Bring back this control?"))
+                        .setMessage(Loc.t(msg))
+                        .setPositiveButton(willHide ? Loc.t("Hide") : Loc.t("Bring back"), (d, w) -> {
                             setRule(e, willHide);
                             handler.postDelayed(() -> {
                                 Activity host = actRef.get();
@@ -462,7 +463,7 @@ public final class RemoveAnythingEditor {
                                 }
                             }, 250L);
                         })
-                        .setNegativeButton("Cancel", null)
+                        .setNegativeButton(Loc.t("Cancel"), null)
                         .show();
             } catch (Throwable ignored) {
             }

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.vault;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.content.ContentResolver;
 import android.content.ContentValues;
 import android.content.Context;
@@ -207,7 +208,7 @@ public final class MediaVault {
             if (Prefs.getBool(Prefs.VAULT_TOASTS, true)) {
                 main.post(() -> {
                     try {
-                        Toast.makeText(appContext, msg, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(appContext, Loc.t(msg), Toast.LENGTH_SHORT).show();
                     } catch (Throwable ignored) {
                     }
                 });
@@ -266,7 +267,7 @@ public final class MediaVault {
             if (Prefs.getBool(Prefs.VAULT_TOASTS, true)) {
                 main.post(() -> {
                     try {
-                        Toast.makeText(app, msg, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(app, Loc.t(msg), Toast.LENGTH_SHORT).show();
                     } catch (Throwable ignored) {
                     }
                 });
@@ -394,7 +395,7 @@ public final class MediaVault {
         if (!Prefs.getBool(Prefs.VAULT_TOASTS, true) || appContext == null) return;
         main.post(() -> {
             try {
-                Toast.makeText(appContext, "SnapVault " + msg, Toast.LENGTH_SHORT).show();
+                Toast.makeText(appContext, Loc.t("SnapVault ") + msg, Toast.LENGTH_SHORT).show();
             } catch (Throwable ignored) {
             }
         });

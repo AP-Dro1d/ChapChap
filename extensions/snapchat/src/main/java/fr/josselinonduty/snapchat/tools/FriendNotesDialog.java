@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -184,17 +185,17 @@ public final class FriendNotesDialog {
 
         String current = noteFor(prefillConv, prefillTitle);
         EditText name = new EditText(c);
-        name.setHint("Friend / chat name");
+        name.setHint(Loc.t("Friend / chat name"));
         name.setSingleLine(true);
         name.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         name.setTextColor(BC.text());
         name.setHintTextColor(BC.faint());
-        name.setText(prefillTitle == null ? "" : prefillTitle);
+        name.setText(prefillTitle == null ? Loc.t("") : prefillTitle);
         name.setPadding(BC.dp(c, 12f), BC.dp(c, 8f), BC.dp(c, 12f), BC.dp(c, 8f));
         box.addView(name, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, BC.dp(c, 42f)), 0, BC.dp(c, 8f), 0, 0));
 
         EditText note = new EditText(c);
-        note.setHint("Private note");
+        note.setHint(Loc.t("Private note"));
         note.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_MULTI_LINE);
         note.setTextColor(BC.text());
         note.setHintTextColor(BC.faint());
@@ -209,13 +210,13 @@ public final class FriendNotesDialog {
         }
 
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Friend note")
+                .setTitle(Loc.t("Friend note"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     String n = name.getText().toString().trim();
                     String value = note.getText().toString();
                     if (n.isEmpty() && prefillConv.isEmpty()) {
-                        Toast.makeText(activity, "Enter a friend name", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Enter a friend name"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     String conv = prefillConv;
@@ -224,14 +225,14 @@ public final class FriendNotesDialog {
                         if (found != null) conv = found;
                     }
                     putNote(conv, n, value);
-                    Toast.makeText(activity, value.trim().isEmpty() ? "Note removed" : "Private note saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, value.trim().isEmpty() ? Loc.t("Note removed") : Loc.t("Private note saved"), Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("Remove", (d, w) -> {
+                .setNeutralButton(Loc.t("Remove"), (d, w) -> {
                     if (!prefillConv.isEmpty()) putNote(prefillConv, null, "");
                     else if (!prefillTitle.isEmpty()) putNote(null, prefillTitle, "");
-                    Toast.makeText(activity, "Note removed", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Note removed"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
@@ -78,16 +79,16 @@ public final class SavedCopyPicker {
                 : "video".equals(kind) ? "Choose saved video copy" : "Choose saved copy";
         if (labels.isEmpty()) {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(title)
-                    .setMessage("No saved " + (wantVideos && !wantImages ? "videos" : wantImages && !wantVideos ? "photos" : "photos or videos")
-                            + " found in SnapVault yet.\n\nSave the media to SnapVault or the gallery folder first, then return here to link it. Nothing is fetched or captured by this action.")
-                    .setPositiveButton("Close", null)
+                    .setTitle(Loc.t(title))
+                    .setMessage(Loc.t("No saved ") + (wantVideos && !wantImages ? "videos" : wantImages && !wantVideos ? "photos" : "photos or videos")
+                            + Loc.t(" found in SnapVault yet.\n\nSave the media to SnapVault or the gallery folder first, then return here to link it. Nothing is fetched or captured by this action."))
+                    .setPositiveButton(Loc.t("Close"), null)
                     .show();
             return;
         }
         final String[] items = labels.toArray(new String[0]);
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(title)
+                .setTitle(Loc.t(title))
                 .setItems(items, (d, which) -> {
                     Object a = actions.get(which);
                     if (Boolean.FALSE.equals(a)) {
@@ -105,7 +106,7 @@ public final class SavedCopyPicker {
                         try { onChanged.run(); } catch (Throwable ignored) {}
                     }
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

@@ -48,6 +48,7 @@ EXT_PREF_KEYS = {
 }
 EXT_CHOICES = {
     "panel_wallpaper": "bc_panel_wallpaper",
+    "panel_language": "app_language",
 }
 BC_KEYS = {
     "bc_deleted_inline": "BC01/BC02/CC01 inline presentation master (new, separate from 409)",

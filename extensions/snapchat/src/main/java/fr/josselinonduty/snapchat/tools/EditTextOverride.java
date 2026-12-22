@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -281,7 +282,7 @@ public final class EditTextOverride {
             bar.setGravity(Gravity.CENTER_VERTICAL);
             bar.setBackground(BC.round(BC.chip(), BC.dpf(c, 10f), BC.stroke(), BC.dpf(c, 1f)));
             bar.setPadding(dp(c, 6f), dp(c, 2f), dp(c, 6f), dp(c, 2f));
-            bar.setContentDescription("Composer quick bar");
+            bar.setContentDescription(Loc.t("Composer quick bar"));
             TextView toggle = new TextView(c);
             toggle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
             toggle.setTextColor(BC.text());
@@ -290,7 +291,7 @@ public final class EditTextOverride {
             toggle.setOnClickListener(v -> {
                 boolean next = toggleCollapsed(quickBarCollapsed());
                 updateQuickBar(st);
-                Toast.makeText(c, next ? "Quick bar collapsed" : "Quick bar expanded", Toast.LENGTH_SHORT).show();
+                Toast.makeText(c, next ? Loc.t("Quick bar collapsed") : Loc.t("Quick bar expanded"), Toast.LENGTH_SHORT).show();
             });
             bar.addView(toggle);
             String[] actions = quickBarActions();
@@ -301,7 +302,7 @@ public final class EditTextOverride {
                 btn.setTextColor(BC.accent(c));
                 btn.setPadding(dp(c, 8f), dp(c, 4f), dp(c, 8f), dp(c, 4f));
                 btn.setClickable(true);
-                btn.setContentDescription("Quick bar " + label);
+                btn.setContentDescription(Loc.t("Quick bar ") + label);
                 btn.setOnClickListener(v -> onQuickBarAction(edit, label));
                 bar.addView(btn);
             }
@@ -354,8 +355,8 @@ public final class EditTextOverride {
             View first = st.quickBar.getChildAt(0);
             if (first instanceof TextView) {
                 TextView toggle = (TextView) first;
-                toggle.setText(collapsed ? "\u25B8 Quick bar" : "\u25BE Quick bar");
-                toggle.setContentDescription(collapsed ? "Expand composer quick bar" : "Collapse composer quick bar");
+                toggle.setText(collapsed ? Loc.t("\u25B8 Quick bar") : Loc.t("\u25BE Quick bar"));
+                toggle.setContentDescription(collapsed ? Loc.t("Expand composer quick bar") : Loc.t("Collapse composer quick bar"));
             }
             for (int i = 1; i < st.quickBar.getChildCount(); i++) {
                 st.quickBar.getChildAt(i).setVisibility(collapsed ? View.GONE : View.VISIBLE);
@@ -370,7 +371,7 @@ public final class EditTextOverride {
                 String[] replies = quickReplies();
                 String snip = replies.length > 0 ? replies[0] : "On my way!";
                 insertIntoEdit(edit, snip);
-                Toast.makeText(edit.getContext(), "Snippet inserted (unsent)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(edit.getContext(), Loc.t("Snippet inserted (unsent)"), Toast.LENGTH_SHORT).show();
             } else if ("Time".equals(action)) {
                 String time = new java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(new java.util.Date());
                 insertIntoEdit(edit, time);
@@ -381,7 +382,7 @@ public final class EditTextOverride {
                 boolean next = !Prefs.getBool(Prefs.BC_CHAR_COUNTER, false);
                 Prefs.setBool(Prefs.BC_CHAR_COUNTER, next);
                 configure(edit);
-                Toast.makeText(edit.getContext(), next ? "Character counter on" : "Character counter off", Toast.LENGTH_SHORT).show();
+                Toast.makeText(edit.getContext(), next ? Loc.t("Character counter on") : Loc.t("Character counter off"), Toast.LENGTH_SHORT).show();
             }
         } catch (Throwable ignored) {
         }
@@ -391,19 +392,19 @@ public final class EditTextOverride {
         if (a == null || edit == null) return;
         final String original = edit.getText() == null ? "" : edit.getText().toString();
         if (original.trim().isEmpty()) {
-            Toast.makeText(a, "Write a draft first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Loc.t("Write a draft first"), Toast.LENGTH_SHORT).show();
             return;
         }
         if (!DraftTranslator.canTranslate(Prefs.getBool(Prefs.BC_TRANSLATE_CONSENT, false))) {
             new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("External translation consent")
-                    .setMessage("Send this draft to an external translation service (api.mymemory.translated.net)? "
-                            + "URLs and @handles are masked before sending. The translation is shown first; the draft is only replaced if you tap Replace, and nothing is sent to chat.")
-                    .setPositiveButton("Allow and translate", (d, w) -> {
+                    .setTitle(Loc.t("External translation consent"))
+                    .setMessage(Loc.t("Send this draft to an external translation service (api.mymemory.translated.net)? ")
+                            + Loc.t("URLs and @handles are masked before sending. The translation is shown first; the draft is only replaced if you tap Replace, and nothing is sent to chat."))
+                    .setPositiveButton(Loc.t("Allow and translate"), (d, w) -> {
                         Prefs.setBool(Prefs.BC_TRANSLATE_CONSENT, true);
                         chooseTranslateLanguage(a, edit);
                     })
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
             return;
         }
@@ -412,15 +413,15 @@ public final class EditTextOverride {
 
     private static void chooseTranslateLanguage(final Activity a, final EditText edit) {
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Translate draft to")
+                .setTitle(Loc.t("Translate draft to"))
                 .setItems(DraftTranslator.LANG_LABELS, (d, which) -> runTranslate(a, edit, DraftTranslator.LANGS[which]))
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     private static void runTranslate(final Activity a, final EditText edit, final String lang) {
         final String original = edit.getText() == null ? "" : edit.getText().toString();
-        Toast.makeText(a, "Translating " + DraftTranslator.labelFor(lang) + "\u2026", Toast.LENGTH_SHORT).show();
+        Toast.makeText(a, Loc.t("Translating ") + DraftTranslator.labelFor(lang) + Loc.t("\u2026"), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             DraftTranslator.Masked masked = DraftTranslator.mask(original);
             String raw = DraftTranslator.translateRemote(masked.masked, "en", lang);
@@ -428,25 +429,25 @@ public final class EditTextOverride {
             a.runOnUiThread(() -> {
                 if (restored == null) {
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Translation unavailable")
-                            .setMessage("The external translation failed or dropped a handle/URL. The draft is unchanged.")
-                            .setPositiveButton("Close", null)
+                            .setTitle(Loc.t("Translation unavailable"))
+                            .setMessage(Loc.t("The external translation failed or dropped a handle/URL. The draft is unchanged."))
+                            .setPositiveButton(Loc.t("Close"), null)
                             .show();
                     return;
                 }
                 new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Translate draft")
-                        .setMessage("Original:\n" + original + "\n\n" + DraftTranslator.labelFor(lang) + " translation:\n" + restored)
-                        .setPositiveButton("Replace", (d, w) -> {
+                        .setTitle(Loc.t("Translate draft"))
+                        .setMessage(Loc.t("Original:\n") + original + Loc.t("\n\n") + DraftTranslator.labelFor(lang) + Loc.t(" translation:\n") + restored)
+                        .setPositiveButton(Loc.t("Replace"), (d, w) -> {
                             try {
                                 stageUndo(edit);
                                 edit.setText(restored);
                                 edit.setSelection(restored.length());
-                                Toast.makeText(a, "Draft replaced (unsent; Undo available)", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(a, Loc.t("Draft replaced (unsent; Undo available)"), Toast.LENGTH_SHORT).show();
                             } catch (Throwable ignored) {
                             }
                         })
-                        .setNegativeButton("Cancel", null)
+                        .setNegativeButton(Loc.t("Cancel"), null)
                         .show();
             });
         }, "SnapTweaksTranslate").start();
@@ -456,47 +457,47 @@ public final class EditTextOverride {
         if (a == null || edit == null) return;
         final String original = edit.getText() == null ? "" : edit.getText().toString();
         if (original.trim().isEmpty()) {
-            Toast.makeText(a, "Write a draft first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Loc.t("Write a draft first"), Toast.LENGTH_SHORT).show();
             return;
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Local draft assistant (offline rules)")
+                .setTitle(Loc.t("Local draft assistant (offline rules)"))
                 .setItems(DraftAssistant.MODES, (d, which) -> {
                     final String result = DraftAssistant.apply(original, which);
                     if (result.equals(original)) {
-                        Toast.makeText(a, "No change suggested", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(a, Loc.t("No change suggested"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Draft assistant \u00b7 " + DraftAssistant.MODES[which])
-                            .setMessage("Original:\n" + original + "\n\nSuggested:\n" + result)
-                            .setPositiveButton("Replace", (dd, ww) -> {
+                            .setTitle(Loc.t("Draft assistant \u00b7 ") + DraftAssistant.MODES[which])
+                            .setMessage(Loc.t("Original:\n") + original + Loc.t("\n\nSuggested:\n") + result)
+                            .setPositiveButton(Loc.t("Replace"), (dd, ww) -> {
                                 try {
                                     stageUndo(edit);
                                     edit.setText(result);
                                     edit.setSelection(result.length());
-                                    Toast.makeText(a, "Draft replaced (unsent; Undo available)", Toast.LENGTH_SHORT).show();
+                                    Toast.makeText(a, Loc.t("Draft replaced (unsent; Undo available)"), Toast.LENGTH_SHORT).show();
                                 } catch (Throwable ignored) {
                                 }
                             })
-                            .setNegativeButton("Cancel", null)
+                            .setNegativeButton(Loc.t("Cancel"), null)
                             .show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     public static void showAssistantSample(final Activity a) {
         if (a == null) return;
         EditText sample = new EditText(a);
-        sample.setText("hey thanks, I am just really very happy gonna call u");
+        sample.setText(Loc.t("hey thanks, I am just really very happy gonna call u"));
         showDraftAssistant(a, sample);
     }
 
     public static void showTranslateSample(final Activity a) {
         if (a == null) return;
         EditText sample = new EditText(a);
-        sample.setText("Hello @alice check https://example.com and say hi");
+        sample.setText(Loc.t("Hello @alice check https://example.com and say hi"));
         translateDraft(a, sample);
     }
 
@@ -511,7 +512,7 @@ public final class EditTextOverride {
             int max = knownLimit(edit);
             String label = max > 0 ? (count + "/" + max) : (count + (count == 1 ? " character" : " characters"));
             st.counter.setText(label);
-            st.counter.setContentDescription(label);
+            st.counter.setContentDescription(Loc.t(label));
             if (max > 0) {
                 int warnAt = (int) Math.ceil(max * 0.8);
                 st.counter.setTextColor(count >= max ? BC.RED : (count >= warnAt ? BC.accent(edit.getContext()) : BC.dim()));
@@ -808,7 +809,7 @@ public final class EditTextOverride {
                 "Draft assistant \u00b7 shorten/clarify/tone preview before insert (BC28)"
         };
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Composer extras")
+                .setTitle(Loc.t("Composer extras"))
                 .setItems(items, (d, which) -> {
                     if (which == 0) showQuickReplies(a);
                     else if (which == 1) showMacros(a);
@@ -817,16 +818,16 @@ public final class EditTextOverride {
                     else if (which == 4) {
                         EditText e = activeEdit();
                         if (e == null || e.getText() == null || e.getText().toString().trim().isEmpty()) {
-                            Toast.makeText(a, "Open a chat composer with draft text first", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(a, Loc.t("Open a chat composer with draft text first"), Toast.LENGTH_SHORT).show();
                         } else translateDraft(a, e);
                     } else {
                         EditText e = activeEdit();
                         if (e == null || e.getText() == null || e.getText().toString().trim().isEmpty()) {
-                            Toast.makeText(a, "Open a chat composer with draft text first", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(a, Loc.t("Open a chat composer with draft text first"), Toast.LENGTH_SHORT).show();
                         } else showDraftAssistant(a, e);
                     }
                 })
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton(Loc.t("Close"), null).show();
     }
 
     private static EditText activeEdit() {
@@ -836,7 +837,7 @@ public final class EditTextOverride {
     private static void showQuickReplies(final Activity a) {
         final LinearLayout box = BC.vertical(a);
         final EditText add = new EditText(a);
-        add.setHint("New quick reply");
+        add.setHint(Loc.t("New quick reply"));
         box.addView(add);
         final LinearLayout list = BC.vertical(a);
         final String[] current = quickReplies();
@@ -852,22 +853,22 @@ public final class EditTextOverride {
             tv.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             tv.setOnClickListener(v -> {
                 EditText e = activeEdit();
-                if (e == null) { Toast.makeText(a, "Open a chat composer first", Toast.LENGTH_SHORT).show(); return; }
+                if (e == null) { Toast.makeText(a, Loc.t("Open a chat composer first"), Toast.LENGTH_SHORT).show(); return; }
                 stageUndo(e);
                 String[] res = insertSnippet(e.getText().toString(), e.getSelectionStart(), snip);
                 e.setText(res[0]); e.setSelection(Integer.parseInt(res[1]));
-                Toast.makeText(a, "Inserted (unsent)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(a, Loc.t("Inserted (unsent)"), Toast.LENGTH_SHORT).show();
             });
             row.addView(tv);
             Button up = new Button(a);
-            up.setText("Up");
+            up.setText(Loc.t("Up"));
             up.setEnabled(i > 0);
             up.setOnClickListener(v -> {
                 if (moveQuickReply(idx, idx - 1) && holder[0] != null) { holder[0].dismiss(); showQuickReplies(a); }
             });
             row.addView(up);
             Button down = new Button(a);
-            down.setText("Down");
+            down.setText(Loc.t("Down"));
             down.setEnabled(i < current.length - 1);
             down.setOnClickListener(v -> {
                 if (moveQuickReply(idx, idx + 1) && holder[0] != null) { holder[0].dismiss(); showQuickReplies(a); }
@@ -877,9 +878,9 @@ public final class EditTextOverride {
         }
         box.addView(list);
         AlertDialog dlg = new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Quick replies")
+                .setTitle(Loc.t("Quick replies"))
                 .setView(box)
-                .setPositiveButton("Add", (d, w) -> {
+                .setPositiveButton(Loc.t("Add"), (d, w) -> {
                     String s = add.getText().toString().trim();
                     if (s.isEmpty()) return;
                     String[] old = quickReplies();
@@ -887,7 +888,7 @@ public final class EditTextOverride {
                     next[old.length] = s;
                     saveQuickReplies(next);
                 })
-                .setNegativeButton("Close", null)
+                .setNegativeButton(Loc.t("Close"), null)
                 .create();
         holder[0] = dlg;
         dlg.show();
@@ -896,31 +897,31 @@ public final class EditTextOverride {
     private static void showMacros(final Activity a) {
         final LinearLayout box = BC.vertical(a);
         final EditText input = new EditText(a);
-        input.setHint(";omw=On my way!");
+        input.setHint(Loc.t(";omw=On my way!"));
         input.setText(Prefs.getString(Prefs.BC_MACROS, ""));
         box.addView(input);
         final TextView preview = BC.text(a, "", 12f, BC.dim());
         box.addView(preview);
         final EditText sample = new EditText(a);
-        sample.setHint("Preview text");
+        sample.setHint(Loc.t("Preview text"));
         box.addView(sample);
         Button prev = new Button(a);
-        prev.setText("Preview");
+        prev.setText(Loc.t("Preview"));
         prev.setOnClickListener(v -> preview.setText(expandMacros(sample.getText().toString(), System.currentTimeMillis(), parseMacros(input.getText().toString()))));
         box.addView(prev);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Macros and times")
+                .setTitle(Loc.t("Macros and times"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setString(Prefs.BC_MACROS, input.getText().toString().trim());
                     EditText e = activeEdit();
                     if (e != null && e.getText().length() > 0) {
                         String n = expandMacros(e.getText().toString(), System.currentTimeMillis(), parseMacros(input.getText().toString()));
                         if (!n.equals(e.getText().toString())) { stageUndo(e); e.setText(n); e.setSelection(n.length()); }
                     }
-                    Toast.makeText(a, "Macros saved and expanded in composer", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Macros saved and expanded in composer"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     private static void stageUndo(EditText e) {
@@ -932,7 +933,7 @@ public final class EditTextOverride {
 
     private static void showTransforms(final Activity a) {
         final EditText e = activeEdit();
-        if (e == null) { Toast.makeText(a, "Open a chat composer first", Toast.LENGTH_SHORT).show(); return; }
+        if (e == null) { Toast.makeText(a, Loc.t("Open a chat composer first"), Toast.LENGTH_SHORT).show(); return; }
         final int selS = e.getSelectionStart(), selE = e.getSelectionEnd();
         final boolean hasSel = selS >= 0 && selE >= 0 && selS != selE;
         final int start = hasSel ? Math.min(selS, selE) : 0;
@@ -941,7 +942,7 @@ public final class EditTextOverride {
         final String picked = src.substring(start, end);
         String[] labels = {"UPPERCASE", "lowercase", "Title Case", "Sentence case", "Trim spacing", "Punctuation spacing", "Undo last transformation"};
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(hasSel ? "Transform selected text" : "Transform whole draft")
+                .setTitle(hasSel ? Loc.t("Transform selected text") : Loc.t("Transform whole draft"))
                 .setItems(labels, (d, which) -> {
                     if (which == 6) {
                         EditText ue = LAST_UNDO_EDIT == null ? null : LAST_UNDO_EDIT.get();
@@ -950,35 +951,35 @@ public final class EditTextOverride {
                             int s = Math.min(ue.length(), Integer.parseInt(LAST_UNDO[1]));
                             int t = Math.min(ue.length(), Integer.parseInt(LAST_UNDO[2]));
                             ue.setSelection(Math.min(s, t), Math.max(s, t));
-                            Toast.makeText(a, "Transformation undone", Toast.LENGTH_SHORT).show();
-                        } else Toast.makeText(a, "Nothing to undo", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(a, Loc.t("Transformation undone"), Toast.LENGTH_SHORT).show();
+                        } else Toast.makeText(a, Loc.t("Nothing to undo"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     final String previewText = transformText(picked, which + 1);
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Transformation preview")
-                            .setMessage(previewText)
-                            .setPositiveButton("Apply", (dd, ww) -> {
+                            .setTitle(Loc.t("Transformation preview"))
+                            .setMessage(Loc.t(previewText))
+                            .setPositiveButton(Loc.t("Apply"), (dd, ww) -> {
                                 stageUndo(e);
                                 String n = src.substring(0, start) + previewText + src.substring(end);
                                 e.setText(n); e.setSelection(start + previewText.length());
-                                Toast.makeText(a, "Applied · Undo available in Composer extras", Toast.LENGTH_SHORT).show();
+                                Toast.makeText(a, Loc.t("Applied · Undo available in Composer extras"), Toast.LENGTH_SHORT).show();
                             })
-                            .setNegativeButton("Cancel", null).show();
+                            .setNegativeButton(Loc.t("Cancel"), null).show();
                 })
-                .setNegativeButton("Close", null).show();
+                .setNegativeButton(Loc.t("Close"), null).show();
     }
 
     private static void showLiteralEmoticons(final Activity a) {
         final boolean cur = Prefs.getBool(Prefs.BC_LITERAL_EMOTICONS, false);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Keep typed emoticons literal")
-                .setMessage("When enabled, emoji shortcode expansion is turned off visibly to avoid a second conversion.")
-                .setPositiveButton(cur ? "Disable" : "Enable", (d, w) -> {
+                .setTitle(Loc.t("Keep typed emoticons literal"))
+                .setMessage(Loc.t("When enabled, emoji shortcode expansion is turned off visibly to avoid a second conversion."))
+                .setPositiveButton(cur ? Loc.t("Disable") : Loc.t("Enable"), (d, w) -> {
                     boolean clash = resolveEmoticonClash(!cur);
-                    Toast.makeText(a, !cur ? (clash ? "Literal emoticons on; emoji expansion turned off" : "Literal emoticons on") : "Literal emoticons off", Toast.LENGTH_LONG).show();
+                    Toast.makeText(a, !cur ? (clash ? "Literal emoticons on; emoji expansion turned off" : "Literal emoticons on") : Loc.t("Literal emoticons off"), Toast.LENGTH_LONG).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     public static void showConfig(final Activity a) {
@@ -996,20 +997,20 @@ public final class EditTextOverride {
                 "Composer quick bar \u2014 BC15"
         };
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Composer tools")
+                .setTitle(Loc.t("Composer tools"))
                 .setMultiChoiceItems(labels, vals, (d, which, isChecked) -> vals[which] = isChecked)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setBool(Prefs.BC_PERSISTENT_DRAFTS, vals[0]);
                     Prefs.setBool(Prefs.BC_CHAR_COUNTER, vals[1]);
                     Prefs.setBool(Prefs.BC_EXPAND_WRITER, vals[2]);
                     Prefs.setBool(Prefs.BC_QUICK_BAR, vals[3]);
-                    Toast.makeText(a, "Composer tools saved", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Composer tools saved"), Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("Clear all drafts", (d, w) -> {
+                .setNeutralButton(Loc.t("Clear all drafts"), (d, w) -> {
                     Prefs.setString(Prefs.BC_DRAFTS, "{}");
-                    Toast.makeText(a, "Local drafts cleared (original chats untouched)", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Local drafts cleared (original chats untouched)"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null).show();
+                .setNegativeButton(Loc.t("Cancel"), null).show();
     }
 
     public static String runSelfTest(Context c) {

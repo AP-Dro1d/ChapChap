@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.CheckBox;
@@ -38,17 +39,17 @@ public final class StickerGuard {
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(28, 16, 28, 8);
         final CheckBox on = new CheckBox(a);
-        on.setText("Preview sticker + recipient before sending");
+        on.setText(Loc.t("Preview sticker + recipient before sending"));
         on.setChecked(Prefs.getBool(Prefs.BC_STICKER_CONFIRM, false));
         box.addView(on);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Sticker confirmation (BC27)")
+                .setTitle(Loc.t("Sticker confirmation (BC27)"))
                 .setView(box)
-                .setPositiveButton("Save", (d, w) -> {
+                .setPositiveButton(Loc.t("Save"), (d, w) -> {
                     Prefs.setBool(Prefs.BC_STICKER_CONFIRM, on.isChecked());
-                    Toast.makeText(a, "Sticker confirmation " + (on.isChecked() ? "on" : "off"), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, Loc.t("Sticker confirmation ") + (on.isChecked() ? "on" : "off"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

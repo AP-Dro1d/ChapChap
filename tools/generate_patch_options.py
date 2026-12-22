@@ -294,8 +294,8 @@ def build_files():
                 raise ValueError(f"Key owned twice: {key}")
             owner_by_key[key] = owner
     all_opts = features + rules
-    if len(all_opts) != 417:
-        raise ValueError(f"Expected 417 features (409 baseline + 8 ChapChap extension features), got {len(all_opts)} (counts={counts})")
+    if len(all_opts) != 418:
+        raise ValueError(f"Expected 418 features (409 baseline + 9 ChapChap extension features incl. panel language), got {len(all_opts)} (counts={counts})")
     seen_keys, seen_names = set(), set()
     specs = []
     for opt in all_opts:

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
@@ -125,10 +126,13 @@ public final class ChatMenuInjector {
             if (tv == null || tv.getText() == null)
                 continue;
             String t = tv.getText().toString().trim();
-            if ("Patch menu".equalsIgnoreCase(t))
+            if ("Patch menu".equalsIgnoreCase(t) || Loc.t("Patch menu").equalsIgnoreCase(t))
                 return; // model-level item already rendered by Hooks.onChatOptionsSheetBuilt
             boolean isOption = "New Chat".equalsIgnoreCase(t) || "New Group".equalsIgnoreCase(t)
-                    || "New voice note".equalsIgnoreCase(t) || "Manage Chats".equalsIgnoreCase(t);
+                    || "New voice note".equalsIgnoreCase(t) || "New Voice Note".equalsIgnoreCase(t)
+                    || "Manage Chats".equalsIgnoreCase(t)
+                    || "Yeni Sohbet".equalsIgnoreCase(t) || "Yeni Grup".equalsIgnoreCase(t)
+                    || "Yeni Sesli Not".equalsIgnoreCase(t) || "Sohbetleri Y\u00f6net".equalsIgnoreCase(t);
             if (isOption) {
                 matches++;
                 if (refRow == null) {
@@ -164,7 +168,7 @@ public final class ChatMenuInjector {
         }
 
         TextView label = new TextView(ctx);
-        label.setText("Patch menu");
+        label.setText(Loc.t("Patch menu"));
         try {
             label.setTextSize(TypedValue.COMPLEX_UNIT_PX, refLabel.getTextSize());
             label.setTypeface(refLabel.getTypeface());

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -45,13 +46,13 @@ public final class SpotlightAudience {
         new Handler(Looper.getMainLooper()).post(() -> {
             try {
                 new AlertDialog.Builder(host, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Spotlight audience check")
+                        .setTitle(Loc.t("Spotlight audience check"))
                         .setMessage(summary(caption))
-                        .setPositiveButton("Post now", (d, w) -> {
+                        .setPositiveButton(Loc.t("Post now"), (d, w) -> {
                             approved[0] = true;
                             latch.countDown();
                         })
-                        .setNegativeButton("Cancel (back to editor)", (d, w) -> {
+                        .setNegativeButton(Loc.t("Cancel (back to editor)"), (d, w) -> {
                             approved[0] = false;
                             latch.countDown();
                         })
@@ -78,10 +79,10 @@ public final class SpotlightAudience {
     public static void showPreview(Activity a, String caption) {
         if (a == null) return;
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Spotlight audience check")
-                .setMessage(summary(caption) + "\n\nCancel/Back returns to the editor with the same media. Nothing is posted by this check.")
-                .setPositiveButton("Looks good", null)
-                .setNegativeButton("Back to editor", null)
+                .setTitle(Loc.t("Spotlight audience check"))
+                .setMessage(summary(caption) + Loc.t("\n\nCancel/Back returns to the editor with the same media. Nothing is posted by this check."))
+                .setPositiveButton(Loc.t("Looks good"), null)
+                .setNegativeButton(Loc.t("Back to editor"), null)
                 .show();
     }
 

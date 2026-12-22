@@ -59,18 +59,18 @@ public final class Disclaimer implements Application.ActivityLifecycleCallbacks 
             }
             boolean fr = Locale.getDefault().getLanguage().equals("fr");
             dialog = new AlertDialog.Builder(activity, AlertDialog.THEME_DEVICE_DEFAULT_DARK)
-                    .setTitle(fr ? "Application modifiée" : "Modified app")
+                    .setTitle(fr ? Loc.t("Application modifiée") : Loc.t("Modified app"))
                     .setMessage(fr
-                            ? "Cette version de Snapchat est modifiée par des patchs encore récents. "
-                            + "Snapchat s'est historiquement montré hostile envers les applications modifiées : "
-                            + "votre compte peut être verrouillé ou banni.\n\n"
-                            + "Il est conseillé de n'utiliser que des comptes auxquels vous ne tenez pas."
-                            : "This Snapchat build is modified by very new patches. Snapchat has "
-                            + "historically been unfriendly to modified apps, so your account may be "
-                            + "locked or banned.\n\n"
-                            + "Only use accounts you do not care about.")
+                            ? Loc.t("Cette version de Snapchat est modifiée par des patchs encore récents. ")
+                            + Loc.t("Snapchat s'est historiquement montré hostile envers les applications modifiées : ")
+                            + Loc.t("votre compte peut être verrouillé ou banni.\n\n")
+                            + Loc.t("Il est conseillé de n'utiliser que des comptes auxquels vous ne tenez pas.")
+                            : Loc.t("This Snapchat build is modified by very new patches. Snapchat has ")
+                            + Loc.t("historically been unfriendly to modified apps, so your account may be ")
+                            + Loc.t("locked or banned.\n\n")
+                            + Loc.t("Only use accounts you do not care about."))
                     .setCancelable(false)
-                    .setPositiveButton(fr ? "J'ai compris" : "I understand", (d, which) -> {
+                    .setPositiveButton(fr ? Loc.t("J'ai compris") : Loc.t("I understand"), (d, which) -> {
                         prefs.edit().putBoolean(KEY_ACK, true).apply();
                         done = true;
                     })

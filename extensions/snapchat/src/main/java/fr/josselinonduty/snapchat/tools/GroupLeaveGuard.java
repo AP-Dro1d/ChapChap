@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.Toast;
@@ -20,11 +21,11 @@ public final class GroupLeaveGuard {
     public static void showDemo(final Activity a) {
         if (a == null) return;
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Leave group confirmation (BC42)")
+                .setTitle(Loc.t("Leave group confirmation (BC42)"))
                 .setMessage(confirmationText("Example Group"))
-                .setPositiveButton("Leave", (d, w) -> Toast.makeText(a, "Preview only: membership unchanged", Toast.LENGTH_SHORT).show())
-                .setNegativeButton("Cancel", (d, w) -> Toast.makeText(a, "Cancelled: membership preserved", Toast.LENGTH_SHORT).show())
-                .setOnCancelListener(d -> Toast.makeText(a, "Back cancelled: membership preserved", Toast.LENGTH_SHORT).show())
+                .setPositiveButton(Loc.t("Leave"), (d, w) -> Toast.makeText(a, Loc.t("Preview only: membership unchanged"), Toast.LENGTH_SHORT).show())
+                .setNegativeButton(Loc.t("Cancel"), (d, w) -> Toast.makeText(a, Loc.t("Cancelled: membership preserved"), Toast.LENGTH_SHORT).show())
+                .setOnCancelListener(d -> Toast.makeText(a, Loc.t("Back cancelled: membership preserved"), Toast.LENGTH_SHORT).show())
                 .show();
     }
 

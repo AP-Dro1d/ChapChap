@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -140,7 +141,7 @@ public final class SpotlightCommentsUsernames {
             String s = cur == null ? "" : cur.toString();
             String marker = "(" + username + ")";
             if (s.contains(marker)) return;
-            target.setText(" (" + username + ")" + s);
+            target.setText(Loc.t(" (") + username + Loc.t(")") + s);
         } catch (Throwable ignored) {
         }
     }

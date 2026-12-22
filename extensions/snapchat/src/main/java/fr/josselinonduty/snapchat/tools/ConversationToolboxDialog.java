@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -26,7 +27,7 @@ public final class ConversationToolboxDialog {
         hint.setMaxLines(4);
         box.addView(hint);
         final EditText input = new EditText(c);
-        input.setHint("Chat name from your chat list");
+        input.setHint(Loc.t("Chat name from your chat list"));
         input.setSingleLine(true);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setTextColor(BC.text());
@@ -37,30 +38,30 @@ public final class ConversationToolboxDialog {
         note.setPadding(0, BC.dp(c, 2f), 0, 0);
         box.addView(note);
         AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Conversation toolbox")
+                .setTitle(Loc.t("Conversation toolbox"))
                 .setView(box)
-                .setPositiveButton("Clear chat", null)
-                .setNeutralButton("Message vault", null)
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(Loc.t("Clear chat"), null)
+                .setNeutralButton(Loc.t("Message vault"), null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .create();
         dialog.setOnShowListener(d -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String name = input.getText().toString().trim();
                 if (name.isEmpty()) {
-                    Toast.makeText(activity, "Enter a chat name", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Enter a chat name"), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 String immediate = NativeSender.clearChat(name, (ok, msg) -> {
                     try {
                         activity.runOnUiThread(() -> Toast.makeText(activity,
-                                ok ? "Cleared " + name : "Failed: " + msg, Toast.LENGTH_LONG).show());
+                                ok ? Loc.t("Cleared ") + name : Loc.t("Failed: ") + msg, Toast.LENGTH_LONG).show());
                     } catch (Throwable ignored) {
                     }
                 });
                 if (immediate != null) {
-                    Toast.makeText(activity, immediate, Toast.LENGTH_LONG).show();
+                    Toast.makeText(activity, Loc.t(immediate), Toast.LENGTH_LONG).show();
                 } else {
-                    Toast.makeText(activity, "Clear requested for " + name, Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Clear requested for ") + name, Toast.LENGTH_SHORT).show();
                     dialog.dismiss();
                 }
             });

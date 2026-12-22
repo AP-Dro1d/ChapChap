@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
@@ -132,14 +133,14 @@ public final class BatteryOptimization {
 
     private static void showPrompt(final Activity activity) {
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Keep SnapTweaks running in the background")
-                .setMessage("Auto-Snap, streaks and the Snapscore sender are scheduled alarms that run "
-                        + "headless inside Snapchat — they never touch your screen or open a window.\n\n"
-                        + "Samsung's battery saver can delay or stop them when Snapchat is in the background. "
-                        + "Allow Snapchat to ignore battery optimization so runs fire on time.\n\n"
-                        + "You can change this anytime in SnapTweaks → Tools → Background & reliability.")
-                .setPositiveButton("Allow", (d, w) -> openRequest(activity))
-                .setNegativeButton("Later", null)
+                .setTitle(Loc.t("Keep SnapTweaks running in the background"))
+                .setMessage(Loc.t("Auto-Snap, streaks and the Snapscore sender are scheduled alarms that run ")
+                        + Loc.t("headless inside Snapchat — they never touch your screen or open a window.\n\n")
+                        + Loc.t("Samsung's battery saver can delay or stop them when Snapchat is in the background. ")
+                        + Loc.t("Allow Snapchat to ignore battery optimization so runs fire on time.\n\n")
+                        + Loc.t("You can change this anytime in SnapTweaks → Tools → Background & reliability."))
+                .setPositiveButton(Loc.t("Allow"), (d, w) -> openRequest(activity))
+                .setNegativeButton(Loc.t("Later"), null)
                 .show();
     }
 }

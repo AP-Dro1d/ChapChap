@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 
@@ -18,19 +19,19 @@ public final class CallGuard {
         if (a == null) return;
         final boolean on = Prefs.getBool(Prefs.BC_CONFIRM_CALL, false);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Confirm before calling (BC53)")
-                .setMessage("When enabled, choosing an audio or video call asks for confirmation with the contact/group name and call type. Cancel returns without starting a call.")
-                .setPositiveButton(on ? "Disable" : "Enable", (d, w) -> {
+                .setTitle(Loc.t("Confirm before calling (BC53)"))
+                .setMessage(Loc.t("When enabled, choosing an audio or video call asks for confirmation with the contact/group name and call type. Cancel returns without starting a call."))
+                .setPositiveButton(on ? Loc.t("Disable") : Loc.t("Enable"), (d, w) -> {
                     Prefs.setBool(Prefs.BC_CONFIRM_CALL, !on);
-                    android.widget.Toast.makeText(a, !on ? "Call confirmation enabled" : "Call confirmation disabled", android.widget.Toast.LENGTH_SHORT).show();
+                    android.widget.Toast.makeText(a, !on ? Loc.t("Call confirmation enabled") : Loc.t("Call confirmation disabled"), android.widget.Toast.LENGTH_SHORT).show();
                 })
-                .setNeutralButton("Preview", (d, w) -> new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Confirm before calling")
+                .setNeutralButton(Loc.t("Preview"), (d, w) -> new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                        .setTitle(Loc.t("Confirm before calling"))
                         .setMessage(message("Example Contact", true))
-                        .setPositiveButton("Start call", (dd, ww) -> android.widget.Toast.makeText(a, "Preview only; no call started", android.widget.Toast.LENGTH_SHORT).show())
-                        .setNegativeButton("Cancel", null)
+                        .setPositiveButton(Loc.t("Start call"), (dd, ww) -> android.widget.Toast.makeText(a, Loc.t("Preview only; no call started"), android.widget.Toast.LENGTH_SHORT).show())
+                        .setNegativeButton(Loc.t("Cancel"), null)
                         .show())
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
@@ -97,9 +98,9 @@ public final class DiagnosticsReport {
             report = "Diagnostics unavailable: " + t.getClass().getSimpleName();
         }
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Startup & memory report")
-                .setMessage(report)
-                .setPositiveButton("Close", null)
+                .setTitle(Loc.t("Startup & memory report"))
+                .setMessage(Loc.t(report))
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 

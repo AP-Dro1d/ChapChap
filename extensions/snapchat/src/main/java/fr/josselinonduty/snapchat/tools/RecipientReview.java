@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 
@@ -130,10 +131,10 @@ public final class RecipientReview {
     public static void show(final Activity a, final Diff d, final Runnable onAccept, final Runnable onCancel) {
         if (a == null) return;
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Recipient change review")
+                .setTitle(Loc.t("Recipient change review"))
                 .setMessage(describe(d))
-                .setPositiveButton("Accept changes", (dialog, which) -> { if (onAccept != null) onAccept.run(); })
-                .setNegativeButton("Cancel (keep previous)", (dialog, which) -> { if (onCancel != null) onCancel.run(); })
+                .setPositiveButton(Loc.t("Accept changes"), (dialog, which) -> { if (onAccept != null) onAccept.run(); })
+                .setNegativeButton(Loc.t("Cancel (keep previous)"), (dialog, which) -> { if (onCancel != null) onCancel.run(); })
                 .setCancelable(false)
                 .show();
     }
@@ -154,9 +155,9 @@ public final class RecipientReview {
         if (d.duplicateNames.isEmpty()) sb.append("none\n");
         else sb.append(String.join(", ", d.duplicateNames)).append("\n");
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Recipient review")
+                .setTitle(Loc.t("Recipient review"))
                 .setMessage(sb.toString())
-                .setPositiveButton("Close", null)
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.travel;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
@@ -335,13 +336,13 @@ public final class SnapMapRail implements LocationSpoofer.Listener {
                 button = null;
             }
             if (button != null) {
-                button.setContentDescription("Location spoofer");
+                button.setContentDescription(Loc.t("Location spoofer"));
                 button.setClickable(true);
                 button.setFocusable(true);
                 Log.i(TAG, "rail button rendered via Valdi module chapchap_nav_probe");
             } else {
                 FrameLayout nativeButton = new FrameLayout(activity);
-                nativeButton.setContentDescription("Location spoofer");
+                nativeButton.setContentDescription(Loc.t("Location spoofer"));
                 nativeButton.setClickable(true);
                 nativeButton.setFocusable(true);
                 GradientDrawable circle = new GradientDrawable();
@@ -501,7 +502,7 @@ public final class SnapMapRail implements LocationSpoofer.Listener {
         setPanelOpen(false);
         try {
             LocationSpoofer.stop();
-            Toast.makeText(activity, "Real GPS restored", Toast.LENGTH_SHORT).show();
+            Toast.makeText(activity, Loc.t("Real GPS restored"), Toast.LENGTH_SHORT).show();
         } catch (Throwable ignored) {
         }
         updateStatus();
@@ -577,10 +578,10 @@ public final class SnapMapRail implements LocationSpoofer.Listener {
                 }
                 statusLabel.setTextColor(TravelStyle.ACCENT);
             } else if (LocationSpoofer.getLastError() != null) {
-                statusLabel.setText("Mock location permission needed");
+                statusLabel.setText(Loc.t("Mock location permission needed"));
                 statusLabel.setTextColor(TravelStyle.WARN);
             } else {
-                statusLabel.setText("Live GPS · not spoofing");
+                statusLabel.setText(Loc.t("Live GPS · not spoofing"));
                 statusLabel.setTextColor(TravelStyle.SUB);
             }
         } catch (Throwable ignored) {

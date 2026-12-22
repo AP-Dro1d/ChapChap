@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
@@ -99,13 +100,13 @@ public final class AppLock {
         card.setElevation(BC.dpf(c, 14f));
 
         TextView ghost = new TextView(c);
-        ghost.setText("\uD83D\uDC7B");
+        ghost.setText(Loc.t("\uD83D\uDC7B"));
         ghost.setTextSize(TypedValue.COMPLEX_UNIT_SP, 44f);
         ghost.setGravity(Gravity.CENTER);
         card.addView(ghost, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         TextView title = new TextView(c);
-        title.setText("AppLock");
+        title.setText(Loc.t("AppLock"));
         title.setTextColor(0xFFFFFFFF);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -115,7 +116,7 @@ public final class AppLock {
         card.addView(title, tlp);
 
         TextView sub = new TextView(c);
-        sub.setText("Enter your PIN to open Snapchat");
+        sub.setText(Loc.t("Enter your PIN to open Snapchat"));
         sub.setTextColor(0xFFE6B9CC);
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         sub.setGravity(Gravity.CENTER);
@@ -125,7 +126,7 @@ public final class AppLock {
         card.addView(sub, slp);
 
         final EditText pin = new EditText(c);
-        pin.setHint("PIN");
+        pin.setHint(Loc.t("PIN"));
         pin.setHintTextColor(0xFFB88CA1);
         pin.setTextColor(0xFFFFFFFF);
         pin.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
@@ -148,7 +149,7 @@ public final class AppLock {
         card.addView(error, elp);
 
         final TextView unlock = new TextView(c);
-        unlock.setText("Unlock");
+        unlock.setText(Loc.t("Unlock"));
         unlock.setTextColor(0xFFFFFFFF);
         unlock.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
         unlock.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -161,7 +162,7 @@ public final class AppLock {
 
         if (isDefaultPin()) {
             TextView hint = new TextView(c);
-            hint.setText("Default PIN is 1234 — change it in SnapTweaks → Tools → AppLock PIN");
+            hint.setText(Loc.t("Default PIN is 1234 — change it in SnapTweaks → Tools → AppLock PIN"));
             hint.setTextColor(0xFFB88CA1);
             hint.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
             hint.setGravity(Gravity.CENTER);
@@ -187,9 +188,9 @@ public final class AppLock {
                 } catch (Throwable ignored) {
                 }
             } else {
-                error.setText("Incorrect PIN");
+                error.setText(Loc.t("Incorrect PIN"));
                 error.setVisibility(View.VISIBLE);
-                pin.setText("");
+                pin.setText(Loc.t(""));
                 pin.requestFocus();
             }
         };

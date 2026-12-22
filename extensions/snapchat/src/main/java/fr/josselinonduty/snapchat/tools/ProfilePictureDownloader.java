@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -126,7 +127,7 @@ public final class ProfilePictureDownloader {
         try {
             Activity a = ModOverlay.getResumedActivity();
             if (a != null) {
-                a.runOnUiThread(() -> android.widget.Toast.makeText(a, msg, android.widget.Toast.LENGTH_SHORT).show());
+                a.runOnUiThread(() -> android.widget.Toast.makeText(a, Loc.t(msg), android.widget.Toast.LENGTH_SHORT).show());
             }
         } catch (Throwable ignored) {
         }

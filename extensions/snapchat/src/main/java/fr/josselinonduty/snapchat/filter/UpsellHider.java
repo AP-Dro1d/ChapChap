@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.filter;
 
+import fr.josselinonduty.snapchat.SnapStrings;
 import android.app.Activity;
 import android.graphics.Rect;
 import android.os.Handler;
@@ -107,16 +108,16 @@ public final class UpsellHider {
             if (AI.matcher(s).find()) return true;
         }
         // Chat filter bar chips / banner hiders (exact label matches, all off by default).
-        if (Prefs.getBool(Prefs.HIDE_CHIP_NEW_REACTIONS, false) && "New Reactions".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_NEAR_ME, false) && "Near me".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_UNREPLIED, false) && "Unreplied".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_CALLS, false) && "Calls".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_BEST_FRIENDS, false) && "Best Friends".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_STREAKS, false) && "Streaks".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_NEW, false) && "New".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_GAMES, false) && "Games".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_GROUPS, false) && "Groups".equalsIgnoreCase(s)) return true;
-        if (Prefs.getBool(Prefs.HIDE_CHIP_MY_AI, false) && "My AI".equalsIgnoreCase(s)) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_NEW_REACTIONS, false) && SnapStrings.matchesEither(s, "New Reactions")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_NEAR_ME, false) && SnapStrings.matchesEither(s, "Near me")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_UNREPLIED, false) && SnapStrings.matchesEither(s, "Unreplied")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_CALLS, false) && SnapStrings.matchesEither(s, "Calls")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_BEST_FRIENDS, false) && SnapStrings.matchesEither(s, "Best Friends")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_STREAKS, false) && SnapStrings.matchesEither(s, "Streaks")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_NEW, false) && SnapStrings.matchesEither(s, "New")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_GAMES, false) && SnapStrings.matchesEither(s, "Games")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_GROUPS, false) && SnapStrings.matchesEither(s, "Groups")) return true;
+        if (Prefs.getBool(Prefs.HIDE_CHIP_MY_AI, false) && SnapStrings.matchesEither(s, "My AI")) return true;
         if (Prefs.getBool(Prefs.HIDE_STRUCTURAL_UI, false) && matchesStructural(s)) return true;
         if (HiderRules.matches(s)) return true;
         return false;

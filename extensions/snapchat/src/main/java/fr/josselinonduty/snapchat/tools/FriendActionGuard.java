@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.Toast;
@@ -25,10 +26,10 @@ public final class FriendActionGuard {
     public static void showDemo(final Activity a) {
         if (a == null) return;
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Friend action guard (BC41)")
-                .setMessage("Destructive actions show the target name. Cancel leaves friendship and chat data unchanged. Block and Report stay directly reachable in the friend menu.\n\nExample target: Example Friend")
-                .setPositiveButton("Remove Example Friend", (d, w) -> Toast.makeText(a, "Preview only: friendship data unchanged", Toast.LENGTH_SHORT).show())
-                .setNegativeButton("Cancel", (d, w) -> Toast.makeText(a, "Cancelled: friendship and chat data unchanged", Toast.LENGTH_SHORT).show())
+                .setTitle(Loc.t("Friend action guard (BC41)"))
+                .setMessage(Loc.t("Destructive actions show the target name. Cancel leaves friendship and chat data unchanged. Block and Report stay directly reachable in the friend menu.\n\nExample target: Example Friend"))
+                .setPositiveButton(Loc.t("Remove Example Friend"), (d, w) -> Toast.makeText(a, Loc.t("Preview only: friendship data unchanged"), Toast.LENGTH_SHORT).show())
+                .setNegativeButton(Loc.t("Cancel"), (d, w) -> Toast.makeText(a, Loc.t("Cancelled: friendship and chat data unchanged"), Toast.LENGTH_SHORT).show())
                 .show();
     }
 

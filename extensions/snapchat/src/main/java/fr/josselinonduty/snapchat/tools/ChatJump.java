@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.content.Context;
 import android.content.ContextWrapper;
@@ -108,18 +109,18 @@ public final class ChatJump {
             bg.setStroke(Math.max(1, dp(activity, 1f)), 0xFF3A4356);
             bar.setBackground(bg);
             bar.setPadding(dp(activity, 6f), dp(activity, 2f), dp(activity, 6f), dp(activity, 2f));
-            bar.setContentDescription("Chat jump tools");
+            bar.setContentDescription(Loc.t("Chat jump tools"));
             final TextView earliest = new TextView(activity);
-            earliest.setText("Earliest");
-            earliest.setContentDescription("Jump to earliest available");
+            earliest.setText(Loc.t("Earliest"));
+            earliest.setContentDescription(Loc.t("Jump to earliest available"));
             earliest.setTextColor(0xFFFFFC00);
             earliest.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
             earliest.setPadding(dp(activity, 8f), dp(activity, 6f), dp(activity, 8f), dp(activity, 6f));
             earliest.setClickable(true);
             bar.addView(earliest);
             final TextView ret = new TextView(activity);
-            ret.setText("Return");
-            ret.setContentDescription("Return to previous position");
+            ret.setText(Loc.t("Return"));
+            ret.setContentDescription(Loc.t("Return to previous position"));
             ret.setTextColor(0xFFFFFFFF);
             ret.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
             ret.setPadding(dp(activity, 8f), dp(activity, 6f), dp(activity, 8f), dp(activity, 6f));
@@ -132,7 +133,7 @@ public final class ChatJump {
                 try {
                     Object rv = findRecycler(fragmentView, activity);
                     if (rv == null) {
-                        Toast.makeText(activity, "Message list unavailable", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Message list unavailable"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     int count = itemCount(rv);
@@ -151,19 +152,19 @@ public final class ChatJump {
                     boolean ok = scrollByDelta(rv, -60000);
                     if (!ok) {
                         state.finishReturn();
-                        Toast.makeText(activity, "Message list unavailable", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Message list unavailable"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     ret.setVisibility(View.VISIBLE);
-                    Toast.makeText(activity, "Jumped to earliest available \u00b7 Return available", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Jumped to earliest available \u00b7 Return available"), Toast.LENGTH_SHORT).show();
                 } catch (Throwable t) {
-                    Toast.makeText(activity, "Jump failed", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Jump failed"), Toast.LENGTH_SHORT).show();
                 }
             });
             ret.setOnClickListener(v -> {
                 try {
                     if (!state.hasSaved()) {
-                        Toast.makeText(activity, "No previous position saved", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("No previous position saved"), Toast.LENGTH_SHORT).show();
                         return;
                     }
                     Object rv = findRecycler(fragmentView, activity);
@@ -181,9 +182,9 @@ public final class ChatJump {
                     savedLmState[0] = null;
                     state.finishReturn();
                     ret.setVisibility(View.GONE);
-                    Toast.makeText(activity, "Returned to previous position", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Returned to previous position"), Toast.LENGTH_SHORT).show();
                 } catch (Throwable t) {
-                    Toast.makeText(activity, "Return failed", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, Loc.t("Return failed"), Toast.LENGTH_SHORT).show();
                 }
             });
 

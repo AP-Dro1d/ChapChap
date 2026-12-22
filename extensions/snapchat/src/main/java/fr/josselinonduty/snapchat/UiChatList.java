@@ -288,7 +288,7 @@ public final class UiChatList {
             bg.setColor(0xFF1B1E27);
             iv.setBackground(bg);
             iv.setClipToOutline(true);
-            iv.setContentDescription("Snap preview");
+            iv.setContentDescription(Loc.t("Snap preview"));
             try { row.getOverlay().add(iv); } catch (Throwable ignored) { return; }
             snapThumbs.put(row, iv);
         }
@@ -473,7 +473,7 @@ public final class UiChatList {
         final TextView b = badge;
         final String previewText = text;
         b.setText(previewText);
-        b.setContentDescription("Preview: " + previewText);
+        b.setContentDescription(Loc.t("Preview: ") + previewText);
         final Runnable place = new Runnable() {
             @Override
             public void run() {
@@ -582,7 +582,7 @@ public final class UiChatList {
             Context c = group.getContext();
             float d = c.getResources().getDisplayMetrics().density;
             badge = new TextView(c);
-            badge.setText("\uD83D\uDC7B STEALTH");
+            badge.setText(Loc.t("\uD83D\uDC7B STEALTH"));
             badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
             badge.setTextColor(0xFFFFFFFF);
             badge.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
@@ -593,7 +593,7 @@ public final class UiChatList {
             bg.setColor(0xCC1A0D18);
             bg.setStroke(Math.max(1, (int) d), 0xFFFF299B);
             badge.setBackground(bg);
-            badge.setContentDescription("Stealth mode active");
+            badge.setContentDescription(Loc.t("Stealth mode active"));
             try {
                 group.getOverlay().add(badge);
             } catch (Throwable ignored) {

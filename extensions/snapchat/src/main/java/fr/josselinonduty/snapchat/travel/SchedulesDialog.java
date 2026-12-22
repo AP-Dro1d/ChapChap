@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.travel;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.app.TimePickerDialog;
@@ -135,7 +136,7 @@ public final class SchedulesDialog extends Dialog {
         header.addView(titles, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         TextView close = BC.text(c, "\u00D7", 24f, TravelStyle.TEXT, true);
         close.setGravity(Gravity.CENTER);
-        close.setContentDescription("Close schedules");
+        close.setContentDescription(Loc.t("Close schedules"));
         close.setBackground(BC.pressable(BC.round(TravelStyle.CARD, BC.dpf(c, 19f), TravelStyle.STROKE, BC.dpf(c, 1f)),
                 BC.alpha(TravelStyle.ACCENT, 0.22f)));
         close.setClickable(true);
@@ -284,7 +285,7 @@ public final class SchedulesDialog extends Dialog {
         speedBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                speedValue.setText("Speed " + (progress + 5) + " km/h");
+                speedValue.setText(Loc.t("Speed ") + (progress + 5) + Loc.t(" km/h"));
             }
 
             @Override
@@ -345,7 +346,7 @@ public final class SchedulesDialog extends Dialog {
 
     private EditText field(Context c, String hint) {
         EditText e = new EditText(c);
-        e.setHint(hint);
+        e.setHint(Loc.t(hint));
         e.setHintTextColor(TravelStyle.FAINT);
         e.setTextColor(TravelStyle.TEXT);
         e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
@@ -397,14 +398,14 @@ public final class SchedulesDialog extends Dialog {
 
     private void updateLoopUi() {
         if (loopChip == null) return;
-        loopChip.setText(loop ? "Loop on" : "Loop off");
+        loopChip.setText(loop ? Loc.t("Loop on") : Loc.t("Loop off"));
         styleChoice(loopChip, loop);
     }
 
     private void updateTimeUi() {
         if (timeButton != null) timeButton.setText(TravelSchedules.timeLabel(hour, minute));
         if (repeatChip != null) {
-            repeatChip.setText(repeatDaily ? "Daily" : "Once");
+            repeatChip.setText(repeatDaily ? Loc.t("Daily") : Loc.t("Once"));
             styleChoice(repeatChip, repeatDaily);
         }
     }
@@ -434,7 +435,7 @@ public final class SchedulesDialog extends Dialog {
     private void geocode(final EditText field, final int which) {
         final String q = field.getText() == null ? "" : field.getText().toString().trim();
         if (q.isEmpty()) {
-            Toast.makeText(getContext(), "Type an address, place or lat, lon first", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getContext(), Loc.t("Type an address, place or lat, lon first"), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -449,14 +450,14 @@ public final class SchedulesDialog extends Dialog {
             applyPlace(field, which, place);
             return;
         }
-        field.setHint("Searching…");
+        field.setHint(Loc.t("Searching…"));
         new Thread(() -> {
             final TravelGeo.Place found = TravelGeo.geocode(q);
             main.post(() -> {
                 if (!isShowing()) return;
-                field.setHint(which == 0 ? "Destination: address or lat, lon" : (which == 1 ? "Start address or lat, lon" : "End address or lat, lon"));
+                field.setHint(which == 0 ? Loc.t("Destination: address or lat, lon") : (which == 1 ? "Start address or lat, lon" : "End address or lat, lon"));
                 if (found == null) {
-                    Toast.makeText(getContext(), "No place found", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(getContext(), Loc.t("No place found"), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 applyPlace(field, which, found);
@@ -512,7 +513,7 @@ public final class SchedulesDialog extends Dialog {
             TextView run = smallButton(c, "Run now", false);
             run.setOnClickListener(v -> {
                 TravelSchedules.runNow(activity.getApplicationContext(), s);
-                Toast.makeText(getContext(), "Running " + s.name + " now", Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), Loc.t("Running ") + s.name + Loc.t(" now"), Toast.LENGTH_SHORT).show();
             });
             row.addView(run, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, BC.dp(c, 34f)), 0, 0, BC.dp(c, 6f), 0));
             TextView del = smallButton(c, "Delete", false);
@@ -545,7 +546,7 @@ public final class SchedulesDialog extends Dialog {
                 }
             }
             if (destPoint == null) {
-                Toast.makeText(getContext(), "Find a destination first (address or lat, lon)", Toast.LENGTH_LONG).show();
+                Toast.makeText(getContext(), Loc.t("Find a destination first (address or lat, lon)"), Toast.LENGTH_LONG).show();
                 return;
             }
             s.lat = destPoint.lat;
@@ -570,7 +571,7 @@ public final class SchedulesDialog extends Dialog {
                 }
             }
             if (startPoint == null || endPoint == null) {
-                Toast.makeText(getContext(), "Set both start and end first (Find, saved place or lat, lon)", Toast.LENGTH_LONG).show();
+                Toast.makeText(getContext(), Loc.t("Set both start and end first (Find, saved place or lat, lon)"), Toast.LENGTH_LONG).show();
                 return;
             }
             s.startLat = startPoint.lat;
@@ -587,15 +588,15 @@ public final class SchedulesDialog extends Dialog {
         long next = TravelSchedules.nextTriggerMillis(s, System.currentTimeMillis());
         refreshList();
         resetForm();
-        Toast.makeText(getContext(), "Schedule saved · next " + TravelSchedules.timeLabel(s.hour, s.minute)
-                + " (" + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(new java.util.Date(next)) + ")", Toast.LENGTH_LONG).show();
+        Toast.makeText(getContext(), Loc.t("Schedule saved · next ") + TravelSchedules.timeLabel(s.hour, s.minute)
+                + Loc.t(" (") + java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT).format(new java.util.Date(next)) + Loc.t(")"), Toast.LENGTH_LONG).show();
     }
 
     private void resetForm() {
-        nameField.setText("");
-        destField.setText("");
-        startField.setText("");
-        endField.setText("");
+        nameField.setText(Loc.t(""));
+        destField.setText(Loc.t(""));
+        startField.setText(Loc.t(""));
+        endField.setText(Loc.t(""));
         destPoint = null;
         destLabel = "";
         startPoint = null;

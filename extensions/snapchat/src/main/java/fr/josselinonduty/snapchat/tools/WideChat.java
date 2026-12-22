@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.pm.ActivityInfo;
@@ -57,13 +58,13 @@ public final class WideChat {
         if (a == null) return;
         final boolean on = Prefs.getBool(Prefs.BC_WIDE_CHAT, false);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Landscape / wide chat layout (BC64)")
-                .setMessage("When enabled, Snapchat activities follow sensor rotation so conversations can use wide landscape/foldable width. Draft text is kept by BC16 persistent drafts when Snapchat recreates the screen. Other Snapchat screens may also rotate; turning this off restores the previous orientation on next resume.")
-                .setPositiveButton(on ? "Disable" : "Enable", (d, w) -> {
+                .setTitle(Loc.t("Landscape / wide chat layout (BC64)"))
+                .setMessage(Loc.t("When enabled, Snapchat activities follow sensor rotation so conversations can use wide landscape/foldable width. Draft text is kept by BC16 persistent drafts when Snapchat recreates the screen. Other Snapchat screens may also rotate; turning this off restores the previous orientation on next resume."))
+                .setPositiveButton(on ? Loc.t("Disable") : Loc.t("Enable"), (d, w) -> {
                     Prefs.setBool(Prefs.BC_WIDE_CHAT, !on);
-                    Toast.makeText(a, !on ? "Wide chat layout enabled" : "Wide chat layout disabled", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(a, !on ? Loc.t("Wide chat layout enabled") : Loc.t("Wide chat layout disabled"), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 

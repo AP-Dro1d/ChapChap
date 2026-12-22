@@ -453,6 +453,25 @@ public final class Hooks {
 
     // ---- Native "Patch menu" row in Snapchat's Chat three-dot options sheet ----
 
+    /** Recognises the chat options action sheet in both English and native Turkish resources. */
+    private static boolean isChatSheetIdentity(String t) {
+        if (t == null) return false;
+        String s = t.trim();
+        return "New Chat".equalsIgnoreCase(s) || "New Group".equalsIgnoreCase(s)
+                || "New voice note".equalsIgnoreCase(s) || "New Voice Note".equalsIgnoreCase(s)
+                || "Manage Chats".equalsIgnoreCase(s)
+                || "Yeni Sohbet".equalsIgnoreCase(s) || "Yeni Grup".equalsIgnoreCase(s)
+                || "Yeni Sesli Not".equalsIgnoreCase(s) || "Sohbetleri Y\u00f6net".equalsIgnoreCase(s);
+    }
+
+    private static boolean isChatOptionRow(String t) {
+        if (t == null) return false;
+        String s = t.trim();
+        return isChatSheetIdentity(s)
+                || "New Shortcut".equalsIgnoreCase(s) || "Manage Friendships".equalsIgnoreCase(s)
+                || "Yeni K\u0131sayol".equalsIgnoreCase(s) || "Arkada\u015fl\u0131klar\u0131 Y\u00f6net".equalsIgnoreCase(s);
+    }
+
     /**
      * Hooked at the end of e5u0.&lt;init&gt; (the action-sheet model built in ybc0.accept case 6:
      * New Chat / New Group / New voice note / New Group with My AI / New Shortcut / Manage Chats /
@@ -478,8 +497,7 @@ public final class Hooks {
             }
             boolean looksLikeChatOptions = false;
             for (String t : titles) {
-                if ("New Chat".equalsIgnoreCase(t) || "New Group".equalsIgnoreCase(t)
-                        || "New voice note".equalsIgnoreCase(t) || "Manage Chats".equalsIgnoreCase(t)) {
+                if (isChatSheetIdentity(t)) {
                     looksLikeChatOptions = true;
                     break;
                 }
@@ -490,7 +508,7 @@ public final class Hooks {
                     && !titles.isEmpty() && !looksLikeChatOptions) {
                 boolean already = false;
                 for (String t : titles) {
-                    if ("Auto Snap Streak".equalsIgnoreCase(t)) {
+                    if ("Auto Snap Streak".equalsIgnoreCase(t) || Loc.t("Auto Snap Streak").equalsIgnoreCase(t)) {
                         already = true;
                         break;
                     }
@@ -498,7 +516,7 @@ public final class Hooks {
                 if (!already) {
                     final String fconv = pendingConv;
                     final String ftitle = fr.josselinonduty.snapchat.tools.AutoStreak.pendingLongPressTitle();
-                    Object nativeStreakItem = buildMenuItem("Auto Snap Streak", () -> {
+                    Object nativeStreakItem = buildMenuItem(Loc.t("Auto Snap Streak"), () -> {
                         fr.josselinonduty.snapchat.tools.AutoStreak.clearPendingLongPress();
                         android.app.Activity a = ModOverlay.getCurrentActivity();
                         if (a != null) a.runOnUiThread(() -> {
@@ -527,24 +545,21 @@ public final class Hooks {
                 String title = actionSheetItemTitle(item);
                 if (title == null) continue;
                 String t = title.trim();
-                if ("Patch menu".equalsIgnoreCase(t)) return;
-                if ("New Chat".equalsIgnoreCase(t) || "New Group".equalsIgnoreCase(t)
-                        || "New voice note".equalsIgnoreCase(t) || "New Voice Note".equalsIgnoreCase(t)
-                        || "Manage Chats".equalsIgnoreCase(t) || "New Shortcut".equalsIgnoreCase(t)
-                        || "Manage Friendships".equalsIgnoreCase(t)) {
+                if ("Patch menu".equalsIgnoreCase(t) || Loc.t("Patch menu").equalsIgnoreCase(t)) return;
+                if (isChatOptionRow(t)) {
                     optionMatches++;
                 }
             }
             if (optionMatches < 2) return;
-            Object patchItem = buildMenuItem("Patch menu", () -> {
+            Object patchItem = buildMenuItem(Loc.t("Patch menu"), () -> {
                 android.app.Activity a = ModOverlay.getCurrentActivity();
                 if (a != null) a.runOnUiThread(() -> fr.josselinonduty.snapchat.ui.ValdiHost.open(a, "home"));
             });
-            Object travelItem = buildMenuItem("Fake Traveler", () -> {
+            Object travelItem = buildMenuItem(Loc.t("Fake Traveler"), () -> {
                 android.app.Activity a = ModOverlay.getCurrentActivity();
                 if (a != null) a.runOnUiThread(() -> ModOverlay.openTraveler(a));
             });
-            Object vaultItem = buildMenuItem("Message vault", () -> {
+            Object vaultItem = buildMenuItem(Loc.t("Message vault"), () -> {
                 android.app.Activity a = ModOverlay.getCurrentActivity();
                 if (a != null) a.runOnUiThread(() -> {
                     try {
@@ -553,7 +568,7 @@ public final class Hooks {
                     }
                 });
             });
-            Object streakItem = buildMenuItem("Auto Snap Streak", () -> {
+            Object streakItem = buildMenuItem(Loc.t("Auto Snap Streak"), () -> {
                 android.app.Activity a = ModOverlay.getCurrentActivity();
                 if (a != null) a.runOnUiThread(() -> {
                     try {
@@ -849,9 +864,9 @@ public final class Hooks {
             host.runOnUiThread(() -> {
                 try {
                     new android.app.AlertDialog.Builder(host, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Confirm before calling")
-                            .setMessage(msg)
-                            .setPositiveButton("Start call", (d, w) -> {
+                            .setTitle(Loc.t("Confirm before calling"))
+                            .setMessage(Loc.t(msg))
+                            .setPositiveButton(Loc.t("Start call"), (d, w) -> {
                                 allowNextCallAction = true;
                                 try {
                                     for (java.lang.reflect.Method m : presenter.getClass().getDeclaredMethods()) {
@@ -868,7 +883,7 @@ public final class Hooks {
                                     android.util.Log.w("SnapTweaksCallGuard", "header call dispatch failed: " + t);
                                 }
                             })
-                            .setNegativeButton("Cancel", null)
+                            .setNegativeButton(Loc.t("Cancel"), null)
                             .show();
                 } catch (Throwable t) {
                     android.util.Log.w("SnapTweaksCallGuard", "confirm dialog failed: " + t);
@@ -904,9 +919,9 @@ public final class Hooks {
             host.runOnUiThread(() -> {
                 try {
                     new android.app.AlertDialog.Builder(host, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Confirm before calling")
-                            .setMessage(msg)
-                            .setPositiveButton("Start call", (d, w) -> {
+                            .setTitle(Loc.t("Confirm before calling"))
+                            .setMessage(Loc.t(msg))
+                            .setPositiveButton(Loc.t("Start call"), (d, w) -> {
                                 allowNextCallAction = true;
                                 try {
                                     java.lang.reflect.Method m = null;
@@ -921,7 +936,7 @@ public final class Hooks {
                                     android.util.Log.w("SnapTweaksCallGuard", "native call dispatch failed: " + t);
                                 }
                             })
-                            .setNegativeButton("Cancel", null)
+                            .setNegativeButton(Loc.t("Cancel"), null)
                             .show();
                 } catch (Throwable t) {
                     android.util.Log.w("SnapTweaksCallGuard", "confirm dialog failed: " + t);
@@ -1926,7 +1941,7 @@ public final class Hooks {
                         fr.josselinonduty.snapchat.tools.NativeSender.markRead(fconv, fmid, true, false);
                     }
                     if (app != null) {
-                        android.widget.Toast.makeText(app, ftext == null || ftext.isEmpty() ? "Marked read" : "Copied message", android.widget.Toast.LENGTH_SHORT).show();
+                        android.widget.Toast.makeText(app, ftext == null || ftext.isEmpty() ? Loc.t("Marked read") : Loc.t("Copied message"), android.widget.Toast.LENGTH_SHORT).show();
                     }
                 } catch (Throwable ignored) {
                 }
@@ -2718,7 +2733,7 @@ public final class Hooks {
         if (login instanceof android.widget.TextView) {
             android.widget.TextView tv = (android.widget.TextView) login;
             float d = ctx.getResources().getDisplayMetrics().density;
-            tv.setText("Log in");
+            tv.setText(Loc.t("Log in"));
             tv.setTextColor(0xFF111111);
             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f);
             tv.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);

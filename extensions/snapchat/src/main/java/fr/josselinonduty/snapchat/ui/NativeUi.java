@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -100,7 +101,7 @@ public final class NativeUi {
                 Object style = styleValue(primary, small);
                 if (style != null) setStyleMethod.invoke(v, style);
                 setLabelMethod.invoke(v, label);
-                v.setContentDescription(label);
+                v.setContentDescription(Loc.t(label));
                 v.setClickable(true);
                 if (onClick != null) v.setOnClickListener(x -> onClick.run());
                 return v;
@@ -114,7 +115,7 @@ public final class NativeUi {
         TextView tv = BC.text(c, label, small ? 13f : 15f, primary ? BC.onAccent(c) : BC.text(), true);
         tv.setGravity(Gravity.CENTER);
         tv.setSingleLine(true);
-        tv.setContentDescription(label);
+        tv.setContentDescription(Loc.t(label));
         tv.setPadding(BC.dp(c, 14f), BC.dp(c, 10f), BC.dp(c, 14f), BC.dp(c, 10f));
         int fill = primary ? BC.accent(c) : BC.cardAlt();
         GradientDrawable bg = BC.round(fill, BC.dpf(c, 12f));
@@ -154,14 +155,14 @@ public final class NativeUi {
         if (resolveButton() && buttonCls != null && buttonCls.isInstance(v)) {
             try {
                 setLabelMethod.invoke(v, label);
-                v.setContentDescription(label);
+                v.setContentDescription(Loc.t(label));
                 return;
             } catch (Throwable ignored) {
             }
         }
         if (v instanceof TextView) {
             ((TextView) v).setText(label);
-            v.setContentDescription(label);
+            v.setContentDescription(Loc.t(label));
         }
     }
 

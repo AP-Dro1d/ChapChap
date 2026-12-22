@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -98,7 +99,7 @@ public final class MessageVaultDialog extends Dialog {
         panel.addView(header);
 
         EditText search = new EditText(c);
-        search.setHint("Filter by conversation, type, edit or deletion");
+        search.setHint(Loc.t("Filter by conversation, type, edit or deletion"));
         search.setSingleLine(true);
         search.setHintTextColor(Ui.textSecondary(c));
         search.setTextColor(Ui.textPrimary(c));
@@ -171,7 +172,7 @@ public final class MessageVaultDialog extends Dialog {
         }
         int[] counts = MessageVault.counts();
         status.setText(counts[0] + (counts[0] == 1 ? " record kept \u00b7 " : " records kept \u00b7 ")
-                + counts[1] + " deleted \u00b7 " + rows.size() + " shown"
+                + counts[1] + Loc.t(" deleted \u00b7 ") + rows.size() + Loc.t(" shown")
                 + (all.size() >= LIMIT ? " \u00b7 newest " + LIMIT : ""));
         if (rows.isEmpty()) {
             TextView empty = Ui.text(c, "No permitted records match this filter.\n\nWhen Snapchat builds a message for the active account, a local entry appears here. Deleted rows can be dismissed and earlier versions removed without touching independently saved copies.", 13f, Ui.textSecondary(c), 0);
@@ -288,9 +289,9 @@ public final class MessageVaultDialog extends Dialog {
             message = "This row belongs to " + title + " (" + MessageVault.shortId(r.conv) + "). Open that conversation to view it in place. If the original position is no longer in Snapchat's visible history, the inline row cannot be shown; no unrelated item is opened.";
         }
         new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Original position")
-                .setMessage(message)
-                .setPositiveButton("Close", null)
+                .setTitle(Loc.t("Original position"))
+                .setMessage(Loc.t(message))
+                .setPositiveButton(Loc.t("Close"), null)
                 .show();
     }
 
@@ -308,14 +309,14 @@ public final class MessageVaultDialog extends Dialog {
     private void confirmClear() {
         try {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Clear local message log?")
-                    .setMessage("Deletes the local message log and in-memory cache. Independently saved media and edit history records stay; Snapchat messages are untouched.")
-                    .setPositiveButton("Clear log", (d, w) -> {
+                    .setTitle(Loc.t("Clear local message log?"))
+                    .setMessage(Loc.t("Deletes the local message log and in-memory cache. Independently saved media and edit history records stay; Snapchat messages are untouched."))
+                    .setPositiveButton(Loc.t("Clear log"), (d, w) -> {
                         MessageVault.clearAll(activity);
-                        Toast.makeText(activity, "Local message log cleared", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(activity, Loc.t("Local message log cleared"), Toast.LENGTH_SHORT).show();
                         reload();
                     })
-                    .setNegativeButton("Cancel", null)
+                    .setNegativeButton(Loc.t("Cancel"), null)
                     .show();
         } catch (Throwable ignored) {
         }

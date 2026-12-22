@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.ui;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentValues;
@@ -127,11 +128,11 @@ public final class PhotoSnapActivity extends Activity {
         if (draft == null) return;
         draftRecoveryPending = true;
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Recover unsent photo draft?")
-                .setMessage(PhotoDraftStore.describe(draft) + "\n\nRecovering restores the edited copy, caption and filter. Nothing is sent; review the audience before sending.")
+                .setTitle(Loc.t("Recover unsent photo draft?"))
+                .setMessage(PhotoDraftStore.describe(draft) + Loc.t("\n\nRecovering restores the edited copy, caption and filter. Nothing is sent; review the audience before sending."))
                 .setCancelable(false)
-                .setPositiveButton("Recover", (d, w) -> recoverDraft(draft))
-                .setNegativeButton("Discard", (d, w) -> {
+                .setPositiveButton(Loc.t("Recover"), (d, w) -> recoverDraft(draft))
+                .setNegativeButton(Loc.t("Discard"), (d, w) -> {
                     PhotoDraftStore.clear(this);
                     draftRecoveryPending = false;
                     toast("Draft discarded");
@@ -266,7 +267,7 @@ public final class PhotoSnapActivity extends Activity {
 
         LinearLayout attachOpts = BC.horizontal(this);
         compressBox = new CheckBox(this);
-        compressBox.setText("Compressed copy");
+        compressBox.setText(Loc.t("Compressed copy"));
         compressBox.setTextColor(BC.dim());
         compressBox.setTextSize(12f);
         compressBox.setChecked(Prefs.getBool(Prefs.BC_ATTACH_COMPRESS, false));
@@ -275,7 +276,7 @@ public final class PhotoSnapActivity extends Activity {
             updateAttachmentStatus();
         });
         neutralBox = new CheckBox(this);
-        neutralBox.setText("Neutral upload name");
+        neutralBox.setText(Loc.t("Neutral upload name"));
         neutralBox.setTextColor(BC.dim());
         neutralBox.setTextSize(12f);
         neutralBox.setChecked(Prefs.getBool(Prefs.BC_PRIVATE_UPLOAD_NAME, false));
@@ -287,7 +288,7 @@ public final class PhotoSnapActivity extends Activity {
         attachOpts.addView(neutralBox);
         col.addView(attachOpts);
         fullQualityBox = new CheckBox(this);
-        fullQualityBox.setText("Full-quality original (higher memory/data use)");
+        fullQualityBox.setText(Loc.t("Full-quality original (higher memory/data use)"));
         fullQualityBox.setTextColor(BC.dim());
         fullQualityBox.setTextSize(12f);
         fullQualityBox.setChecked(Prefs.getBool(Prefs.BC_FULL_QUALITY, false));
@@ -433,7 +434,7 @@ public final class PhotoSnapActivity extends Activity {
             else if (requestCode == REQ_CAPTURE && resultCode == RESULT_OK) uri = captureUri;
             if (uri != null) loadUri(uri);
         } catch (Throwable t) {
-            if (status != null) status.setText("Load failed: " + t.getClass().getSimpleName());
+            if (status != null) status.setText(Loc.t("Load failed: ") + t.getClass().getSimpleName());
         }
     }
 
@@ -561,7 +562,7 @@ public final class PhotoSnapActivity extends Activity {
                 filterIndex = idx;
                 updateChips();
                 updatePreview();
-                for (int k = 0; k < checks.size(); k++) checks.get(k).setText(k == idx ? "\u2713 Selected" : "");
+                for (int k = 0; k < checks.size(); k++) checks.get(k).setText(k == idx ? Loc.t("\u2713 Selected") : Loc.t(""));
             });
             list.addView(row, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(this, 6f)));
         }
@@ -571,16 +572,16 @@ public final class PhotoSnapActivity extends Activity {
         hint.setPadding(0, BC.dp(this, 6f), 0, 0);
         box.addView(hint);
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Compare camera presets")
+                .setTitle(Loc.t("Compare camera presets"))
                 .setView(box)
-                .setPositiveButton("Use preset", (d, w) -> {
+                .setPositiveButton(Loc.t("Use preset"), (d, w) -> {
                     state.commit();
                     filterIndex = state.previewIndex();
                     updateChips();
                     updatePreview();
                     toast("Preset: " + CameraPresets.NAMES[filterIndex]);
                 })
-                .setNegativeButton("Cancel", (d, w) -> {
+                .setNegativeButton(Loc.t("Cancel"), (d, w) -> {
                     filterIndex = state.cancel();
                     updateChips();
                     updatePreview();
@@ -641,35 +642,35 @@ public final class PhotoSnapActivity extends Activity {
 
     private void askEditorText() {
         final EditText input = new EditText(this);
-        input.setHint("Text overlay");
+        input.setHint(Loc.t("Text overlay"));
         input.setSingleLine(true);
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Add text")
+                .setTitle(Loc.t("Add text"))
                 .setView(input)
-                .setPositiveButton("Add", (d, w) -> {
+                .setPositiveButton(Loc.t("Add"), (d, w) -> {
                     String text = input.getText().toString().trim();
                     if (text.isEmpty()) return;
                     if (editSession != null) applyEdit(ImageEditor.addText(editSession.current(), text, 0.5f, 0.78f, 0xFFFFFFFF, 0.09f));
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
     private void askCaption() {
         final EditText input = new EditText(this);
-        input.setHint("Caption overlay");
+        input.setHint(Loc.t("Caption overlay"));
         input.setSingleLine(true);
-        input.setText(draftCaption == null ? "" : draftCaption);
+        input.setText(draftCaption == null ? Loc.t("") : draftCaption);
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Caption for this draft")
+                .setTitle(Loc.t("Caption for this draft"))
                 .setView(input)
-                .setPositiveButton("Add caption", (d, w) -> {
+                .setPositiveButton(Loc.t("Add caption"), (d, w) -> {
                     String text = input.getText().toString().trim();
                     if (text.isEmpty()) return;
                     draftCaption = text;
                     if (editSession != null) applyEdit(ImageEditor.addText(editSession.current(), text, 0.5f, 0.90f, 0xFFFFFFFF, 0.075f));
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
@@ -710,7 +711,7 @@ public final class PhotoSnapActivity extends Activity {
         try {
             if (status == null) return;
             if (sourceBitmap == null) {
-                status.setText("Original uses Snapchat's own filters next; any chip above is applied before handoff.");
+                status.setText(Loc.t("Original uses Snapchat's own filters next; any chip above is applied before handoff."));
                 return;
             }
             boolean comp = compressBox != null && compressBox.isChecked();
@@ -724,12 +725,12 @@ public final class PhotoSnapActivity extends Activity {
                        + " \u00B7 undo " + editSession.undoDepth() + " \u00B7 original preserved")
                     : "";
             status.setText((recoveredDraft ? "Recovered draft \u00B7 review audience before sending \u00B7 " : "Loaded ")
-                    + AttachmentTools.sizeLabel(sourceInfo.size) + " \u00B7 " + quality + editInfo
+                    + AttachmentTools.sizeLabel(sourceInfo.size) + Loc.t(" \u00B7 ") + quality + editInfo
                     + (draftCaption != null && !draftCaption.isEmpty() ? " \u00B7 caption: " + draftCaption : "")
-                    + " \u00B7 copy: " + AttachmentTools.sizeLabel(comp ? compressedEstimate : originalEstimate)
-                    + " (" + (comp ? "compressed q72" : "original q92") + ")"
-                    + " \u00B7 name: " + (neutral ? "neutral" : "default")
-                    + " \u00B7 Snapchat's editor opens next.");
+                    + Loc.t(" \u00B7 copy: ") + AttachmentTools.sizeLabel(comp ? compressedEstimate : originalEstimate)
+                    + Loc.t(" (") + (comp ? "compressed q72" : "original q92") + Loc.t(")")
+                    + Loc.t(" \u00B7 name: ") + (neutral ? "neutral" : "default")
+                    + Loc.t(" \u00B7 Snapchat's editor opens next."));
         } catch (Throwable ignored) {
         }
     }
@@ -757,7 +758,7 @@ public final class PhotoSnapActivity extends Activity {
                 try (OutputStream os = new java.io.FileOutputStream(file)) {
                     out.compress(Bitmap.CompressFormat.JPEG, 92, os);
                 }
-                if (status != null) status.setText("Compression failed; kept original draft quality.");
+                if (status != null) status.setText(Loc.t("Compression failed; kept original draft quality."));
             }
             android.util.Log.i("SnapTweaksAttach", "saved name=" + name + " quality=" + ((useComp && written) ? 72 : 92)
                     + " bytes=" + file.length() + " neutral=" + (neutralBox != null && neutralBox.isChecked())
@@ -785,7 +786,7 @@ public final class PhotoSnapActivity extends Activity {
             PhotoDraftStore.clear(this);
             draftCaption = "";
             recoveredDraft = false;
-            if (status != null) status.setText("Saved " + name + " (" + AttachmentTools.formatBytes(file.length()) + ") \u00B7 opening Snapchat's photo editor\u2026");
+            if (status != null) status.setText(Loc.t("Saved ") + name + Loc.t(" (") + AttachmentTools.formatBytes(file.length()) + Loc.t(") \u00B7 opening Snapchat's photo editor\u2026"));
             try {
                 startActivity(share);
             } catch (Throwable inner) {
@@ -800,7 +801,7 @@ public final class PhotoSnapActivity extends Activity {
 
     private void toast(String s) {
         try {
-            Toast.makeText(this, s, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Loc.t(s), Toast.LENGTH_SHORT).show();
         } catch (Throwable ignored) {
         }
     }

@@ -1,5 +1,6 @@
 package fr.josselinonduty.snapchat.tools;
 
+import fr.josselinonduty.snapchat.Loc;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.widget.EditText;
@@ -93,30 +94,30 @@ public final class InvitePreview {
         LinearLayout box = BC.vertical(a);
         box.setPadding(BC.dp(a, 18f), BC.dp(a, 8f), BC.dp(a, 18f), BC.dp(a, 8f));
         final EditText input = new EditText(a);
-        input.setHint("Paste group invite link or code");
-        input.setText("https://snapchat.com/add/group/example-invite");
+        input.setHint(Loc.t("Paste group invite link or code"));
+        input.setText(Loc.t("https://snapchat.com/add/group/example-invite"));
         input.setSingleLine(true);
         box.addView(input);
         new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("Invite preview (BC40)")
+                .setTitle(Loc.t("Invite preview (BC40)"))
                 .setView(box)
-                .setPositiveButton("Preview", (d, w) -> {
+                .setPositiveButton(Loc.t("Preview"), (d, w) -> {
                     Info info = parse(input.getText().toString(), false);
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Group invite preview")
+                            .setTitle(Loc.t("Group invite preview"))
                             .setMessage(summary(info))
-                            .setPositiveButton("Close", null)
+                            .setPositiveButton(Loc.t("Close"), null)
                             .show();
                 })
-                .setNeutralButton("Preview expired", (d, w) -> {
+                .setNeutralButton(Loc.t("Preview expired"), (d, w) -> {
                     Info info = parse(input.getText().toString(), true);
                     new AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                            .setTitle("Group invite preview")
+                            .setTitle(Loc.t("Group invite preview"))
                             .setMessage(summary(info))
-                            .setPositiveButton("Close", null)
+                            .setPositiveButton(Loc.t("Close"), null)
                             .show();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(Loc.t("Cancel"), null)
                 .show();
     }
 
