@@ -93,14 +93,20 @@ val snapTweaksCorePatch = patch(
         // ChapChap branding/login cleanup: customise SplashFragmentV2 landing page after its view binds.
         try {
             val splashFragment = safeClass("Lcom/snap/identity/loginsignup/ui/pages/splash/SplashFragmentV2;")
-            val splashBind = splashFragment?.methods?.firstOrNull {
-                it.name == "r1" && it.parameterTypes.size == 2 && it.implementation != null
+            // 14.37.0.56 binds the landing page in t1(View, Bundle); older 14.33 builds used r1.
+            val splashBind = splashFragment?.methods?.firstOrNull { m ->
+                (m.name == "t1" || m.name == "r1") && m.returnType == "V" && m.parameterTypes.size == 2 &&
+                    m.parameterTypes[0].toString() == "Landroid/view/View;" &&
+                    m.parameterTypes[1].toString() == "Landroid/os/Bundle;" && m.implementation != null
             }
             if (splashBind != null) {
                 splashBind.addInstructions(
                     0,
                     "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->customiseSplashScreen(Ljava/lang/Object;)V",
                 )
+                println("ChapChapPatch: Splash branding hook installed (" + splashBind.name + ")")
+            } else {
+                println("ChapChapPatch: Splash branding hook skipped (no View/Bundle bind method)")
             }
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Splash hook skipped: " + t.message)
@@ -129,8 +135,13 @@ val snapTweaksCorePatch = patch(
 
         // Settings V3 native rows model (rows list): append the single ChapChap destination section.
         try {
-            val settingsRowsClass = safeClass("Lrce0;")
+            // 14.37.0.56 uses d5f0 (List<c5f0> _rows); older 14.33 builds used rce0.
+            var settingsRowsClass = safeClass("Ld5f0;")
+            if (settingsRowsClass == null || settingsRowsClass.fields.none { it.name == "_rows" }) {
+                settingsRowsClass = safeClass("Lrce0;")
+            }
             if (settingsRowsClass != null && settingsRowsClass.fields.any { it.name == "_rows" }) {
+                var hookedSettingsCtors = 0
                 settingsRowsClass.methods
                     .filter { it.name == "<init>" && it.parameterTypes.size == 1 && it.implementation != null }
                     .forEach { ctor ->
@@ -139,7 +150,9 @@ val snapTweaksCorePatch = patch(
                             last,
                             "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->onNativeSettingsRowsBuilt(Ljava/lang/Object;)V",
                         )
+                        hookedSettingsCtors++
                     }
+                println("ChapChapPatch: Settings rows hook installed on " + settingsRowsClass.type + " ctors=" + hookedSettingsCtors)
             } else {
                 println("ChapChapPatch: " + "Settings rows model not found on this Snapchat build; native Settings rows skipped")
             }
@@ -482,8 +495,7 @@ val snapTweaksCorePatch = patch(
                     setAttribute("android:launchMode", "singleTop")
                     setAttribute("android:excludeFromRecents", "true")
                     setAttribute("android:taskAffinity", "fr.josselinonduty.snapchat.stealth")
-                    setAttribute("android:showWhenLocked", "true")
-                    setAttribute("android:turnScreenOn", "true")
+                    setAttribute("android:resizeableActivity", "true")
                 }
             }
 

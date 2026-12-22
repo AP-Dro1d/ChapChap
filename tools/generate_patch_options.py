@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""Generates one selectable Morphe Patch per ChapChap registry feature.
+"""Generates consolidated selectable Morphe Patches for the ChapChap registry.
 
 semantic-release's `generatePatchesList` task loads every `Patch` object from the compiled
 `.mpp` (via `loadPatchesFromJar`), then `generate_patches_readme.py` writes README.md/PATCHES.md
-from that JSON. Options nested on one patch do not become selectable entries, so this generator
-emits 409 separate patch declarations (153 toggles + 12 choices + 244 HiderRules):
-  - 397 boolean feature patches, each with a boolean `Enabled` option (default true) and a default
-    include state matching the registry default;
-  - 12 choice feature patches, each with its choice option (default/labels from the registry);
-  - all feature patches depend on Spoof Snapchat signature and their hook-owner module patch.
+from that JSON. Options nested on one patch do not become separate patch rows, so this generator
+consolidates the 418 registry options into 16 category patches:
+  - 8 FeatureRegistry category packs (404 boolean + 14 choice options; each option keeps its
+    own title, description and default);
+  - 8 UI-label hide-rule packs covering all 244 HiderRules options (all default off).
 
-Patch execute writes the chosen default to AndroidManifest meta-data
+Patch execute writes every option's chosen default to AndroidManifest meta-data
 `fr.josselinonduty.snapchat.opt.<prefKey>`. Prefs.java applies it only when no explicit saved user
-value exists; if a patch-managed toggle has no manifest default (feature patch not selected), the
-effective default is off. It also emits PatchManagedPrefs.java for that managed-key set.
+value exists; if a managed option has no manifest default, the effective default is off. It also
+emits PatchManagedPrefs.java for the 404 managed boolean keys.
 
 Sources of truth:
   - extensions/snapchat/src/main/java/fr/josselinonduty/snapchat/ui/FeatureRegistry.java
@@ -203,6 +202,15 @@ def resolve_key(expr: str, prefs: dict[str, str]) -> str:
 def parse_feature_registry():
     src = FEATURE_REGISTRY.read_text(encoding="utf-8")
     prefs = parse_prefs()
+    cat_vars = dict(re.findall(r'String\s+([A-Z])\s*=\s*"([a-z]+)";', src))
+    cat_titles = {}
+    for kind, body in find_calls(src, ("cat",)):
+        cargs = split_args(body)
+        if len(cargs) >= 4:
+            try:
+                cat_titles[string_literal(cargs[0])] = (string_literal(cargs[2]), string_literal(cargs[3]))
+            except ValueError:
+                pass
     options = []
     counts = {"tog": 0, "choice": 0, "stealth": 0}
     for kind, body in find_calls(src, ("tog", "choice", "stealth")):
@@ -214,6 +222,8 @@ def parse_feature_registry():
             if len(args) != 9:
                 raise ValueError(f"tog call has {len(args)} args: {body[:160]}")
             _fid, _cat, _icon, title, desc, _tag, key_expr, default_expr, _flag = args
+            cat_expr = _cat.strip()
+            category = cat_vars.get(cat_expr) or string_literal(cat_expr)
             options.append({
                 "prefKey": resolve_key(key_expr, prefs),
                 "title": string_literal(title),
@@ -222,11 +232,14 @@ def parse_feature_registry():
                 "boolDefault": default_expr.strip() == "true",
                 "intDefault": 0,
                 "choiceValues": [],
+                "category": category,
             })
         else:
             if len(args) != 9:
                 raise ValueError(f"choice call has {len(args)} args: {body[:160]}")
             _fid, _cat, _icon, title, desc, key_expr, default_expr, labels_expr, values_expr = args
+            cat_expr = _cat.strip()
+            category = cat_vars.get(cat_expr) or string_literal(cat_expr)
             labels = [java_unescape(m.group(1)) for m in re.finditer(r'"((?:[^"\\]|\\.)*)"', labels_expr)]
             values = [int_literal(tok) for tok in re.findall(r"-?0x[0-9a-fA-F]+|-?\d+", values_expr)]
             if len(labels) != len(values) or not labels:
@@ -239,8 +252,9 @@ def parse_feature_registry():
                 "boolDefault": False,
                 "intDefault": int_literal(default_expr),
                 "choiceValues": list(zip(labels, values)),
+                "category": category,
             })
-    return options, counts
+    return options, counts, cat_titles
 
 
 def parse_hider_rules():
@@ -280,7 +294,7 @@ def java_str(s: str) -> str:
 
 def build_files():
     prefs = parse_prefs()
-    features, counts = parse_feature_registry()
+    features, counts, cat_titles = parse_feature_registry()
     rules = parse_hider_rules()
     owner_by_key: dict[str, str] = {}
     for owner, constants in OWNER_CONSTANTS.items():
@@ -295,34 +309,87 @@ def build_files():
             owner_by_key[key] = owner
     all_opts = features + rules
     if len(all_opts) != 418:
-        raise ValueError(f"Expected 418 features (409 baseline + 9 ChapChap extension features incl. panel language), got {len(all_opts)} (counts={counts})")
-    seen_keys, seen_names = set(), set()
-    specs = []
+        raise ValueError(f"Expected 418 feature options (409 baseline + 9 ChapChap extension features incl. panel language), got {len(all_opts)} (counts={counts})")
+    seen_keys = set()
     for opt in all_opts:
         key = opt["prefKey"]
         if key in seen_keys:
             raise ValueError(f"Duplicate feature key: {key}")
         seen_keys.add(key)
-        name = opt["title"]
-        if name in STRUCTURAL_PATCH_NAMES or name in seen_names:
-            name = name + " (toggle)"
-        if name in seen_names or name in STRUCTURAL_PATCH_NAMES:
-            raise ValueError(f"Still duplicate patch name after suffix: {name}")
-        seen_names.add(name)
-        owner = owner_by_key.get(key, "SnapTweaks Menu")
-        var = "feature_" + re.sub(r"[^a-zA-Z0-9_]", "_", key)
-        specs.append({**opt, "name": name, "owner": owner, "var": var})
-    bool_keys = [s["prefKey"] for s in specs if not s["isChoice"]]
+    bool_keys = [opt["prefKey"] for opt in all_opts if not opt["isChoice"]]
     if len(bool_keys) != 404:
-        raise ValueError(f"Expected 404 boolean feature patches, got {len(bool_keys)}")
+        raise ValueError(f"Expected 404 boolean feature options, got {len(bool_keys)}")
+
+    # ---- feature groups: one consolidated patch per FeatureRegistry category ----
+    cat_order = ["messages", "privacy", "feed", "media", "look", "auto", "travel", "developer"]
+    cat_patch_names = {
+        "messages": "Messages pack",
+        "privacy": "Privacy pack",
+        "feed": "Feed & UI pack",
+        "media": "Media pack",
+        "look": "Themes & Look pack",
+        "auto": "Auto & Score pack",
+        "travel": "Fake Traveler pack",
+        "developer": "Developer pack",
+    }
+    groups = []
+    for cat in cat_order:
+        members = [o for o in features if o.get("category") == cat]
+        if not members:
+            raise ValueError(f"Feature category without members: {cat}")
+        title, blurb = cat_titles.get(cat, (cat, ""))
+        has_default = any(m["isChoice"] or m["boolDefault"] for m in members)
+        var = "featureGroup_" + re.sub(r"[^a-zA-Z0-9_]", "_", cat)
+        owners = []
+        for m in members:
+            o = owner_by_key.get(m["prefKey"], "SnapTweaks Menu")
+            if o not in owners:
+                owners.append(o)
+        desc = f"Consolidated {title} options ({len(members)}). {blurb}. Each option sets one feature default; the in-app hub keeps per-feature switches."
+        groups.append({
+            "kind": "feature",
+            "name": cat_patch_names[cat],
+            "var": var,
+            "default": has_default,
+            "description": desc,
+            "owners": owners,
+            "members": members,
+        })
+
+    # ---- hider rule groups: 8 manageable chunks covering all 244 label rules ----
+    hider_names = [
+        "Hide UI labels \u2014 Chat & profiles",
+        "Hide UI labels \u2014 Badges & status",
+        "Hide UI labels \u2014 Menus & actions",
+        "Hide UI labels \u2014 Filters & discovery",
+        "Hide UI labels \u2014 Sharing & groups",
+        "Hide UI labels \u2014 Generic controls 1",
+        "Hide UI labels \u2014 Generic controls 2",
+        "Hide UI labels \u2014 Generic controls 3",
+    ]
+    hider_sizes = [29, 31, 31, 31, 31, 31, 31, 29]
+    if sum(hider_sizes) != len(rules):
+        raise ValueError(f"Hider sizes {sum(hider_sizes)} != {len(rules)} rules")
+    pos = 0
+    for idx, size in enumerate(hider_sizes):
+        chunk = rules[pos:pos + size]
+        pos += size
+        groups.append({
+            "kind": "hider",
+            "name": hider_names[idx],
+            "var": f"hideLabelsGroup_{idx + 1}",
+            "default": False,
+            "description": f"Consolidated UI label visibility rules ({len(chunk)} options). Turn on only labels this group may hide; options default off.",
+            "owners": ["SnapTweaks Menu"],
+            "members": chunk,
+        })
 
     lines = [
         "// Auto-generated by tools/generate_patch_options.py from FeatureRegistry.java, HiderRules.java and Prefs.java.",
         "// Do not edit by hand; run `python tools/generate_patch_options.py` and rebuild.",
-        "// Each registry feature is a separate selectable Morphe Patch; semantic-release loads these from the compiled mpp.",
+        "// Features are consolidated into category patches; each feature stays an individual option (and an in-app switch).",
         "package fr.josselinonduty.snapchat",
         "",
-        "import app.morphe.patcher.patch.Patch",
         "import app.morphe.patcher.patch.booleanOption",
         "import app.morphe.patcher.patch.patch",
         "import app.morphe.patcher.patch.stringOption",
@@ -339,81 +406,58 @@ def build_files():
         "    addManifestMeta(META_PREFIX + \"opt.\" + prefKey, value)",
         "}",
         "",
-        "private fun featureTogglePatch(",
-        "    name: String,",
-        "    description: String,",
-        "    default: Boolean,",
-        "    owner: Patch,",
-        "    prefKey: String,",
-        "): Patch = patch(name = name, description = description, default = default) {",
-        "    compatibleWith(SNAPCHAT)",
-        "    dependsOn(spoofSignaturePatch, owner)",
-        "    val enabled by booleanOption(",
-        "        key = prefKey,",
-        "        default = true,",
-        "        title = \"Enabled\",",
-        "        description = \"Enable this feature by default; saved in-app values override it.\",",
-        "    )",
-        "    execute {",
-        "        writeFeatureDefault(prefKey, enabled.toString())",
-        "    }",
-        "}",
-        "",
-        "private fun featureChoicePatch(",
-        "    name: String,",
-        "    description: String,",
-        "    owner: Patch,",
-        "    prefKey: String,",
-        "    defaultStored: String,",
-        "    optionTitle: String,",
-        "    choiceValues: Map<String, String>,",
-        "): Patch = patch(name = name, description = description, default = true) {",
-        "    compatibleWith(SNAPCHAT)",
-        "    dependsOn(spoofSignaturePatch, owner)",
-        "    val selected by stringOption(",
-        "        key = prefKey,",
-        "        default = defaultStored,",
-        "        values = choiceValues,",
-        "        title = optionTitle,",
-        "        description = description,",
-        "    )",
-        "    execute {",
-        "        writeFeatureDefault(prefKey, selected ?: defaultStored)",
-        "    }",
-        "}",
-        "",
     ]
-    for s in specs:
-        if s["isChoice"]:
-            pairs = ", ".join(f"{kt_str(lbl)} to {kt_str(str(val))}" for lbl, val in s["choiceValues"])
-            lines += [
-                f"val {s['var']} = featureChoicePatch(",
-                f"    name = {kt_str(s['name'])},",
-                f"    description = {kt_str(s['description'])},",
-                f"    owner = {OWNER_VARS[s['owner']]},",
-                f"    prefKey = {kt_str(s['prefKey'])},",
-                f"    defaultStored = {kt_str(str(s['intDefault']))},",
-                f"    optionTitle = {kt_str(s['title'])},",
-                f"    choiceValues = mapOf({pairs}),",
-                ")",
-                "",
-            ]
-        else:
-            lines += [
-                f"val {s['var']} = featureTogglePatch(",
-                f"    name = {kt_str(s['name'])},",
-                f"    description = {kt_str(s['description'])},",
-                f"    default = {'true' if s['boolDefault'] else 'false'},",
-                f"    owner = {OWNER_VARS[s['owner']]},",
-                f"    prefKey = {kt_str(s['prefKey'])},",
-                ")",
-                "",
-            ]
+    for gi, g in enumerate(groups):
+        deps = ["spoofSignaturePatch"] + [OWNER_VARS[o] for o in g["owners"]]
+        # dedupe while preserving order
+        seen_deps = []
+        for d in deps:
+            if d not in seen_deps:
+                seen_deps.append(d)
+        lines += [
+            f"val {g['var']} = patch(",
+            f"    name = {kt_str(g['name'])},",
+            f"    description = {kt_str(g['description'])},",
+            f"    default = {'true' if g['default'] else 'false'},",
+            ") {",
+            "    compatibleWith(SNAPCHAT)",
+            "    dependsOn(" + ", ".join(seen_deps) + ")",
+        ]
+        for oi, m in enumerate(g["members"]):
+            var = f"opt{oi}"
+            if m["isChoice"]:
+                pairs = ", ".join(f"{kt_str(lbl)} to {kt_str(str(val))}" for lbl, val in m["choiceValues"])
+                lines += [
+                    f"    val {var} by stringOption(",
+                    f"        key = {kt_str(m['prefKey'])},",
+                    f"        default = {kt_str(str(m['intDefault']))},",
+                    f"        values = mapOf({pairs}),",
+                    f"        title = {kt_str(m['title'])},",
+                    f"        description = {kt_str(m['description'])},",
+                    "    )",
+                ]
+            else:
+                lines += [
+                    f"    val {var} by booleanOption(",
+                    f"        key = {kt_str(m['prefKey'])},",
+                    f"        default = {'true' if m['boolDefault'] else 'false'},",
+                    f"        title = {kt_str(m['title'])},",
+                    f"        description = {kt_str(m['description'])},",
+                    "    )",
+                ]
+        lines += ["    execute {"]
+        for oi, m in enumerate(g["members"]):
+            var = f"opt{oi}"
+            if m["isChoice"]:
+                lines.append(f"        writeFeatureDefault({kt_str(m['prefKey'])}, {var} ?: {kt_str(str(m['intDefault']))})")
+            else:
+                lines.append(f"        writeFeatureDefault({kt_str(m['prefKey'])}, {var}.toString())")
+        lines += ["    }", "}", ""]
     patches_text = "\n".join(lines).rstrip() + "\n"
 
     managed = [
         "// Auto-generated by tools/generate_patch_options.py.",
-        "// Boolean registry keys whose effective default comes from a selectable feature patch.",
+        "// Boolean registry keys whose effective default comes from a selectable feature option.",
         "package fr.josselinonduty.snapchat;",
         "",
         "import java.util.Arrays;",
@@ -435,6 +479,7 @@ def build_files():
         "",
     ]
     managed_text = "\n".join(managed)
+    specs = [{"var": g["var"], "name": g["name"], "default": g["default"], "options": g["members"]} for g in groups]
     return patches_text, managed_text, specs, bool_keys
 
 
@@ -452,18 +497,15 @@ def main():
         if stale:
             print("Generated files are stale: " + ", ".join(stale) + "; run python tools/generate_patch_options.py")
             sys.exit(1)
-        print(f"Generated files are up to date ({len(specs)} feature patches, {len(bool_keys)} managed boolean keys)")
+        total_opts = sum(len(g["options"]) for g in specs)
+        print(f"Generated files are up to date ({len(specs)} consolidated feature patches, {total_opts} options, {len(bool_keys)} managed boolean keys)")
         return
     OUT_PATCHES.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATCHES.write_text(patches_text, encoding="utf-8", newline="\n")
     OUT_MANAGED.write_text(managed_text, encoding="utf-8", newline="\n")
-    choices = sum(1 for s in specs if s["isChoice"])
-    toggles = len(specs) - choices
-    print(f"Wrote {OUT_PATCHES.relative_to(ROOT)} with {len(specs)} separate feature patches ({toggles} toggles, {choices} choices)")
+    total_opts = sum(len(g["options"]) for g in specs)
+    print(f"Wrote {OUT_PATCHES.relative_to(ROOT)} with {len(specs)} consolidated feature patches ({total_opts} options)")
     print(f"Wrote {OUT_MANAGED.relative_to(ROOT)} with {len(bool_keys)} patch-managed boolean keys")
-    # Ensure owner patch dependencies are valid Kotlin references from generated imports.
-    owners = sorted({s["owner"] for s in specs})
-    print("Owners:", ", ".join(owners))
 
 
 if __name__ == "__main__":

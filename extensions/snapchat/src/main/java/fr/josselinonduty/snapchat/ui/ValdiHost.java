@@ -61,78 +61,11 @@ public final class ValdiHost {
         return hostDialog != null && hostDialog.isShowing();
     }
 
-    /** Opens a SnapTweaks destination inside Snapchat's Valdi host runtime (falls back to native panel). */
+    /** Opens the single native SnapTweaks hub; keeps legacy callers on one consistent menu. */
     public static void open(final Activity activity, final String tab) {
         if (activity == null || activity.isFinishing()) return;
-        final String entry = normalizeEntry(tab);
-        final Object runtime = Hooks.getChapchapValdiRuntime();
-        if (runtime == null) {
-            ModOverlay.openPanel(activity, entry);
-            return;
-        }
-        main.post(() -> {
-            try {
-                dismissInternal();
-                hostActivity = activity;
-                hostEntry = entry;
-                jsBackFunction = null;
-                if ("home".equals(entry)) searchQueries.clear();
-
-                Object rootView = createValdiRoot(activity, runtime);
-                if (rootView == null) {
-                    ModOverlay.openPanel(activity, entry);
-                    return;
-                }
-                String firstPage = buildPage(entry, searchQueries.get(entry));
-                HashMap<String, Object> vm = new HashMap<>();
-                vm.put("pageJson", firstPage);
-                vm.put("onEvent", makeValdiFunction("ChapChapHostEvent", true, arg -> handleEvent(arg)));
-                vm.put("onClose", makeValdiFunction("ChapChapHostClose", false, arg -> {
-                    dismissInternal();
-                    return null;
-                }));
-                vm.put("onRegisterBack", makeRegisterBackFunction());
-
-                Method p = findP(runtime);
-                if (p == null) {
-                    ModOverlay.openPanel(activity, entry);
-                    return;
-                }
-                p.invoke(runtime, rootView, COMPONENT_PATH, vm, null, null, null, null);
-
-                final Dialog dialog = new Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar_Fullscreen) {
-                    @Override
-                    public void onBackPressed() {
-                        if (hostEmbeddedPanel != null) {
-                            try {
-                                hostEmbeddedPanel.onBackPressed();
-                            } catch (Throwable ignored) {
-                                closeEmbeddedPanel();
-                            }
-                            return;
-                        }
-                        if (!invokeJsBack()) dismissInternal();
-                    }
-                };
-                FrameLayout container = new FrameLayout(activity);
-                container.setBackgroundColor(BC.bg());
-                container.addView((View) rootView, new FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-                dialog.setContentView(container);
-                dialog.show();
-                if (dialog.getWindow() != null) {
-                    dialog.getWindow().setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-                    dialog.getWindow().setBackgroundDrawable(new ColorDrawable(BC.bg()));
-                }
-                hostDialog = dialog;
-                hostContainer = container;
-                android.util.Log.i(TAG, "Valdi host opened entry=" + entry + " component=" + COMPONENT_PATH);
-            } catch (Throwable t) {
-                android.util.Log.w(TAG, "Valdi host open failed: " + t, t);
-                dismissInternal();
-                try { ModOverlay.openPanel(activity, entry); } catch (Throwable ignored) {}
-            }
-        });
+        dismissInternal();
+        ModOverlay.openPanel(activity, normalizeEntry(tab));
     }
 
     /**

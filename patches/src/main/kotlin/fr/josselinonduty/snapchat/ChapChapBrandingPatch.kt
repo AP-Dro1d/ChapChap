@@ -80,10 +80,10 @@ val chapchapBrandingPatch = snapResourcePatch(
                 "</adaptive-icon>\n",
         )
 
-        resourceXml("AndroidManifest.xml").use { manifest ->
-            val application = manifest.elements("application").first()
-            application.setAttribute("android:icon", "@mipmap/$CHAPCHAP_ICON_NAME")
-            application.setAttribute("android:roundIcon", "@mipmap/$CHAPCHAP_ICON_NAME")
+        document("AndroidManifest.xml").use { doc ->
+            val app = doc.getElementsByTagName("application").item(0) as org.w3c.dom.Element
+            app.setAttribute("android:icon", "@mipmap/$CHAPCHAP_ICON_NAME")
+            app.setAttribute("android:roundIcon", "@mipmap/$CHAPCHAP_ICON_NAME")
         }
 
         // Runtime-drawn login assets go into the APK root workspace assets/ (same path the Valdi host asset uses).
@@ -95,8 +95,34 @@ val chapchapBrandingPatch = snapResourcePatch(
         val otherRoot = rootField.get(coder) as File
         val assets = File(otherRoot, "assets")
         assets.mkdirs()
+        File(assets, "chapchap_app_icon.png").writeBytes(appIcon)
         File(assets, "chapchap_login_logo.png").writeBytes(loginLogo)
         File(assets, "chapchap_login_mark.png").writeBytes(loginMark)
         println("ChapChapBranding: icon=${appIcon.size}B loginLogo=${loginLogo.size}B loginMark=${loginMark.size}B -> $otherRoot")
+
+        // Official boot screen: replace the theme's windowBackground drawable (0x7f080af4) with our splash PNG
+        // when that resource exists in this Snapchat build (14.37.0.56). Older 14.33 builds keep their stock drawable.
+        var hasSplashResource = false
+        try {
+            document("res/values/public.xml").use { pub ->
+                val entries = pub.getElementsByTagName("public")
+                for (i in 0 until entries.length) {
+                    val el = entries.item(i) as org.w3c.dom.Element
+                    if (el.getAttribute("type") == "drawable" && el.getAttribute("id") == "0x7f080af4") {
+                        hasSplashResource = true
+                        break
+                    }
+                }
+            }
+        } catch (t: Throwable) {
+            println("ChapChapBranding: splash resource lookup failed: " + t)
+        }
+        if (hasSplashResource) {
+            val splashBg = Base64.getDecoder().decode(ChapChapSplashAsset.SPLASH_BG_B64)
+            writeBrandingBytes("res/drawable/drawable_0x7f080af4.png", splashBg)
+            println("ChapChapBranding: boot splash windowBackground drawable_0x7f080af4 replaced (" + splashBg.size + "B)")
+        } else {
+            println("ChapChapBranding: boot splash drawable_0x7f080af4 not in this build; skipped")
+        }
     }
 }
