@@ -45,6 +45,7 @@ public final class AutoSpotlightDialog extends Dialog {
     private boolean running = false;
     private boolean overlayPrompted = false;
     private boolean exactPrompted = false;
+    private boolean batteryPrompted = false;
 
     public AutoSpotlightDialog(Activity activity) {
         super(activity, android.R.style.Theme_Translucent_NoTitleBar_Fullscreen);
@@ -141,6 +142,9 @@ public final class AutoSpotlightDialog extends Dialog {
                 } else if (Build.VERSION.SDK_INT >= 31 && !AutoSnapScheduler.canScheduleExact(activity)) {
                     exactPrompted = true;
                     showExactAlarmDialog();
+                } else if (!BatteryOptimization.isIgnoring(activity)) {
+                    batteryPrompted = true;
+                    showBatteryOptimizationDialog();
                 }
             }
         });
@@ -209,6 +213,8 @@ public final class AutoSpotlightDialog extends Dialog {
                     } catch (Throwable ignored) {
                     }
                 }
+            } else if (!BatteryOptimization.isIgnoring(activity)) {
+                BatteryOptimization.openRequest(activity);
             }
         });
         content.addView(permsLabel);
@@ -297,6 +303,9 @@ public final class AutoSpotlightDialog extends Dialog {
                     && !AutoSnapScheduler.canScheduleExact(activity) && !exactPrompted) {
                 exactPrompted = true;
                 main.postDelayed(this::showExactAlarmDialog, 350L);
+            } else if (canDrawOverlays() && !BatteryOptimization.isIgnoring(activity) && !batteryPrompted) {
+                batteryPrompted = true;
+                main.postDelayed(this::showBatteryOptimizationDialog, 350L);
             }
         }
     }
@@ -335,9 +344,22 @@ public final class AutoSpotlightDialog extends Dialog {
                         exactPrompted = true;
                         showExactAlarmDialog();
                     }
+                } else if (!BatteryOptimization.isIgnoring(activity) && !batteryPrompted) {
+                    batteryPrompted = true;
+                    showBatteryOptimizationDialog();
                 }
             }, 450L);
         }
+    }
+
+    private void showBatteryOptimizationDialog() {
+        if (activity == null || activity.isFinishing()) return;
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(Loc.t("Allow background battery use"))
+                .setMessage(Loc.t("Auto Spotlight runs every 2\u20133 minutes even while the screen is off. Allow Snapchat to ignore battery optimization so Android does not delay the loop."))
+                .setPositiveButton(Loc.t("Open settings"), (d, w) -> BatteryOptimization.openRequest(activity))
+                .setNegativeButton(Loc.t("Later"), null)
+                .show();
     }
 
     private void startRun() {
@@ -397,6 +419,10 @@ public final class AutoSpotlightDialog extends Dialog {
             if (Build.VERSION.SDK_INT >= 31 && !AutoSnapScheduler.canScheduleExact(activity)) {
                 if (sb.length() > 0) sb.append('\n');
                 sb.append("Tap to allow exact alarms for on-time 2-3 min runs.");
+            }
+            if (!BatteryOptimization.isIgnoring(activity)) {
+                if (sb.length() > 0) sb.append('\n');
+                sb.append(Loc.t("Tap to allow background battery use for 2\u20133 minute runs."));
             }
             permsLabel.setText(sb.toString());
             permsLabel.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);

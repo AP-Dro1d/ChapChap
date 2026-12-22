@@ -1,8 +1,26 @@
 # ChapChap Device & Feature Test Report
 
-_Last updated: 2026-12-22 (bc5 build, English / Türkçe language support, working tree on `dev` after v1.0.0-dev.9)_
+_Last updated: 2026-12-22 (bc6 build, app-language patch option + Auto Spotlight background service, working tree on `dev` after v1.0.0-dev.10)_
 
-## Batch 3 additions (bc5 build — English / Türkçe language support)
+## Follow-up (bc6 build — App language patch option + Auto Spotlight background service)
+
+- Patch bundle: `patches-1.0.0-dev.10.mpp` — 2,565,268 bytes — SHA-256 `8914eb1ecc40afee6fe11a1cd37f3d443efeee4089e4b33d5b242ba5260402d6` — `MorpheSig1` signs with `morphe-signing.pub`.
+- Patched APK: `Snapchat-14.37.0.56-ChapChap-bc6.apk` — 276,977,219 bytes — SHA-256 `6fdb924c31bc9b5779bd19635a43a6457c70f213c6bfd984a615fa0f6a0965e5`; **61 applied patches, 0 failed**. Counts stay **439 patches / 418 options**.
+- **App language now behaves like a real patch option:**
+  - The generated choice patch is named **App language (English / Türkçe)** (`app_language`, values `English`→`0`, `Türkçe`→`1`); its `execute` writes `fr.josselinonduty.snapchat.opt.app_language`.
+  - `Prefs.loadPatchDefaults` reads numeric manifest values and also accepts literal choice labels (`Türkçe`/`Turkish`/`tr` → 1, `English`/`en` → 0). Verified with `aapt2 dump xmltree`: default build writes `0`; CLI `-O app_language=Türkçe` writes meta value `Türkçe` (handled at runtime). `Prefs.hasLanguageChoice()` checks saved prefs or manifest default.
+  - `Loc.syncAppLocale` now **only** calls `LocaleManager` when that patch option or an in-app choice exists. If the App language patch is not selected and the user never chose one, Snapchat's native locale stays under system control (`[tr]`/`[en]` is only enforced when explicitly selected). The in-app hub row / Quick Jump / System row still overrides the patch default and saves `app_language`.
+  - 4,267-entry `TrStrings.java` (54 chunks) includes the new patch title/description and Turkish strings for the new battery prompt.
+- **Auto Spotlight fully in the background:**
+  - New `AutoSpotlightService` (foreground service, `specialUse` type + `PROPERTY_SPECIAL_USE_FGS_SUBTYPE`) is started from `AutoSpotlightReceiver` so the ~50 s download + upload no longer races the BroadcastReceiver ANR window; the receiver keeps a `goAsync` wake-lock fallback if the FGS launch is refused.
+  - The service shows a low-importance ongoing notification, holds a 10-minute partial wake lock, schedules the next 2–3 minute slot **before** the run and again in `finishRun`, and stops itself. Service and manifest add `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_SPECIAL_USE` permissions (manifest verified with `aapt2`).
+  - `StealthMainAlias` now declares `showWhenLocked=true` and `turnScreenOn=true`; `AutoSpotlightRunner.onActivityResumed` calls `setShowWhenLocked(true)` and `setTurnScreenOn(true)` so the hidden upload window works above the lock screen. `AutoSpotlightDialog` now surfaces a battery-optimization permission row/dialog (`BatteryOptimization.openRequest`, en/tr strings) alongside overlay and exact-alarm prompts.
+  - **Live screen-off test (final bc6 APK, SM-S948B Android 17/API 37):** Auto Spotlight enabled with battery optimization whitelisted, history cleared, tapped `Test alarm (5s)` then `KEYCODE_SLEEP` (`mWakefulness=Dozing`). Logs: `ActivityManager: Background started FGS: Allowed ... AutoSpotlightService`; `alarm handed to AutoSpotlightService`; `PARTIAL_WAKE_LOCK 'SnapTweaks:AutoSpotlightService'`; `filter matched ...`; `clean variant ok`; `Camera Roll insert` (1,022,803 bytes); `stealth alias launch fired`; `invisible window applied to MainActivity`; `commitText via bw71`; `share-to-story off=true`; **`run finished: Done: posted The Real Youneszarou — Do you have a Crush? 🌹🔥 #yzfamily`** (~52 s after alarm); a prior run posted `Jamie Mansfield — How I told him🥺`. `Posted` incremented in the dialog.
+  - **No-wake experiment:** removing the screen wake lock and `turnScreenOn` failed (`run finished: Error: Snapchat main screen did not open`, `waitForActivity` timed out while display stayed off), so bc6 keeps the hidden lock-screen window plus brief display wake needed for Snapchat to lay out and accept synthetic touches. The upload completes unattended from Doze; the display may remain awake on the lock screen after a run (the app cannot power the display back off without a system permission).
+  - Auto Spotlight was disabled again after the test; test device left on the Turkish hub. Earlier 26/26 self-test suites (`failed=0`, 154 PASS lines on the bc5/dev.10 build) cover the unchanged feature code; targeted bc6 tests above cover the new service, patch-option meta and battery prompt.
+- Follow-up raw evidence: `patch_bc6.log`, `patch-result-bc6.json`, `opt-tr-numeric.json`, `bc6_*` logs (research workspace).
+
+## Batch 3 additions (bc5 build — English / Türkçe language support, superseded hashes below)
 
 - Patch bundle: `patches-1.0.0-dev.9.mpp` — 2,561,477 bytes — SHA-256 `a29423e4f2357097f9fb63c9e1557752fe9de2bc280c1f0878f91906d59e64f4` — `MorpheSig1` signature matches `morphe-signing.pub`.
 - Patched APK: `Snapchat-14.37.0.56-ChapChap-bc5.apk` — 276,977,219 bytes — SHA-256 `56b942be64fb4295fd62d58fdca7a1dfd14ca1f03129203c1064cb935f7e91cb`; **61 applied patches, 0 failed**.

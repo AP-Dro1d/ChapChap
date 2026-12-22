@@ -416,6 +416,14 @@ public final class Prefs {
                         try {
                             PATCH_DEFAULTS.put(prefKey, Integer.parseInt(s));
                         } catch (NumberFormatException ignored) {
+                            // Choice labels can be written verbatim by some patch runners.
+                            if (APP_LANGUAGE.equals(prefKey)) {
+                                if ("Türkçe".equalsIgnoreCase(s) || "Turkish".equalsIgnoreCase(s) || "tr".equalsIgnoreCase(s)) {
+                                    PATCH_DEFAULTS.put(prefKey, 1);
+                                } else if ("English".equalsIgnoreCase(s) || "en".equalsIgnoreCase(s)) {
+                                    PATCH_DEFAULTS.put(prefKey, 0);
+                                }
+                            }
                         }
                     }
                 }
@@ -538,6 +546,15 @@ public final class Prefs {
     public static void setBool(String key, boolean value) {
         p().edit().putBoolean(key, value).apply();
         notifyListeners(key);
+    }
+
+    /** True when the language came from an explicit patch option or a saved in-app choice. */
+    public static boolean hasLanguageChoice() {
+        try {
+            return p().contains(APP_LANGUAGE) || PATCH_DEFAULTS.containsKey(APP_LANGUAGE);
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     /** Stored value ignoring Pause all; used by UI, presets and registry display. */

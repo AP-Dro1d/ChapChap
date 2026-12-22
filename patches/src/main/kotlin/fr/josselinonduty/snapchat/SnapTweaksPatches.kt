@@ -20,6 +20,7 @@ private const val SNAP_FILES_PROVIDER = "fr.josselinonduty.snapchat.ui.SnapFiles
 private const val STEALTH_ALIAS = "fr.josselinonduty.snapchat.ui.StealthMainAlias"
 private const val HEADLESS_SNAP_SERVICE = "fr.josselinonduty.snapchat.tools.HeadlessSnapService"
 private const val AUTO_SPOTLIGHT_RECEIVER = "fr.josselinonduty.snapchat.tools.AutoSpotlightReceiver"
+private const val AUTO_SPOTLIGHT_SERVICE = "fr.josselinonduty.snapchat.tools.AutoSpotlightService"
 private const val MESSAGE_REMINDER_RECEIVER = "fr.josselinonduty.snapchat.tools.MessageReminderReceiver"
 private const val AUTO_SPOTLIGHT_ACTION = "fr.josselinonduty.snapchat.action.AUTO_SPOTLIGHT_RUN"
 private const val TRAVEL_SCHEDULE_RECEIVER = "fr.josselinonduty.snapchat.travel.TravelScheduleReceiver"
@@ -481,6 +482,8 @@ val snapTweaksCorePatch = patch(
                     setAttribute("android:launchMode", "singleTop")
                     setAttribute("android:excludeFromRecents", "true")
                     setAttribute("android:taskAffinity", "fr.josselinonduty.snapchat.stealth")
+                    setAttribute("android:showWhenLocked", "true")
+                    setAttribute("android:turnScreenOn", "true")
                 }
             }
 
@@ -570,6 +573,32 @@ val snapTweaksCorePatch = patch(
                             setAttribute("android:name", AUTO_SNAP_ACTION)
                         }
                     }
+                }
+            }
+
+            // Auto Spotlight foreground service: keeps the full background upload alive past the
+            // short broadcast window; specialUse type avoids the 6h dataSync daily cap.
+            if (app.children("service").none { it.attribute("android:name") == AUTO_SPOTLIGHT_SERVICE }) {
+                app.appendChild("service") {
+                    setAttribute("android:name", AUTO_SPOTLIGHT_SERVICE)
+                    setAttribute("android:exported", "false")
+                    setAttribute("android:foregroundServiceType", "specialUse")
+                    appendChild("property") {
+                        setAttribute("android:name", "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE")
+                        setAttribute("android:value", "Scheduled Auto Spotlight upload while Snapchat is in the background")
+                    }
+                }
+            }
+            val fgsPermission = "android.permission.FOREGROUND_SERVICE"
+            if (root.children("uses-permission").none { it.attribute("android:name") == fgsPermission }) {
+                root.insertChild(app.index, "uses-permission") {
+                    setAttribute("android:name", fgsPermission)
+                }
+            }
+            val fgsSpecialUse = "android.permission.FOREGROUND_SERVICE_SPECIAL_USE"
+            if (root.children("uses-permission").none { it.attribute("android:name") == fgsSpecialUse }) {
+                root.insertChild(app.index, "uses-permission") {
+                    setAttribute("android:name", fgsSpecialUse)
                 }
             }
 

@@ -94,6 +94,9 @@ public final class Loc {
      */
     public static void syncAppLocale(Context context) {
         if (context == null) return;
+        // Only act when the App language patch option (or an in-app choice) is present;
+        // otherwise Snapchat's own locale stays under system control.
+        if (!Prefs.hasLanguageChoice()) return;
         Context app = context.getApplicationContext();
         if (app == null) app = context;
         final String tag = turkish() ? "tr" : "en";

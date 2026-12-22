@@ -234,7 +234,7 @@ public final class FeatureRegistry {
         String L = "look";
         choice("theme_mode", L, "contrast", "Theme", "Light, dark or AMOLED black", Prefs.THEME_MODE, 0,
                 new String[]{"Light", "Dark", "AMOLED"}, new int[]{0, 1, 2});
-        choice("panel_language", L, "sliders-horizontal", "Panel language", "Language for ChapChap menus, feature titles, tool dialogs and messages (English / Türkçe)", Prefs.APP_LANGUAGE, 0,
+        choice("panel_language", L, "sliders-horizontal", "App language (English / Türkçe)", "Patch option English / Türkçe: translates Snapchat's entire native UI and ChapChap menus, feature titles, dialogs, rules and injected rows (saved in-app choice overrides it)", Prefs.APP_LANGUAGE, 0,
                 new String[]{"English", "Türkçe"}, new int[]{0, 1});
         choice("accent", L, "droplet", "Accent color", "Accent for switches, chips and highlights", Prefs.ACCENT, 0xFFFFFC00,
                 new String[]{"Snapchat yellow", "Blue", "Mint", "Pink", "Amber", "Violet", "Cyan", "Red"},

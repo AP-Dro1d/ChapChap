@@ -1100,12 +1100,12 @@ val feature_theme_mode = featureChoicePatch(
 )
 
 val feature_app_language = featureChoicePatch(
-    name = "Panel language",
-    description = "Language for ChapChap menus, feature titles, tool dialogs and messages (English / Türkçe)",
+    name = "App language (English / Türkçe)",
+    description = "Patch option English / Türkçe: translates Snapchat's entire native UI and ChapChap menus, feature titles, dialogs, rules and injected rows (saved in-app choice overrides it)",
     owner = snapTweaksCorePatch,
     prefKey = "app_language",
     defaultStored = "0",
-    optionTitle = "Panel language",
+    optionTitle = "App language (English / Türkçe)",
     choiceValues = mapOf("English" to "0", "Türkçe" to "1"),
 )
 

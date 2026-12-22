@@ -19,7 +19,7 @@ Reference: [Kevz-ozz/Bettercord-Patches `dev`](https://github.com/Kevz-ozz/Bette
 | Jump to first message, wide/landscape chat | BC13 `ChatJump`, BC64 `WideChat` |
 | Material You, AMOLED, custom JSON theme, icon packs, UI font | `theme_mode`, `app_theme`, `material_you`, `custom_theme`, `IconPacks`, `font_choice` (panel-scoped) |
 | Account switcher, local backup/restore | `AccountSwitcher`, `AccountSwitcherBackup` (manual vault, no token/password automation) |
-| Auto-read/open/reply/delete, scheduled native sender, Auto Snap, Auto Spotlight | `NativeSender`, `AutoSnap*`, `AutoSpotlight*` |
+| Auto-read/open/reply/delete, scheduled native sender, Auto Snap, Auto Spotlight | `NativeSender`, `AutoSnap*`, `AutoSpotlight*` | Auto Spotlight alarm hands off to `AutoSpotlightService` (specialUse foreground service + wake lock + silent ongoing notification), arms the next 2–3 min slot before and after the run, and uses a hidden lock-screen alias with overlay/exact-alarm/battery prompts; verified posting from screen-off Doze. |
 | Remove Anything, hide ads/upsells/AI/chips/tabs | `RemoveAnythingCatalog`, 244 `HiderRules`, `UpsellHider` |
 | Ghost typing/receipts/presence, screen shield, analytics block | `Privacy controls`, `Disable ads` Blizzard short-circuit, `Disable SSL pinning` |
 | Crash-loop safety / performance / troubleshooting ideas | New in this pass (below) |
@@ -41,7 +41,7 @@ Reference: [Kevz-ozz/Bettercord-Patches `dev`](https://github.com/Kevz-ozz/Bette
 | **HTML chat transcript export** (batch 2) | `html_transcript_export` patch, `ChatExporter.exportHtml` | Offline styled HTML transcript with `.conv`/`.msg`/`.deleted` classes alongside existing TXT export; live 736 KB export with valid doctype. |
 | **Link shortener** (batch 2) | `link_shortener` patch, `LinkShortener.java` | Opt-in is.gd/TinyURL tool with explicit confirmation dialog before the URL leaves the device; live shortened `example.com` → `https://is.gd/jGamH3`. |
 | **Reverse image search** (batch 2) | `reverse_image_search` patch, `ReverseImageSearch.java` | Opt-in image URL dialog → Google Lens, TinEye, SauceNAO or Yandex in browser; live TinEye launch logged and verified. |
-| **Language picker: English / Türkçe** (batch 3) | `panel_language` choice patch, `Loc.java`, generated `TrStrings.java`, `SnapStrings.java`, `ModOverlay.syncAppLocale` | Full-app language switching. Android 13+ calls framework `LocaleManager.setApplicationLocales` so Snapchat re-renders its entire native UI with bundled official `split_config.tr` resources (and returns to English on `en`); ChapChap's panel/dialogs/injected rows/menu entries use the 4,259-entry EN→TR table + official label fallbacks, including bilingual native chat-sheet detection and HiderRules label matching. |
+| **App language (English / Türkçe) patch option** (batch 3) | `panel_language` choice patch option, `Loc.java`, generated `TrStrings.java`, `SnapStrings.java`, `ModOverlay.syncAppLocale` | Full-app language switching as a selectable Morphe option (`app_language` meta `0`/`1`/label). Android 13+ calls framework `LocaleManager.setApplicationLocales` so Snapchat re-renders its entire native UI with bundled official `split_config.tr` resources (and returns to English on `en`); only active when the patch option or saved in-app choice exists, otherwise Snapchat keeps its system language. ChapChap UI uses the 4,267-entry EN→TR table + official label fallbacks, bilingual chat-sheet detection and localized HiderRules matching. |
 
 ## Still missing / not applicable
 

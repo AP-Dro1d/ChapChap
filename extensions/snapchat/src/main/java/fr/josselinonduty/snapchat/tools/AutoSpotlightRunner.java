@@ -704,6 +704,13 @@ public final class AutoSpotlightRunner {
     public static void onActivityResumed(Activity activity) {
         if (!running || activity == null) return;
         try {
+            if (Build.VERSION.SDK_INT >= 27) {
+                activity.setShowWhenLocked(true);
+                activity.setTurnScreenOn(true);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
             Window w = activity.getWindow();
             if (w != null) {
                 android.view.WindowManager.LayoutParams lp = w.getAttributes();
