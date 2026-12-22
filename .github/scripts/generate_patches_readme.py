@@ -235,12 +235,23 @@ def count_label(count, singular, plural):
     return f"{count} {singular if count == 1 else plural}"
 
 
+def total_options_label():
+    """Total option count across every listed patch."""
+    return f"**{count_label(total_options, 'option', 'options')}**"
+
+
 def totals_label():
-    """Total patch and app counts."""
+    """Total patch, option and app counts."""
     return (
-        f"**{count_label(total, 'patch', 'patches')}** across "
+        f"**{count_label(total, 'patch', 'patches')}** · "
+        f"{total_options_label()} across "
         f"**{count_label(len(sorted_packages), 'app', 'apps')}**"
     )
+
+
+def option_count(patches):
+    """Number of options declared by a collection of patches."""
+    return sum(len(patch.get("options") or []) for patch in patches)
 
 
 def clean_description(text):
@@ -295,7 +306,7 @@ def option_choices(option):
 def patches_table(patches):
     """Render a sorted markdown table of patches with description and every option title."""
     rows = [
-        "| Patch | Description | Options |",
+        f"| Patch | Description | Options ({option_count(patches)}) |",
         "|---|---|---|",
     ]
 
@@ -337,7 +348,7 @@ def options_reference(patches):
         options = patch.get("options") or []
         if not options:
             continue
-        blocks.append(f"### {patch['name']} options")
+        blocks.append(f"### {patch['name']} options ({len(options)})")
         blocks.append("")
         blocks.append(patch_options_table([patch]))
         blocks.append("")
@@ -352,7 +363,7 @@ def versions_line(targets):
     return "**Supported versions:** " + " ".join(f"`{escape(label)}`" for label in labels)
 
 
-def index_row(index, app_name, package_name, count, labels):
+def index_row(index, app_name, package_name, count, options_count, labels):
     """One row of the compact README index table."""
     app_cell = f"[**{markdown_cell(app_name)}**](PATCHES.md#{app_anchor(app_name, package_name)})"
     icon = app_icon(package_name, 24, inline=True)
@@ -364,7 +375,7 @@ def index_row(index, app_name, package_name, count, labels):
         if package_name
         else "—"
     )
-    return f"| {index} | {app_cell} | {count} | {version_cell} | {package_cell} |"
+    return f"| {index} | {app_cell} | {count} | {options_count} | {version_cell} | {package_cell} |"
 
 
 def build_readme_section():
@@ -375,8 +386,8 @@ def build_readme_section():
         f"{totals_label()}"
         f"&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)",
         "",
-        "| # | App | Patches | Version | Package |",
-        "|---|---|---|---|---|",
+        "| # | App | Patches | Options | Version | Package |",
+        "|---|---|---|---|---|---|",
     ]
 
     for index, entry in enumerate(sorted_packages, start=1):
@@ -387,12 +398,23 @@ def build_readme_section():
                 entry["name"],
                 entry["package"],
                 len(patches),
+                option_count(patches),
                 version_labels(entry["targets"]),
             )
         )
 
     if universal:
-        lines.append(index_row(len(sorted_packages) + 1, "Universal", "", len(universal), []))
+        universal_patches = list(universal.values())
+        lines.append(
+            index_row(
+                len(sorted_packages) + 1,
+                "Universal",
+                "",
+                len(universal_patches),
+                option_count(universal_patches),
+                [],
+            )
+        )
 
     return "\n".join(lines)
 
@@ -462,6 +484,10 @@ def build_patches_doc():
 raw_ver = data["version"]
 ver = raw_ver.lstrip("v")
 total = sum(len(entry["patches"]) for entry in by_pkg.values()) + len(universal)
+total_options = (
+    sum(option_count(list(entry["patches"].values())) for entry in by_pkg.values())
+    + option_count(list(universal.values()))
+)
 sorted_packages = sorted(by_pkg.values(), key=lambda entry: entry["name"].lower())
 
 readme = readme_path.read_text(encoding="utf-8")
@@ -520,5 +546,5 @@ readme_path.write_text(new_readme, encoding="utf-8")
 patches_path.write_text(build_patches_doc(), encoding="utf-8")
 print(
     f"Injected patches section into {readme_path} and wrote {patches_path} "
-    f"(v{ver}, branch={branch}, {total} patches, {len(sorted_packages)} apps)"
+    f"(v{ver}, branch={branch}, {total} patches, {total_options} options, {len(sorted_packages)} apps)"
 )
