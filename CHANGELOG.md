@@ -1,3 +1,13 @@
+## [1.1.0-dev.1](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0...v1.1.0-dev.1) (2026-12-22)
+
+### ✨ New Features
+
+* **ui:** consolidate patch packs and fix startup, menus, Auto Spotlight ([c2fc61c](https://github.com/AP-Dro1d/ChapChap/commit/c2fc61c234034fc0284a8b97320450ca609ea574))
+
+### 🐛 Bug Fixes
+
+* **docs:** clarify bc8 verification note and retrigger release ([d8d64fc](https://github.com/AP-Dro1d/ChapChap/commit/d8d64fc45b95ae1920c66af99e78571902952968))
+
 ## 1.0.0 (2026-12-22)
 
 ### ✨ New Features
