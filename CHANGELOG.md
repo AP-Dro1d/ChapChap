@@ -1,3 +1,9 @@
+## [1.1.0-dev.4](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **profile:** localize profile rows for Turkish and English ([468df5e](https://github.com/AP-Dro1d/ChapChap/commit/468df5eb784144b74bca2270ae18c3907fd748e7))
+
 ## [1.1.0-dev.3](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-22)
 
 ### 🐛 Bug Fixes
