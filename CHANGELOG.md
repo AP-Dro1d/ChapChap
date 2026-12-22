@@ -1,3 +1,9 @@
+## [1.1.0-dev.3](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **login:** install LoginFragment branding hook via range invoke ([8cd7e5c](https://github.com/AP-Dro1d/ChapChap/commit/8cd7e5cafe33c4ded467ca351b3f3db5f89d22fd))
+
 ## [1.1.0-dev.2](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-22)
 
 ### 🐛 Bug Fixes
