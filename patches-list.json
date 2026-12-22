@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.8",
+  "version": "1.0.0-dev.9",
   "patches": [
     {
       "name": "Accent color",
@@ -4069,6 +4069,50 @@
             "Invert": "3",
             "Night blue": "4"
           }
+        }
+      ]
+    },
+    {
+      "name": "HTML transcript export",
+      "description": "Export saved MessageVault rows as an offline readable HTML transcript",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "bc_html_export",
+          "title": "Enabled",
+          "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
         }
       ]
     },
@@ -16251,6 +16295,50 @@
       ]
     },
     {
+      "name": "Link shortener",
+      "description": "Shorten an HTTP(S) link with is.gd or TinyURL after an explicit confirmation prompt",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "bc_link_shortener",
+          "title": "Enabled",
+          "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Location spoofer",
       "description": "Snap Map right rail (Valdi button): Teleport, Routes, Schedules, Instant reset",
       "default": false,
@@ -17092,6 +17180,50 @@
       ]
     },
     {
+      "name": "Raw data inspector",
+      "description": "Show redacted local state, manifest patch defaults and recent vault rows as copyable JSON",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "bc_raw_data_inspector",
+          "title": "Enabled",
+          "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Reduce motion",
       "description": "Skip panel slide and fade animations",
       "default": false,
@@ -17526,6 +17658,50 @@
       "options": [
         {
           "key": "travel_boot_resume",
+          "title": "Enabled",
+          "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Reverse image search",
+      "description": "Open an image URL in Google Lens, TinEye, SauceNAO or Yandex from Tools",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "bc_reverse_image_search",
           "title": "Enabled",
           "description": "Enable this feature by default; saved in-app values override it.",
           "required": false,

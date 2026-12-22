@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.8** (`dev`) · **434 patches** · **413 options** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.9** (`dev`) · **438 patches** · **417 options** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 **Supported versions:** `14.37.0.56` `14.33.1.0`
 
-| Patch | Description | Options (413) |
+| Patch | Description | Options (417) |
 |---|---|---|
 | **Accent color** | Accent for switches, chips and highlights | • Accent color |
 | **Account switcher / backup** | Backup + restore Snapchat shared_prefs/databases/small files to/from app external storage (SnapTweaks settings preserved; no live login automation) | • Enabled |
@@ -104,6 +104,7 @@
 | **Global Snapchat tint** | Client-side color filter over all of Snapchat | • Global Snapchat tint |
 | **Global app theme preset** | One-tap palette for all of Snapchat: tint, filter, window and bars | • Global app theme preset |
 | **Global render filter** | Full-window render filter: grayscale, sepia, invert | • Global render filter |
+| **HTML transcript export** | Export saved MessageVault rows as an offline readable HTML transcript | • Enabled |
 | **Hide 'Account Settings'** | Hide “Account Settings” | • Enabled |
 | **Hide 'Add Friend'** | Hide “Add Friend” | • Enabled |
 | **Hide 'Add to Favorites'** | Hide “Add to Favorites” | • Enabled |
@@ -381,6 +382,7 @@
 | **Instant translation** | Translate kept CHAT text on the fly via translate.googleapis.com before the bubble renders | • Enabled |
 | **Keep deleted messages** | Log messages Snapchat marks deleted | • Enabled |
 | **Keep screen awake** | Keep display on while viewing snaps | • Enabled |
+| **Link shortener** | Shorten an HTTP(S) link with is.gd or TinyURL after an explicit confirmation prompt | • Enabled |
 | **Location spoofer** | Snap Map right rail (Valdi button): Teleport, Routes, Schedules, Instant reset | • Enabled |
 | **Log text messages only** | Message vault ignores snaps and media | • Enabled |
 | **Material You 3** | Dynamic M3 palette from Android wallpaper colors | • Enabled |
@@ -400,6 +402,7 @@
 | **Prevent message sending** | Block outgoing messages from being sent | • Enabled |
 | **Privacy controls** | Ghost receipts, ghost typing, ghost capture and ghost presence: runtime switches (default off) that drop outgoing opened/read/viewed receipts, save/unsave/screenshot/screen-record/replay alerts, typing indicators, chat enter/exit presence signals and Android screenshot/screen-recording detection callbacks before Snapchat sends them. |  |
 | **Profile picture downloader** | Capture profile header with PixelCopy and save the top-left avatar to Pictures/SnapTweaks/ProfilePictures | • Enabled |
+| **Raw data inspector** | Show redacted local state, manifest patch defaults and recent vault rows as copyable JSON | • Enabled |
 | **Reduce motion** | Skip panel slide and fade animations | • Enabled |
 | **Refresh friend suggestions** | Add cache-buster + larger limit to suggestion requests | • Enabled |
 | **Remove Games tab** | Shows the plain Camera icon and label in the center tab instead of Games. |  |
@@ -411,6 +414,7 @@
 | **Restore deleted from log** | Rebuild deleted chat text from the local DB | • Enabled |
 | **Restore deleted in chat** | Put originals back on deleted bubbles | • Enabled |
 | **Resume fake location** | Restore mock GPS after restart or boot | • Enabled |
+| **Reverse image search** | Open an image URL in Google Lens, TinEye, SauceNAO or Yandex from Tools | • Enabled |
 | **Save audio** | Auto-save audio | • Enabled |
 | **Save photos** | Auto-save photos | • Enabled |
 | **Save videos** | Auto-save videos | • Enabled |
@@ -950,6 +954,12 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Global render filter** | `global_filter` | Off | Full-window render filter: grayscale, sepia, invert Choices: Off, Grayscale, Sepia, Invert, Night blue. |
+
+### HTML transcript export options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `bc_html_export` | On | Enable this feature by default; saved in-app values override it. |
 
 ### Hide 'Account Settings' options (1)
 
@@ -2607,6 +2617,12 @@
 |---|---|---|---|
 | **Enabled** | `keep_screen_on` | On | Enable this feature by default; saved in-app values override it. |
 
+### Link shortener options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `bc_link_shortener` | On | Enable this feature by default; saved in-app values override it. |
+
 ### Location spoofer options (1)
 
 | Option | Key | Default | Description |
@@ -2715,6 +2731,12 @@
 |---|---|---|---|
 | **Enabled** | `profile_picture_download` | On | Enable this feature by default; saved in-app values override it. |
 
+### Raw data inspector options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `bc_raw_data_inspector` | On | Enable this feature by default; saved in-app values override it. |
+
 ### Reduce motion options (1)
 
 | Option | Key | Default | Description |
@@ -2756,6 +2778,12 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Enabled** | `travel_boot_resume` | On | Enable this feature by default; saved in-app values override it. |
+
+### Reverse image search options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `bc_reverse_image_search` | On | Enable this feature by default; saved in-app values override it. |
 
 ### Save audio options (1)
 

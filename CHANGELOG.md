@@ -1,3 +1,9 @@
+## [1.0.0-dev.9](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-22)
+
+### ✨ New Features
+
+* **tools:** add Bettercord batch 2 inspectors, exporter and search tools ([6c3d738](https://github.com/AP-Dro1d/ChapChap/commit/6c3d7387931c5d6f360f6ab261d6f3babef116bd))
+
 ## [1.0.0-dev.8](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-22)
 
 ### ✨ New Features
