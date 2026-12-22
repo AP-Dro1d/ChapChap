@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-22T17:12:03",
-  "description": "## [1.1.0-dev.1](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0...v1.1.0-dev.1) (2026-12-22)\n\n### ✨ New Features\n\n* **ui:** consolidate patch packs and fix startup, menus, Auto Spotlight ([c2fc61c](https://github.com/AP-Dro1d/ChapChap/commit/c2fc61c234034fc0284a8b97320450ca609ea574))\n\n### 🐛 Bug Fixes\n\n* **docs:** clarify bc8 verification note and retrigger release ([d8d64fc](https://github.com/AP-Dro1d/ChapChap/commit/d8d64fc45b95ae1920c66af99e78571902952968))",
-  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.0-dev.1/patches-1.1.0-dev.1.mpp",
+  "created_at": "2026-12-22T17:49:28",
+  "description": "## [1.1.0-dev.2](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-22)\n\n### 🐛 Bug Fixes\n\n* **profile:** repair profile rows, Settings hooks and Auto Spotlight background ([590f5f0](https://github.com/AP-Dro1d/ChapChap/commit/590f5f0ff76de1fd44ae7a49a2fd8f2457b21b1c))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.0-dev.2/patches-1.1.0-dev.2.mpp",
   "signature_download_url": "",
-  "version": "1.1.0-dev.1",
+  "version": "1.1.0-dev.2",
   "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }
