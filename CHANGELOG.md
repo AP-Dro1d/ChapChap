@@ -1,3 +1,9 @@
+## [1.1.0-dev.2](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **profile:** repair profile rows, Settings hooks and Auto Spotlight background ([590f5f0](https://github.com/AP-Dro1d/ChapChap/commit/590f5f0ff76de1fd44ae7a49a2fd8f2457b21b1c))
+
 ## [1.1.0-dev.1](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0...v1.1.0-dev.1) (2026-12-22)
 
 ### ✨ New Features
