@@ -1,6 +1,30 @@
 # ChapChap Device & Feature Test Report
 
-_Last updated: 2026-12-22 (bc6 build, app-language patch option + Auto Spotlight background service, working tree on `dev` after v1.0.0-dev.10)_
+_Last updated: 2026-12-22 (bc7 build, 10 Lustx universal ports, working tree on `dev` after v1.0.0-dev.11)_
+
+## Batch 4 additions (bc7 build — Lustx universal ports)
+
+- Source: [10kx/lustx-patches on Codeberg](https://codeberg.org/10kx/lustx-patches) (mirror of Lustx Patches by sqzass, GPLv3). The repo targets Discord, Telegram, Audiomack, SoundCloud, VPN/utility apps and a Universal group; **10 Universal patches applicable to Snapchat 14.37.0.56 / 14.33.1.0 were ported** as separate opt-in Morphe patches (default off), with attribution in [`LUSTX_PORT.md`](LUSTX_PORT.md) and [`LUSTX_NOTICE.md`](LUSTX_NOTICE.md).
+- Patch bundle: `patches-1.0.0-dev.11.mpp` — 2,616,705 bytes — SHA-256 `c320c032d1abc870e4c9692a47558b4e4210eae78792c8cb3a98abe82b396c93` — `MorpheSig1` matches `morphe-signing.pub`.
+- Default patched APK: `Snapchat-14.37.0.56-ChapChap-bc7.apk` — 276,977,219 bytes — SHA-256 `8d00cf59925b95084b6560142d678ff31401811f504a405e56f09d73ecc75ead`; **61 applied patches, 0 failed** (Lustx ports are opt-in and absent from the default APK). Counts now **449 patches / 436 options** = 418 feature patches (418 options) + 21 core/module patches + 10 Lustx patches (18 options).
+- Ported patches (files in `patches/src/main/kotlin/fr/josselinonduty/snapchat/lustx/`):
+  - **Allow screenshots** — clears `FLAG_SECURE` bits from `Window.addFlags`/`setFlags` call sites; patched 38 calls.
+  - **Allow screen recording** — clears `SurfaceView.setSecure(true)`; 0 call sites in Snapchat DEX (Snapchat uses `FLAG_SECURE`, handled by Allow screenshots which this patch depends on).
+  - **Allow text selection** — forces `setTextIsSelectable`/`setLongClickable` true; patched 21 calls.
+  - **Bypass screenshot detection** — optional `blockContentObservers`/`blockFileObservers`; early-returns `ContentObserver.onChange`/`FileObserver.onEvent`; patched 7 observer methods.
+  - **Force refresh rate** — options `targetHz` (120/90/60) and `patchSurface`; rewrote 0 `Surface.setFrameRate` calls (none in Snapchat DEX) and writes `opt.lustx_refresh_rate`; extension `ModOverlay.applyWindowFlags` reads it and sets `WindowManager.LayoutParams.preferredRefreshRate` on Snapchat activities.
+  - **Toast on launch** — options `message` (free text, default `Patched build`) and `longDuration`; injects a `Toast` at the start of `com.snap.core.application.BaseApplication.onCreate` (Snapchat's `MushroomApplication` inherits it).
+  - **Rename app label** — option `appLabel` (default `Current`); writes `<application>`, launcher activities and aliases labels.
+  - **Hide app icon** — rewrites all `LAUNCHER` categories to `DEFAULT` (308 in Snapchat 14.37.0.56).
+  - **Strip sensitive permissions** — 10 boolean category options; removes matching manifest permission entries.
+  - **Spoof install source** — 8 installer choices; rewrites `PackageManager.getInstallerPackageName` and `InstallSourceInfo` package/source getters; patched 7 getter call sites.
+- Device / manifest verification on SM-S948B Android 17 / Snapchat 14.37.0.56:
+  - Opt-in test APK `lustx-bc7.apk` (8 enabled ports): **69 applied, 0 failed**; log lines `Allow screenshots processed 38`, `Allow screen recording processed 0`, `Allow text selection processed 21`, `Bypass screenshot detection patched 7`, `Force refresh rate 120Hz rewrote 0 ... meta set`, `Spoof install source ... patched 7`, `Toast on launch target=Lcom/snap/core/application/BaseApplication;`.
+  - **Toast on launch live:** screenshot captured after cold launch shows `Patched build` toast; a second APK with option `message=Hello Lustx` shows `Hello Lustx`.
+  - **Force refresh rate live:** `SnapTweaksRefresh: preferredRefreshRate=120` logged on activity resume after cold launch.
+  - **Stability:** installed API-contract 69-patch APK opened the Chat feed normally (`Chat`, `Unread`, `Near Me`, chat rows) with screenshots working; no fatal exceptions.
+  - **Manifest test APK** (`lustx-manifest.apk`, 64 applied, 0 failed, not installed): `aapt2 dump badging` reports `application-label:'SnapChap'` and localized `application-label-*:'SnapChap'` (default bc7 APK stays `Snapchat`); LAUNCHER categories 308 → 0; compared with the default patched manifest, permission entries 86 → 73 — 13 entries removed across 12 unique names (`ACCESS_BACKGROUND_LOCATION`, `ACCESS_FINE_LOCATION`, `ACCESS_MEDIA_LOCATION`, `READ_CONTACTS` ×2, `WRITE_CONTACTS`, `GET_ACCOUNTS`, `READ_PHONE_STATE`, `READ_PHONE_NUMBERS`, `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `NEARBY_WIFI_DEVICES`, `HIGH_SAMPLING_RATE_SENSORS`). Raw evidence: `lustx-bc7.log/json`, `lustx-manifest.log/json`, `lustx-toast-custom.*`, `lustx_toast.png`, `lustx_toast2.png` (research workspace).
+- Default bc7 APK (no opt-in Lustx patches) installed and opened for sanity; final device left on the normal build. Earlier 26/26 self-test suites (bc5 build, internal `failed=0`, 154 PASS lines) remain the full self-test sweep; bc7 changes only add opt-in patches and a default-off refresh hook.
 
 ## Follow-up (bc6 build — App language patch option + Auto Spotlight background service)
 
@@ -99,14 +123,16 @@ Raw evidence: `bc2_new_features_results.json`, `bc2_wallpaper.png`, `patch_bc3.l
 
 The dev234 verification run on `14.37.0.56` covered the legacy menu and hooks that bc3 keeps unchanged: 19/19 live navigation/glass checks, tab hide/restore, account backup, SnapVault on-demand save, Device Spoofer, Snapchat+ state spoof, Fake Snapscore, Settings V3 footer, privacy/extra toggles, Auto Spotlight content filter and live posting, Valdi Location Spoofer rail button and teleport/reset, and glass tab switcher ON/OFF. New code paths added in bc3 were re-tested live as listed above. Full old report: `snapchat-research/dev234_verification_summary.md`.
 
-## Static wiring audit (418 feature patches)
+## Static wiring audit (418 feature patches + 31 structural/Lustx patches)
 
-- 439 patches total = 418 feature patches + 21 core/module patches; 418 options (one per feature patch).
+- 449 patches total = 418 feature patches (418 options) + 21 core/module patches + 10 Lustx universal ports (18 options); 436 options total. `tools/generate_patch_options.py` still asserts 418 registry feature patches / 404 boolean keys.
 - FeatureRegistry: 160 toggles + 14 choices + 244 HiderRules rules + synthetic stealth entry (419 live entries). All 174 toggle/choice keys have runtime references outside the UI registry/Prefs/panel; the 244 label rules run through `HiderRules.matches()` from `UpsellHider.matches()`.
 - `PatchManagedPrefs` lists 404 patch-managed boolean keys. Unselected managed toggles default off; selected feature patches write manifest defaults; saved SharedPreferences values always override both.
 - Fixed during this pass: `anim_toggle_bounce` now drives the ToggleView scale bounce (skipped in reduce-motion/performance mode); `developer_mode` gates the offline password/wordlist audits; `conversation_toolbox` gates its Tools row; dynamic Snapchat version in About and DiagnosticsReport.
 
 ## Known gaps / honest limits
+
+- **Lustx ports:** opt-in and default off. **Force refresh rate** rewrites 0 existing `Surface.setFrameRate` calls in Snapchat 14.37.0.56, so its effect relies on the added `preferredRefreshRate` window attribute (logged 120 Hz); actual panel refresh switching depends on the display/OS honoring that hint. **Allow screen recording** matched 0 `SurfaceView.setSecure` calls and relies on **Allow screenshots** clearing `FLAG_SECURE`. **Hide app icon**, **Strip sensitive permissions**, and custom **Rename app label** were verified in patched manifests only, not installed on the test device; stripping permissions or hiding the launcher icon can break Snapchat features/shortcuts and is intentionally opt-in. **Bypass screenshot detection** early-returns all matched `ContentObserver.onChange` methods and can affect unrelated observer-driven UI; toggle its options if issues appear. **Spoof install source** only rewrites the matched framework getter call sites.
 
 - **14.37-only gaps:** Auto Snap Streak injection into the 14.37 Valdi friend/group long-press sheet is not ported; COF Override and Old Bitmoji Selfie remain 14.33-only; native row-binder decoration for deleted messages is partial (constructor caching, inline presentation and self-tests work).
 - **Preview/guard scope:** Reaction confirm, sticker confirm, friend-action guard, group-leave guard and voice-note cancel guard have self-tested state machines/config dialogs; native confirmation interception is not wired for all stock paths.

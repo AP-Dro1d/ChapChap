@@ -421,6 +421,18 @@ public final class ModOverlay implements Application.ActivityLifecycleCallbacks 
             } else {
                 window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
             }
+            try {
+                int refreshHz = Prefs.getIntRaw("lustx_refresh_rate", 0);
+                if (refreshHz > 0) {
+                    WindowManager.LayoutParams lp = window.getAttributes();
+                    if (lp.preferredRefreshRate != (float) refreshHz) {
+                        lp.preferredRefreshRate = (float) refreshHz;
+                        window.setAttributes(lp);
+                        android.util.Log.i("SnapTweaksRefresh", "preferredRefreshRate=" + refreshHz);
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
             fr.josselinonduty.snapchat.filter.GlobalTint.apply(activity);
             applyWindowBg(activity, window);
             applyWindowChrome(activity, window);

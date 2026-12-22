@@ -10,7 +10,7 @@
   <a href="https://github.com/AP-Dro1d/ChapChap/releases/latest"><img src="https://img.shields.io/github/v/release/AP-Dro1d/ChapChap?include_prereleases&style=flat&label=release&color=6366f1" alt="Latest release" /></a>
   <a href="https://github.com/AP-Dro1d/ChapChap/tree/dev"><img src="https://img.shields.io/badge/channel-dev%20pre--release-f59e0b?style=flat" alt="Development pre-release" /></a>
   <a href="PATCHES.md"><img src="https://img.shields.io/badge/Snapchat-14.37.0.56%20%7C%2014.33.1.0-FFFC00?style=flat&logo=snapchat&logoColor=black" alt="Snapchat 14.37.0.56 and 14.33.1.0" /></a>
-  <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-439%20patches%20%C2%B7%20418%20options-10b981?style=flat" alt="439 Morphe patches and 418 options" /></a>
+  <a href="PATCHES.md"><img src="https://img.shields.io/badge/Morphe%20Patches-449%20patches%20%C2%B7%20436%20options-10b981?style=flat" alt="449 Morphe patches and 436 options" /></a>
   <a href="#features"><img src="https://img.shields.io/badge/UI%20languages-English%20%7C%20T%C3%BCrk%C3%A7e-0ea5e9?style=flat" alt="Panel UI in English and Turkish" /></a>
   <a href="morphe-signing.pub"><img src="https://img.shields.io/badge/release%20signing-MorpheSig1%20Ed25519-475569?style=flat" alt="MorpheSig1 Ed25519 signed releases" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-475569?style=flat" alt="License GPL-3.0" /></a>
@@ -62,17 +62,18 @@ Each release is built by the `Release` GitHub Action, signed with **MorpheSig1 (
 | **Media & Vault** | SnapVault auto-save (photo/video/audio), favourites, duplicate review, audio mini-player, photo Snap composer with built-in image editor, attachment compression, private upload names, full-quality option, profile picture and chat wallpaper downloaders, **local TXT + offline HTML chat transcript export**, and a **Reverse image search** launcher (Google Lens, TinEye, SauceNAO, Yandex). |
 | **Travel & Automation** | Fake Traveler mock GPS with Valdi Snap Map right-rail button, teleport, saved places, OSRM routes, schedules, instant reset; **Auto Spotlight fully in the background** (2–3 min alarm → `AutoSpotlightService` foreground service with specialUse type, ongoing silent notification and partial wake lock; hidden lock-screen upload window; arms the next slot before and after each run; overlay/exact-alarm/battery-optimization prompts), Auto Snap, Auto Streak, scheduled native sender, auto-reply/read/open, and auto-delete controls. |
 | **Safety & Diagnostics** | AppLock PIN, friend/group/call guards, **crash-loop safe mode**, Pause all, settings JSON backup/import, **Troubleshooting report** (dynamic Snapchat version, hook flags, manifest patch defaults, memory), **Raw data inspector** (copyable redacted local JSON), startup & memory report, cache cleaner, clear manual account backup/restore, and registry coverage audit. |
+| **Lustx Universal Ports** | 10 opt-in standalone patches ported from [Lustx Patches](https://codeberg.org/10kx/lustx-patches): **Allow screenshots** (38 Window flag calls cleared), **Allow screen recording**, **Allow text selection** (21 calls), **Bypass screenshot detection** (7 observers blocked), **Force refresh rate** (60/90/120 Hz, also sets window `preferredRefreshRate`), **Toast on launch** (custom message/long), **Rename app label**, **Hide app icon**, **Strip sensitive permissions** (10 categories), **Spoof install source** (8 stores). See [`LUSTX_PORT.md`](LUSTX_PORT.md). |
 
-[**Browse all 439 patches and 418 options (`PATCHES.md`)**](PATCHES.md) — complete auto-generated table with descriptions, defaults, choices and option details. Every `FeatureRegistry` toggle/choice plus every UI-label hide rule is a separate selectable Morphe patch. The 409-entry baseline inventory is tracked in [`REGISTRY_COVERAGE.md`](REGISTRY_COVERAGE.md) and [`CHAPCHAP_LEDGER.md`](CHAPCHAP_LEDGER.md).
+[**Browse all 449 patches and 436 options (`PATCHES.md`)**](PATCHES.md) — complete auto-generated table with descriptions, defaults, choices and option details. Every `FeatureRegistry` toggle/choice plus every UI-label hide rule is a separate selectable Morphe patch; 10 opt-in Lustx universal ports add 18 more patch options. The 409-entry baseline inventory is tracked in [`REGISTRY_COVERAGE.md`](REGISTRY_COVERAGE.md) and [`CHAPCHAP_LEDGER.md`](CHAPCHAP_LEDGER.md).
 
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0-dev.11](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.11)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**439 patches** · **418 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.0-dev.11](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.11)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**449 patches** · **436 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Options | Version | Package |
 |---|---|---|---|---|---|
-| 1 | [**Snapchat**](PATCHES.md#snapchat-comsnapchatandroid) | 439 | 418 | `14.37.0.56`, `14.33.1.0` | [`com.snapchat.android`](https://play.google.com/store/apps/details?id=com.snapchat.android) |
+| 1 | [**Snapchat**](PATCHES.md#snapchat-comsnapchatandroid) | 449 | 436 | `14.37.0.56`, `14.33.1.0` | [`com.snapchat.android`](https://play.google.com/store/apps/details?id=com.snapchat.android) |
 <!-- PATCHES_END -->
 
 ## Reference & Troubleshooting
@@ -128,7 +129,7 @@ No login tokens or passwords are stored by the extension. Account backup/restore
 
 ```bash
 python tools/check_registry.py                 # 409-entry baseline audit + extension diff
-python tools/generate_patch_options.py --check # confirms 418 separate feature patches are current
+python tools/generate_patch_options.py --check # confirms 418 registry feature patches are current (+ structural + Lustx ports)
 ./gradlew :patches:buildAndroid                 # builds patches/build/libs/patches-*.mpp
 python .github/scripts/generate_patches_readme.py AP-Dro1d/ChapChap dev patches-list.json README.md PATCHES.md
 ```
@@ -167,14 +168,15 @@ Requirements: JDK 21, Android SDK for the extension module, Python 3.10+ for the
 
 - **Base patches / Morphe bundle:** josselinonduty/morphe-patches and MorpheApp patcher tooling (GPLv3).
 - **UI and feature inspiration:** [Kevz-ozz/Bettercord-Patches](https://github.com/Kevz-ozz/Bettercord-Patches) (GPLv3) — hub layout, presets, risk/status presentation, built-in image editor, transcript export, wallpaper/branding/performance/crash-safe ideas and feature catalogue.
+- **Universal patch ports:** [Lustx Patches by sqzass](https://codeberg.org/10kx/lustx-patches) (GPLv3) — Allow screenshots, Allow screen recording, Allow text selection, Bypass screenshot detection, Force refresh rate, Toast on launch, Rename app label, Hide app icon, Strip sensitive permissions, Spoof install source. Mapping and attribution: [`LUSTX_PORT.md`](LUSTX_PORT.md), notices: [`LUSTX_NOTICE.md`](LUSTX_NOTICE.md).
 - **Ports & research:** hollowify / PurrfectSnap, SnapTweaks and the original ChapChap 409-entry registry appendix.
-- Full third-party notices are in [`NOTICE`](NOTICE) and [`LICENSE`](LICENSE).
+- Full third-party notices are in [`NOTICE`](NOTICE), [`LUSTX_NOTICE.md`](LUSTX_NOTICE.md) and [`LICENSE`](LICENSE).
 
 </details>
 
 ## Docs & Contributing
 
-[**All patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Registry coverage**](REGISTRY_COVERAGE.md) &nbsp;·&nbsp; [**Feature audit**](FEATURE_AUDIT.md) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md) &nbsp;·&nbsp; [**Bug reports**](https://github.com/AP-Dro1d/ChapChap/issues/new/choose) &nbsp;·&nbsp; [**All issues**](https://github.com/AP-Dro1d/ChapChap/issues)
+[**All patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Lustx ports**](LUSTX_PORT.md) &nbsp;·&nbsp; [**Registry coverage**](REGISTRY_COVERAGE.md) &nbsp;·&nbsp; [**Feature audit**](FEATURE_AUDIT.md) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Contributing**](CONTRIBUTING.md) &nbsp;·&nbsp; [**Bug reports**](https://github.com/AP-Dro1d/ChapChap/issues/new/choose) &nbsp;·&nbsp; [**All issues**](https://github.com/AP-Dro1d/ChapChap/issues)
 
 <br>
 
