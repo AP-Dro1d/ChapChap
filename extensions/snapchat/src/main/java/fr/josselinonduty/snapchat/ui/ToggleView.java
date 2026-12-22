@@ -10,6 +10,8 @@ import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.FrameLayout;
 
+import fr.josselinonduty.snapchat.Prefs;
+
 /**
  * Snapchat-native toggle: hosts the app's real com.snap.component.button.SnapSwitch
  * (androidx SwitchCompat) so the control matches Snapchat's own switches pixel for pixel.
@@ -94,7 +96,18 @@ public final class ToggleView extends FrameLayout {
         } else if (fallback != null) {
             fallback.setChecked(value);
         }
-        if (notify && listener != null) listener.onCheckedChanged(this, value);
+        if (notify) {
+            if (Prefs.getBool(Prefs.ANIM_TOGGLE_BOUNCE, true)
+                    && !Prefs.getBool(Prefs.REDUCE_MOTION, false)
+                    && !Prefs.getBool(Prefs.PERFORMANCE_MODE, false)) {
+                animate().cancel();
+                setScaleX(0.92f);
+                setScaleY(0.92f);
+                animate().scaleX(1f).scaleY(1f).setDuration(140L)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(1.6f)).start();
+            }
+            if (listener != null) listener.onCheckedChanged(this, value);
+        }
     }
 
     public void setOnCheckedChangeListener(OnCheckedChangeListener l) {

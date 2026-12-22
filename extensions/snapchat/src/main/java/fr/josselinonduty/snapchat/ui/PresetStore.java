@@ -95,6 +95,15 @@ public final class PresetStore {
         builtin("minimal_feed", "Minimal Feed", "Hide AI, team and promoted rows from the feed.",
                 new String[][]{{"hide_ai", "1"}, {"hide_my_ai_row", "1"}, {"hide_team_row", "1"},
                         {"hide_sponsored_rows", "1"}, {"hide_upsell_rows", "1"}, {"hide_ai_rows", "1"}, {"clean_links", "1"}});
+        builtin("performance", "Performance", "Fastest panel: no blur, slide motion, bounce, glass capsule or wallpaper.",
+                new String[][]{{"performance_mode", "1"}, {"reduce_motion", "1"}, {"blur_enabled", "0"},
+                        {"glass_navbar", "0"}, {"panel_dim", "0"}, {"anim_toggle_bounce", "0"}, {"panel_wallpaper", "0"}});
+        builtin("ghost_privacy", "Ghost Privacy", "Strong local privacy baseline: ghost receipts, typing, presence and capture callbacks.",
+                new String[][]{{"ghost_reads", "1"}, {"ghost_saves", "1"}, {"ghost_typing", "1"},
+                        {"ghost_presence", "1"}, {"screen_shield", "1"}});
+        builtin("amoled_wallpaper", "AMOLED Aurora", "Pitch-black surfaces with the Aurora gradient behind the ChapChap panel.",
+                new String[][]{{"theme_mode", "2"}, {"app_theme", "1"}, {"panel_wallpaper", "1"},
+                        {"in_app_branding", "1"}, {"compact_rows", "1"}, {"anim_speed", "2"}});
     }
 
     private PresetStore() {}

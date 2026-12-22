@@ -89,18 +89,29 @@ public final class BC {
         return m == 0 ? 0xFFFFFFFF : m == 2 ? 0xFF000000 : 0xFF121212;
     }
 
+    /** True when the gradient panel wallpaper is active and performance mode is not forcing solid cards. */
+    public static boolean wallpaperVisible() {
+        return !Prefs.getBool(Prefs.PERFORMANCE_MODE, false) && Prefs.getInt(Prefs.BC_WALLPAPER, 0) != 0;
+    }
+
+    private static int withAlpha(int color, int alpha) {
+        return (color & 0x00FFFFFF) | ((alpha & 0xFF) << 24);
+    }
+
     public static int card() {
         int o = override("card"); if (o != 0) return o;
         int m3 = m3("system_neutral1_800", "system_neutral1_100"); if (m3 != 0) return m3;
         int m = themeMode();
-        return m == 0 ? 0xFFF5F5F5 : m == 2 ? 0xFF0A0A0A : 0xFF1A1A1A;
+        int color = m == 0 ? 0xFFF5F5F5 : m == 2 ? 0xFF0A0A0A : 0xFF1A1A1A;
+        return wallpaperVisible() ? withAlpha(color, 0xE8) : color;
     }
 
     public static int cardAlt() {
         int o = override("cardAlt"); if (o != 0) return o;
         int m3 = m3("system_neutral1_700", "system_neutral1_200"); if (m3 != 0) return m3;
         int m = themeMode();
-        return m == 0 ? 0xFFEEEEEE : m == 2 ? 0xFF161616 : 0xFF242424;
+        int color = m == 0 ? 0xFFEEEEEE : m == 2 ? 0xFF161616 : 0xFF242424;
+        return wallpaperVisible() ? withAlpha(color, 0xE2) : color;
     }
 
     public static int stroke() {

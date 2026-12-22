@@ -28,7 +28,15 @@ public final class DiagnosticsReport {
     public static String build(Context c) {
         StringBuilder sb = new StringBuilder();
         sb.append("ChapChap diagnostics (redacted)\n");
-        sb.append("Build: v3.36.0-chapchap \u00b7 Snapchat 14.33.1.0\n");
+        String snapVersion = "unknown";
+        long snapCode = 0L;
+        try {
+            android.content.pm.PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            if (pi.versionName != null) snapVersion = pi.versionName;
+            snapCode = android.os.Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+        } catch (Throwable ignored) {
+        }
+        sb.append("Build: v3.36.0-chapchap \u00b7 Snapchat ").append(snapVersion).append(" (").append(snapCode).append(")\n");
         try {
             long uptime = SystemClock.elapsedRealtime();
             sb.append("Device uptime since boot: ").append(uptime / 1000L).append("s\n");
@@ -63,7 +71,19 @@ public final class DiagnosticsReport {
             sb.append("Device: Android ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
         } catch (Throwable ignored) {
         }
-        sb.append("Registry: 409 baseline entries \u00b7 Section 6A keys tracked separately\n");
+        int totalFeatures = 0;
+        try {
+            totalFeatures = fr.josselinonduty.snapchat.ui.FeatureRegistry.features().size();
+        } catch (Throwable ignored) {
+        }
+        int active = 0;
+        try {
+            int[] counts = fr.josselinonduty.snapchat.ui.FeatureRegistry.counts();
+            active = counts[0];
+            if (counts[1] > 0) totalFeatures = Math.max(totalFeatures, counts[1]);
+        } catch (Throwable ignored) {
+        }
+        sb.append("Registry: 409 baseline entries + ChapChap extensions \u00b7 ").append(totalFeatures).append(" live entries \u00b7 ").append(active).append(" active toggles\n");
         sb.append("Tests shown here are local; no prior 46/46 or 12/12 claim is copied.");
         return sb.toString();
     }

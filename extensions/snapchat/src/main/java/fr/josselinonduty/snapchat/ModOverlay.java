@@ -79,10 +79,15 @@ public final class ModOverlay implements Application.ActivityLifecycleCallbacks 
             if (appContext == null) appContext = app;
             return;
         }
+        // SafeMode runs below after Prefs.init; first resume of the process is the earliest safe point.
         initialized = true;
         appContext = app;
         Prefs.init(app);
         FeatureFlags.load(app);
+        try {
+            fr.josselinonduty.snapchat.tools.SafeMode.onProcessStart((Application) app);
+        } catch (Throwable ignored) {
+        }
         try {
             fr.josselinonduty.snapchat.tools.LookRepair.applyIfNeeded(app);
         } catch (Throwable ignored) {

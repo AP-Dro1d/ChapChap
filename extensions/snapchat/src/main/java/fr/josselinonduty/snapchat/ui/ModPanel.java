@@ -197,6 +197,7 @@ public final class ModPanel extends Dialog {
     }
 
     private void applyBlur(Window window) {
+        if (Prefs.getBool(Prefs.PERFORMANCE_MODE, false)) return;
         if (!Prefs.getBool(Prefs.BLUR_ENABLED, true)) return;
         if (Build.VERSION.SDK_INT >= 31) {
             int blur = Prefs.getInt(Prefs.BLUR, 24);
@@ -402,6 +403,7 @@ public final class ModPanel extends Dialog {
     }
 
     private void render() {
+        applyPanelBackground();
         headerBox.removeAllViews();
         contentBox.removeAllViews();
         switch (screen) {
@@ -441,7 +443,7 @@ public final class ModPanel extends Dialog {
 
     private void animateContentIn() {
         int speed = Prefs.getInt(Prefs.ANIM_SPEED, 1);
-        if (Prefs.getBool(Prefs.REDUCE_MOTION, false) || speed == 0) {
+        if (Prefs.getBool(Prefs.PERFORMANCE_MODE, false) || Prefs.getBool(Prefs.REDUCE_MOTION, false) || speed == 0) {
             contentBox.setAlpha(1f);
             contentBox.setTranslationY(0f);
             headerBox.setAlpha(1f);
@@ -489,11 +491,93 @@ public final class ModPanel extends Dialog {
         Prefs.setString(Prefs.BC_PINNED_FEATURES, sb.toString());
     }
 
+    // ------------------------------------------------------------------ branding & wallpaper helpers
+
+    private String hubTitle() {
+        if (Prefs.getBool(Prefs.BC_INAPP_BRANDING, false)) {
+            String t = Prefs.getString(Prefs.BC_HUB_TITLE, "").trim();
+            if (!t.isEmpty()) return t.length() > 32 ? t.substring(0, 32) : t;
+        }
+        return "ChapChap";
+    }
+
+    private String hubSubtitle() {
+        if (Prefs.getBool(Prefs.BC_INAPP_BRANDING, false)) {
+            String s = Prefs.getString(Prefs.BC_HUB_SUBTITLE, "").trim();
+            if (!s.isEmpty()) return s.length() > 64 ? s.substring(0, 64) : s;
+        }
+        return "SnapTweaks " + VERSION;
+    }
+
+    private String snapVersionLine() {
+        try {
+            android.content.pm.PackageInfo pi = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0);
+            long code = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+            return "Snapchat " + pi.versionName + " (" + code + ") \u00b7 " + activity.getPackageName();
+        } catch (Throwable t) {
+            return "Snapchat (unknown version) \u00b7 " + activity.getPackageName();
+        }
+    }
+
+    private int manifestOptionCount() {
+        try {
+            android.content.pm.ApplicationInfo info = activity.getPackageManager()
+                    .getApplicationInfo(activity.getPackageName(), android.content.pm.PackageManager.GET_META_DATA);
+            if (info.metaData == null) return 0;
+            int n = 0;
+            for (String key : info.metaData.keySet()) {
+                if (key != null && key.startsWith("fr.josselinonduty.snapchat.opt.")) n++;
+            }
+            return n;
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private int[] wallpaperPalette(int style, boolean light) {
+        String[] hex;
+        switch (style) {
+            case 1: hex = light ? new String[]{"#E8F7EF", "#D7E8FF", "#F3E6FF"} : new String[]{"#071A17", "#0B1B2E", "#1A0F2E"}; break;
+            case 2: hex = light ? new String[]{"#E8EEF9", "#D6E0F5", "#EEF2FF"} : new String[]{"#030712", "#0B1226", "#111C3A"}; break;
+            case 3: hex = light ? new String[]{"#FFF1E6", "#FFE0CC", "#F8EDE5"} : new String[]{"#1A0A05", "#2A1008", "#3A150B"}; break;
+            case 4: hex = light ? new String[]{"#E6F7FF", "#CCEFFF", "#D9F2F7"} : new String[]{"#04141C", "#062430", "#0A3442"}; break;
+            case 5: hex = light ? new String[]{"#FFF0F5", "#FFE4EC", "#FFE9D6"} : new String[]{"#1B0A1E", "#2C1024", "#3A1520"}; break;
+            default: return null;
+        }
+        int[] out = new int[hex.length];
+        for (int i = 0; i < hex.length; i++) out[i] = Color.parseColor(hex[i]);
+        return out;
+    }
+
+    private void applyPanelBackground() {
+        if (root == null) return;
+        int style = Prefs.getInt(Prefs.BC_WALLPAPER, 0);
+        boolean performance = Prefs.getBool(Prefs.PERFORMANCE_MODE, false);
+        if (performance) style = 0;
+        int[] colors = style > 0 ? wallpaperPalette(style, BC.light()) : null;
+        if (colors == null) {
+            root.setBackgroundColor(BC.bg());
+            if (performance && lastWallpaperLogged != -99) {
+                lastWallpaperLogged = -99;
+                android.util.Log.i("ChapChapPerf", "Performance mode active: wallpaper bypassed, panel blur and motion skipped");
+            }
+            return;
+        }
+        GradientDrawable gd = new GradientDrawable(GradientDrawable.Orientation.TL_BR, colors);
+        root.setBackground(gd);
+        if (style != lastWallpaperLogged) {
+            lastWallpaperLogged = style;
+            android.util.Log.i("ChapChapWallpaper", "Applied panel wallpaper style=" + style + " light=" + BC.light());
+        }
+    }
+
+    private int lastWallpaperLogged = -1;
+
     // ------------------------------------------------------------------ hub
 
     private void renderHub() {
         Context c = getContext();
-        headerBox.addView(topBar("ChapChap", false));
+        headerBox.addView(topBar(hubTitle(), false));
         int[] counts = FeatureRegistry.counts();
         boolean paused = pausedNow();
         boolean narrow = c.getResources().getConfiguration().screenWidthDp < 360
@@ -522,7 +606,35 @@ public final class ModPanel extends Dialog {
         } catch (Throwable ignored) {
         }
         if (paused) {
-            addHubBanner(c, "pause", "Optional effects paused", counts[0] + " saved preferences are kept; visibility filters are suspended until Resume.", "Resume", this::togglePause);
+            long safeAt = Prefs.getLong(Prefs.BC_SAFE_MODE_AT, 0L);
+            String pausedDetail = counts[0] + " saved preferences are kept; visibility filters are suspended until Resume.";
+            if (safeAt > 0L && System.currentTimeMillis() - safeAt < 600_000L) {
+                pausedDetail = "Crash-loop safe mode paused optional effects after repeated startup exits. Review diagnostics, then Resume.";
+            }
+            addHubBanner(c, "pause", "Optional effects paused", pausedDetail, "Resume", this::togglePause);
+        }
+
+        // 1b. First-run welcome card (Bettercord-style local onboarding; dismissible).
+        if (!Prefs.getBool(Prefs.BC_HUB_WELCOME_SEEN, false)) {
+            LinearLayout welcome = BC.vertical(c);
+            welcome.setBackground(BC.round(BC.card(), BC.dpf(c, 16f), BC.stroke(), BC.dpf(c, 1f)));
+            welcome.setPadding(BC.dp(c, 16f), BC.dp(c, 14f), BC.dp(c, 16f), BC.dp(c, 14f));
+            welcome.addView(BC.text(c, "Welcome to " + hubTitle(), 16.5f, BC.text(), true));
+            TextView wb = BC.text(c, "A local-first control center for Snapchat. Jump to any feature, apply a preset, pick a panel wallpaper, or open Tools for archives, transcript export and troubleshooting. Nothing here signs in or talks to Snapchat servers.", 12.5f, BC.dim());
+            wb.setLineSpacing(BC.dpf(c, 3f), 1.05f);
+            wb.setPadding(0, BC.dp(c, 6f), 0, BC.dp(c, 10f));
+            welcome.addView(wb);
+            LinearLayout wbButtons = BC.horizontal(c);
+            wbButtons.addView(smallActionButton(c, "layout-grid", "Explore patches", () -> {
+                Prefs.setBool(Prefs.BC_HUB_WELCOME_SEEN, true);
+                openFeatures(null);
+            }), BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, BC.dp(c, 8f), 0));
+            wbButtons.addView(smallActionButton(c, "check-check", "Dismiss", () -> {
+                Prefs.setBool(Prefs.BC_HUB_WELCOME_SEEN, true);
+                rerender();
+            }));
+            welcome.addView(wbButtons);
+            contentBox.addView(welcome, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 10f)));
         }
 
         // 2. Summary card.
@@ -531,7 +643,8 @@ public final class ModPanel extends Dialog {
         summary.setPadding(BC.dp(c, 16f), BC.dp(c, 16f), BC.dp(c, 16f), BC.dp(c, 16f));
         LinearLayout top = BC.horizontal(c);
         LinearLayout leading = BC.vertical(c);
-        leading.addView(BC.text(c, "SnapTweaks " + VERSION, 18f, BC.text(), true));
+        leading.addView(BC.text(c, hubTitle(), 18f, BC.text(), true));
+        leading.addView(BC.text(c, hubSubtitle(), 11.5f, BC.accent(c)));
         String countLine = paused ? ("Paused \u00b7 " + counts[0] + " preferences kept") : (counts[0] + " of " + counts[1] + " active");
         leading.addView(BC.text(c, countLine, 12f, BC.dim()));
         LinearLayout headerButtons = BC.horizontal(c);
@@ -919,7 +1032,14 @@ public final class ModPanel extends Dialog {
                     {"Friend notes", "Private per-friend notes", "tool:notes"},
                     {"Deleted Chats & Snaps", "Inline deletion appearance and preview", "open:keep_deleted_extra"},
                     {"Remove Anything", RemoveAnythingCatalog.activeCount() + " controls hidden \u00b7 visibility rules by screen", "tool:remove"},
-                    {"Themes & Looks", "Theme, accent, blur and app appearance", "tool:themes"}};
+                    {"Themes & Looks", "Theme, accent, blur and app appearance", "tool:themes"},
+                    {"Extensions & Styling", "Wallpaper, in-app branding, performance mode, icon packs and theme JSON", "tool:style"},
+                    {"Tools & archives", "Vault, transcript export, maintenance and developer tools", "tool:tools"},
+                    {"Troubleshooting report", "Dynamic version, hooks, manifest defaults and memory", "action:report"},
+                    {"Export chat transcript", "Save local TXT transcript from MessageVault to ChatExports", "action:export"},
+                    {"Panel wallpaper", "Gradient backdrop behind the ChapChap panel", "open:panel_wallpaper"},
+                    {"Performance mode", "Skip blur, animations and wallpaper for maximum speed", "open:performance_mode"},
+                    {"Custom in-app branding", "Custom hub title and subtitle", "open:in_app_branding"}};
             any |= populateJumpTools(list, tools, query, dialog);
             if (!any) {
                 TextView empty = BC.text(c, "No Quick Jump matches \"" + query + "\"", 13f, BC.dim());
@@ -1018,6 +1138,14 @@ public final class ModPanel extends Dialog {
             navigate("remove_anything");
         } else if ("tool:themes".equals(action)) {
             openFeatures("look");
+        } else if ("tool:style".equals(action)) {
+            navigate("style");
+        } else if ("tool:tools".equals(action)) {
+            navigate("tools");
+        } else if ("action:report".equals(action)) {
+            showTroubleshootingReport();
+        } else if ("action:export".equals(action)) {
+            exportChatTranscript();
         }
     }
 
@@ -1113,6 +1241,7 @@ public final class ModPanel extends Dialog {
         LinearLayout v = BC.vertical(c);
         v.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
         addToolRow(v, "archive", "Message vault", "Kept and deleted messages", () -> new MessageVaultDialog(activity).show(), false);
+        addToolRow(v, "download", "Export chat transcript", "Save a local TXT transcript from MessageVault to ChatExports", this::exportChatTranscript, true);
         addToolRow(v, "send", "Native chat sender", "Send a chat through ConversationManager", () -> new NativeSendDialog(activity).show(), true);
         addToolRow(v, "folder-open", "SnapVault browser", "Saved media, favourites, duplicate review & audio mini player", () -> new VaultBrowserDialog(activity).show(), true);
         addToolRow(v, "link", "Link Vault", "Download direct media links", () -> new LinkVaultDialog(activity).show(), true);
@@ -1130,7 +1259,9 @@ public final class ModPanel extends Dialog {
         LinearLayout a = BC.vertical(c);
         a.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
         addToolRow(a, "zap", "Chat spammer config", AutoSnapScheduler.nextTriggerLabel(), () -> new AutoSnapDialog(activity).show(), false);
-        addToolRow(a, "message-circle", "Conversation toolbox", "Clear a chat natively, open the message vault, inspect chat ids", () -> fr.josselinonduty.snapchat.tools.ConversationToolboxDialog.show(activity), false);
+        if (Prefs.getBool(Prefs.CONVERSATION_TOOLBOX, false)) {
+            addToolRow(a, "message-circle", "Conversation toolbox", "Clear a chat natively, open the message vault, inspect chat ids", () -> fr.josselinonduty.snapchat.tools.ConversationToolboxDialog.show(activity), false);
+        }
         addToolRow(a, "download", "Auto Spotlight", AutoSpotlightScheduler.isEnabled() ? AutoSpotlightScheduler.nextTriggerLabel() : "Trending video + description -> native Spotlight post every 2-3 min", () -> new AutoSpotlightDialog(activity).show(), false);
         addToolRow(a, "media", "Photo Snap composer", "Pick/take photo, compare presets, full-quality choice, edit, draft recovery, send", () -> {
             try {
@@ -1180,6 +1311,11 @@ public final class ModPanel extends Dialog {
             String cleaned = LinkTools.cleanClipboard(activity);
             Toast.makeText(activity, cleaned == null ? "Clipboard is already clean" : "Clipboard link cleaned", Toast.LENGTH_SHORT).show();
         }, true);
+        addToolRow(m, "info", "Show welcome card again", "Re-display the hub onboarding card", () -> {
+            Prefs.remove(Prefs.BC_HUB_WELCOME_SEEN);
+            Toast.makeText(activity, "Welcome card restored", Toast.LENGTH_SHORT).show();
+            rerender();
+        }, true);
         addToolRow(m, "restore", "Reset SnapTweaks settings", "Restore feature defaults", () -> {
             new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("Reset SnapTweaks settings?")
@@ -1204,8 +1340,10 @@ public final class ModPanel extends Dialog {
         addToolRow(dev, "download", "Export config JSON", "Copy every SnapTweaks setting to clipboard", this::exportConfigJson, false);
         addToolRow(dev, "send", "Import config JSON", "Paste a JSON settings object and apply it", this::importConfigJson, true);
         addToolRow(dev, "info", "Copy diagnostics", "Version, hook flags and active counts", this::copyDiagnostics, true);
-        addToolRow(dev, "shield", "SnapCrack audit (offline)", "Check a password's strength locally - no login attempts", this::snapCrackAuditDialog, true);
-        addToolRow(dev, "list-filter", "Wordlist weakness report", "Audit a pasted list locally - no login attempts", this::wordlistAuditDialog, true);
+        if (Prefs.getBool(Prefs.DEVELOPER_MODE, false)) {
+            addToolRow(dev, "shield", "SnapCrack audit (offline)", "Check a password's strength locally - no login attempts", this::snapCrackAuditDialog, true);
+            addToolRow(dev, "list-filter", "Wordlist weakness report", "Audit a pasted list locally - no login attempts", this::wordlistAuditDialog, true);
+        }
         contentBox.addView(dev, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 8f)));
 
         sectionLabel("About");
@@ -1636,20 +1774,22 @@ public final class ModPanel extends Dialog {
         LinearLayout card = BC.vertical(c);
         card.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
         card.setPadding(BC.dp(c, 16f), BC.dp(c, 14f), BC.dp(c, 16f), BC.dp(c, 14f));
-        card.addView(BC.text(c, "ChapChap " + VERSION, 17f, BC.text(), true));
-        TextView body = BC.text(c, "Snapchat 14.33.1.0 (329222) \u00B7 com.snapchat.android\nNo root, no WebView, no launcher icon, no floating overlay.\nEntry: Chat \u22EF \u2192 Patch menu \u00B7 Deleted Chats & Snaps \u00B7 Friend Notes.", 12.5f, BC.dim());
+        card.addView(BC.text(c, hubTitle() + " " + VERSION, 17f, BC.text(), true));
+        TextView body = BC.text(c, snapVersionLine() + "\nNo root, no WebView, no launcher icon, no floating overlay.\nEntry: Chat \u22EF \u2192 Patch menu \u00B7 Deleted Chats & Snaps \u00B7 Friend Notes.", 12.5f, BC.dim());
         body.setLineSpacing(BC.dpf(c, 3f), 1.05f);
         body.setPadding(0, BC.dp(c, 8f), 0, 0);
         card.addView(body);
-        TextView flags = BC.text(c, "Hooks: " + flagLine(), 11.5f, BC.faint());
+        TextView flags = BC.text(c, "Hooks: " + flagLine() + "\nManifest patch defaults loaded: " + manifestOptionCount()
+                + " \u00b7 registry entries: " + FeatureRegistry.features().size(), 11.5f, BC.faint());
         flags.setPadding(0, BC.dp(c, 10f), 0, 0);
         card.addView(flags);
+        addToolRow(card, "info", "Troubleshooting report", "Dynamic version, hooks, manifest defaults, memory and registry counts", this::showTroubleshootingReport, true);
         contentBox.addView(card, BC.margins(BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT), 0, 0, 0, BC.dp(c, 10f)));
 
         LinearLayout credits = BC.vertical(c);
         credits.setBackground(BC.round(BC.card(), BC.dpf(c, 18f), BC.stroke(), BC.dpf(c, 1f)));
         credits.setPadding(BC.dp(c, 16f), BC.dp(c, 12f), BC.dp(c, 16f), BC.dp(c, 12f));
-        TextView cr = BC.text(c, "Base: josselinonduty/morphe-patches (GPLv3)\nReusable port hooks: hollowify / PurrfectSnap\nUI uses Snapchat's own Settings layout, SnapButtonView and SnapSwitch\nFakeTraveler, SnapGlass, AutoSnapSender ideas credited in README.", 12f, BC.dim());
+        TextView cr = BC.text(c, "Base: josselinonduty/morphe-patches (GPLv3)\nUI & feature inspiration: Bettercord-Patches by Kevz-ozz (GPLv3)\nReusable port hooks: hollowify / PurrfectSnap\nUI uses Snapchat's own Settings layout, SnapButtonView and SnapSwitch\nFakeTraveler, SnapGlass, AutoSnapSender ideas credited in README.", 12f, BC.dim());
         cr.setLineSpacing(BC.dpf(c, 3f), 1.05f);
         credits.addView(cr);
         contentBox.addView(credits);
@@ -2066,6 +2206,12 @@ public final class ModPanel extends Dialog {
                 fr.josselinonduty.snapchat.tools.IconPacks.activePack());
         addSettingsRow(appearance, "sparkles", "Icon pack preview", "Active: " + activePack + " \u00b7 preview Regular/Bold/Light, apply or cancel", null,
                 this::showIconPackPreview, true);
+        addPrefToggleRow(appearance, "Performance mode", "Skip panel blur, slide motion and wallpaper; solid cards", Prefs.PERFORMANCE_MODE, false, true);
+        addPrefToggleRow(appearance, "Custom in-app branding", "Use your own hub title and subtitle", Prefs.BC_INAPP_BRANDING, false, true);
+        addSettingsRow(appearance, "pencil", "Edit hub title & subtitle", "Current: " + hubTitle() + " \u00b7 " + hubSubtitle(), null,
+                this::editBrandingDialog, true);
+        addSettingsRow(appearance, "image", "Panel wallpaper", "Gradient backdrop: Off, Aurora, Midnight, Ember, Ocean, Sunset", null,
+                () -> openDetail("panel_wallpaper"), true);
         addSettingsRow(appearance, "paintbrush", "Theme JSON", "bg, card, cardAlt, text, dim, chip, accent \u00b7 reset overrides", null,
                 this::editCustomTheme, true);
         addSettingsRow(appearance, "eye-off", "Deleted Chats & Snaps appearance", "Tint, bar widths, brightness and edit-history visibility", null,
@@ -3366,10 +3512,91 @@ public final class ModPanel extends Dialog {
     }
 
     private void copyDiagnostics() {
+        showTroubleshootingReport();
+    }
+
+    private void showTroubleshootingReport() {
         int[] counts = FeatureRegistry.counts();
-        String diag = "SnapTweaks " + VERSION + "\nSnapchat 14.33.1.0 (329222)\n"
-                + "Active: " + counts[0] + "/" + counts[1] + "\nHooks: " + flagLine();
-        copyToClipboard("SnapTweaks diagnostics", diag);
+        StringBuilder sb = new StringBuilder();
+        sb.append(hubTitle()).append(" troubleshooting report\n");
+        sb.append(snapVersionLine()).append("\n");
+        sb.append("Panel version: ").append(VERSION).append("\n");
+        sb.append("Active toggles: ").append(counts[0]).append("/").append(counts[1]).append("\n");
+        sb.append("Registry entries: ").append(FeatureRegistry.features().size()).append("\n");
+        sb.append("Manifest patch defaults loaded: ").append(manifestOptionCount()).append("\n");
+        sb.append("Paused: ").append(pausedNow()).append("\n");
+        sb.append("Performance mode: ").append(Prefs.getBool(Prefs.PERFORMANCE_MODE, false))
+                .append(" \u00b7 wallpaper=").append(Prefs.getInt(Prefs.BC_WALLPAPER, 0)).append("\n");
+        sb.append("Custom branding: ").append(Prefs.getBool(Prefs.BC_INAPP_BRANDING, false))
+                .append(" \u00b7 title=").append(hubTitle()).append("\n");
+        long safeAt = Prefs.getLong(Prefs.BC_SAFE_MODE_AT, 0L);
+        if (safeAt > 0L) sb.append("Safe mode last triggered: ").append(new java.util.Date(safeAt)).append("\n");
+        sb.append("Hooks: ").append(flagLine()).append("\n\n");
+        sb.append(fr.josselinonduty.snapchat.tools.DiagnosticsReport.build(activity));
+        final String report = sb.toString();
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Troubleshooting report")
+                .setMessage(report)
+                .setPositiveButton("Copy", (d, w) -> copyToClipboard("ChapChap troubleshooting report", report))
+                .setNegativeButton("Close", null)
+                .show();
+    }
+
+    private void exportChatTranscript() {
+        try {
+            java.io.File out = fr.josselinonduty.snapchat.tools.ChatExporter.export(activity);
+            new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Chat transcript exported")
+                    .setMessage("Saved locally to:\n" + out.getAbsolutePath() + "\n\n" + out.length() + " bytes. No network request was made.")
+                    .setPositiveButton("Close", null)
+                    .show();
+        } catch (Throwable t) {
+            Toast.makeText(activity, "Export failed: " + t.getMessage(), Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void editBrandingDialog() {
+        Context c = getContext();
+        LinearLayout box = BC.vertical(c);
+        box.setPadding(BC.dp(c, 16f), BC.dp(c, 8f), BC.dp(c, 16f), 0);
+        box.addView(BC.text(c, "Shown in the hub header and About screen when Custom in-app branding is enabled. Leave empty to use defaults.", 11.5f, BC.dim()));
+        final EditText title = new EditText(c);
+        title.setSingleLine(true);
+        title.setHint("Hub title (default ChapChap)");
+        title.setText(Prefs.getString(Prefs.BC_HUB_TITLE, ""));
+        title.setTextColor(BC.text());
+        title.setHintTextColor(BC.faint());
+        box.addView(title);
+        final EditText subtitle = new EditText(c);
+        subtitle.setSingleLine(true);
+        subtitle.setHint("Hub subtitle (default SnapTweaks " + VERSION + ")");
+        subtitle.setText(Prefs.getString(Prefs.BC_HUB_SUBTITLE, ""));
+        subtitle.setTextColor(BC.text());
+        subtitle.setHintTextColor(BC.faint());
+        box.addView(subtitle);
+        new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("In-app branding")
+                .setView(box)
+                .setPositiveButton("Save", (d, w) -> {
+                    String t = title.getText() == null ? "" : title.getText().toString().trim();
+                    String s = subtitle.getText() == null ? "" : subtitle.getText().toString().trim();
+                    if (t.length() > 32) t = t.substring(0, 32);
+                    if (s.length() > 64) s = s.substring(0, 64);
+                    Prefs.setString(Prefs.BC_HUB_TITLE, t);
+                    Prefs.setString(Prefs.BC_HUB_SUBTITLE, s);
+                    Prefs.setBool(Prefs.BC_INAPP_BRANDING, true);
+                    android.util.Log.i("ChapChapBranding", "Saved custom branding title=" + hubTitle() + " subtitle=" + hubSubtitle());
+                    rerender();
+                })
+                .setNeutralButton("Reset", (d, w) -> {
+                    Prefs.remove(Prefs.BC_HUB_TITLE);
+                    Prefs.remove(Prefs.BC_HUB_SUBTITLE);
+                    Prefs.setBool(Prefs.BC_INAPP_BRANDING, false);
+                    android.util.Log.i("ChapChapBranding", "Reset to default hub branding");
+                    rerender();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
     }
 
     private void importConfigJson() {

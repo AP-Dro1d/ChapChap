@@ -28,9 +28,18 @@ LEGACY_KEYS = {"keep_deleted", "restore_deleted", "deleted_marker", "restore_db"
 # (reported in DIFF as ext_keys, never added to the 409 total).
 EXT_KEYS = {
     "glass_navbar": "ChapChap experimental glass tab switcher",
+    "performance_mode": "ChapChap performance mode",
+    "in_app_branding": "ChapChap custom in-app branding",
+    "crash_safe_mode": "ChapChap crash-loop safe mode",
 }
 EXT_PREF_KEYS = {
     "glass_navbar": "liquid_glass_navbar",
+    "performance_mode": "performance_mode",
+    "in_app_branding": "bc_inapp_branding",
+    "crash_safe_mode": "crash_safe_mode",
+}
+EXT_CHOICES = {
+    "panel_wallpaper": "bc_panel_wallpaper",
 }
 BC_KEYS = {
     "bc_deleted_inline": "BC01/BC02/CC01 inline presentation master (new, separate from 409)",
@@ -92,6 +101,12 @@ BC_KEYS = {
     "bc_call_compact": "BC59 compact call bar",
     "bc_call_join_muted": "BC60 join calls muted",
     "bc_call_sleep_minutes": "BC56 call sleep timer minutes",
+    "bc_inapp_branding": "Bettercord-inspired custom in-app branding toggle",
+    "bc_hub_title": "Custom hub title",
+    "bc_hub_subtitle": "Custom hub subtitle",
+    "bc_panel_wallpaper": "Panel wallpaper style index",
+    "bc_hub_welcome_seen": "Welcome onboarding card dismissed",
+    "bc_safe_mode_at": "Crash-loop safe mode last triggered timestamp",
 }
 
 
@@ -127,7 +142,9 @@ def main():
     fr_togs = [k for k in fr_togs_all if k not in EXT_KEYS]
     fr_ext = [k for k in fr_togs_all if k in EXT_KEYS]
     fr_has_stealth = bool(re.search(r'new Feature\("stealth"', fr))
-    fr_choices = re.findall(r'\bchoice\("([^"]+)"', fr)
+    fr_choices_all = re.findall(r'\bchoice\("([^"]+)"', fr)
+    fr_choices = [k for k in fr_choices_all if k not in EXT_CHOICES]
+    fr_ext_choices = [k for k in fr_choices_all if k in EXT_CHOICES]
     rule_ids = re.findall(r'\b(?:exact|prefix)\("([^"]+)"', hr)
 
     base_regular = {e["key"] for e in entries if e["type"] == "switch"}
@@ -147,12 +164,17 @@ def main():
     if len(fr_togs_all) != len(set(fr_togs_all)): fail("duplicate tog() ids in FeatureRegistry", errors)
     ext_missing = sorted(set(EXT_KEYS) - set(fr_ext))
     if ext_missing: fail(f"missing extension toggles: {ext_missing}", errors)
+    ext_choice_missing = sorted(set(EXT_CHOICES) - set(fr_ext_choices))
+    if ext_choice_missing: fail(f"missing extension choices: {ext_choice_missing}", errors)
     for ext_id, pref_key in EXT_PREF_KEYS.items():
         if ('"' + pref_key + '"') not in prefs:
             fail(f"extension pref key {pref_key} missing from Prefs.java", errors)
         if ('"' + ext_id + '"') not in fr:
             fail(f"extension toggle {ext_id} missing from FeatureRegistry.java", errors)
-    if len(fr_choices) != len(set(fr_choices)): fail("duplicate choice() ids in FeatureRegistry", errors)
+    for ext_id, pref_key in EXT_CHOICES.items():
+        if ('"' + pref_key + '"') not in prefs:
+            fail(f"extension choice pref key {pref_key} missing from Prefs.java", errors)
+    if len(fr_choices_all) != len(set(fr_choices_all)): fail("duplicate choice() ids in FeatureRegistry", errors)
     if len(rule_ids) != len(set(rule_ids)): fail("duplicate HiderRules ids", errors)
 
     # Choice option counts and labels: parse new String[]{...} following each choice("id").
@@ -196,7 +218,7 @@ def main():
           f"choices={len(fr_choices)} HiderRules={len(rule_ids)} ext_toggles={len(fr_ext)}")
     print(f"DIFF missing_regular={len(missing_reg)} missing_choices={len(base_choices - set(fr_choices))} "
           f"missing_rules={len(missing_rules)} extra_regular={len(extra_reg)} extra_rules={len(extra_rules)} "
-          f"bc_keys={len(BC_KEYS)} bc_in_baseline={len(overlap)} ext_keys={len(EXT_KEYS)} ext_in_baseline={len(set(EXT_KEYS) & set(keys))}")
+          f"bc_keys={len(BC_KEYS)} bc_in_baseline={len(overlap)} ext_keys={len(EXT_KEYS)} ext_choices={len(EXT_CHOICES)} ext_in_baseline={len(set(EXT_KEYS) & set(keys))}")
     print("RESULT=" + ("PASS" if not errors else "FAIL"))
 
     if "--no-report" not in sys.argv:

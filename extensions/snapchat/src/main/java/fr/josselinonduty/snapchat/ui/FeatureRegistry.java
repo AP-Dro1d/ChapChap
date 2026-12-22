@@ -175,6 +175,7 @@ public final class FeatureRegistry {
         tog("device_spoofer", P, "phone", "Device Spoofer (Build fields)", "Rewrite android.os.Build model/manufacturer/brand/device/product/fingerprint fields + app-side Android ID and installer package reads in-process", "Experimental", Prefs.DEVICE_SPOOFER, false, null);
         tog("disable_permission_requests", P, "shield", "Disable permission requests", "Auto-answer Snapchat runtime permission requests as granted without system dialogs and short-circuit app permission checks (s4h/a, xla1/b; system checks still apply)", "Experimental", Prefs.AUTO_GRANT_PERMISSIONS, false, null);
         tog("stealth_indicator", P, "ghost", "Stealth mode indicator", "Show a ghost badge on chats while stealth is on", "Local", Prefs.STEALTH_INDICATOR, false, null);
+        tog("crash_safe_mode", P, "shield", "Crash-loop safe mode", "Pause optional effects automatically after three Snapchat starts within 45 seconds", "Safe", Prefs.CRASH_SAFE_MODE, true, null);
 
         String F = "feed";
         tog("remove_ads", F, "circle-slash", "Remove ads", "Block Stories, Spotlight and chat ads", "Safe", Prefs.DISABLE_ADS, true, "ads");
@@ -248,6 +249,10 @@ public final class FeatureRegistry {
         tog("show_version_badge", L, "badge-check", "Detail version badge", "Show vX.Y.Z pill on detail screens", "Safe", Prefs.SHOW_VERSION_BADGE, true, null);
         tog("anim_toggle_bounce", L, "sparkle", "Toggle bounce", "Scale bounce when flipping a switch", "Safe", Prefs.ANIM_TOGGLE_BOUNCE, true, null);
         tog("reopen_last_screen", L, "restore", "Reopen last screen", "Panel reopens where you left it", "Safe", Prefs.REOPEN_LAST_SCREEN, false, null);
+        tog("performance_mode", L, "zap", "Performance mode", "Skip panel blur, slide animations and wallpaper; keep cards solid for maximum speed", "Safe", Prefs.PERFORMANCE_MODE, false, null);
+        tog("in_app_branding", L, "pencil", "Custom in-app branding", "Use your own hub title and subtitle; edit the strings in Extensions & Styling", "Local", Prefs.BC_INAPP_BRANDING, false, null);
+        choice("panel_wallpaper", L, "image", "Panel wallpaper", "Gradient backdrop behind the ChapChap panel; cards become slightly translucent", Prefs.BC_WALLPAPER, 0,
+                new String[]{"Off", "Aurora", "Midnight", "Ember", "Ocean", "Sunset"}, new int[]{0, 1, 2, 3, 4, 5});
         choice("anim_speed", L, "play", "Panel animation", "Transition speed for the menu", Prefs.ANIM_SPEED, 1,
                 new String[]{"Off", "Smooth", "Snappy"}, new int[]{0, 1, 2});
         choice("app_night_mode", L, "sun", "Snapchat app theme (internal)", "Writes Snapchat's own Appearance store; restart Snapchat to apply", Prefs.APP_NIGHT_MODE, 0,

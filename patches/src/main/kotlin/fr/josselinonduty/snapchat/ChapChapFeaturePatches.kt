@@ -687,6 +687,14 @@ val feature_stealth_indicator = featureTogglePatch(
     prefKey = "stealth_indicator",
 )
 
+val feature_crash_safe_mode = featureTogglePatch(
+    name = "Crash-loop safe mode",
+    description = "Pause optional effects automatically after three Snapchat starts within 45 seconds",
+    default = true,
+    owner = snapTweaksCorePatch,
+    prefKey = "crash_safe_mode",
+)
+
 val feature_disable_ads = featureTogglePatch(
     name = "Remove ads",
     description = "Block Stories, Spotlight and chat ads",
@@ -1191,6 +1199,32 @@ val feature_reopen_last_screen = featureTogglePatch(
     default = false,
     owner = snapTweaksCorePatch,
     prefKey = "reopen_last_screen",
+)
+
+val feature_performance_mode = featureTogglePatch(
+    name = "Performance mode",
+    description = "Skip panel blur, slide animations and wallpaper; keep cards solid for maximum speed",
+    default = false,
+    owner = snapTweaksCorePatch,
+    prefKey = "performance_mode",
+)
+
+val feature_bc_inapp_branding = featureTogglePatch(
+    name = "Custom in-app branding",
+    description = "Use your own hub title and subtitle; edit the strings in Extensions & Styling",
+    default = false,
+    owner = snapTweaksCorePatch,
+    prefKey = "bc_inapp_branding",
+)
+
+val feature_bc_panel_wallpaper = featureChoicePatch(
+    name = "Panel wallpaper",
+    description = "Gradient backdrop behind the ChapChap panel; cards become slightly translucent",
+    owner = snapTweaksCorePatch,
+    prefKey = "bc_panel_wallpaper",
+    defaultStored = "0",
+    optionTitle = "Panel wallpaper",
+    choiceValues = mapOf("Off" to "0", "Aurora" to "1", "Midnight" to "2", "Ember" to "3", "Ocean" to "4", "Sunset" to "5"),
 )
 
 val feature_anim_speed = featureChoicePatch(

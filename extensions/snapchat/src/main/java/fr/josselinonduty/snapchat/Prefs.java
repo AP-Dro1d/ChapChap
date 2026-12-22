@@ -262,6 +262,17 @@ public final class Prefs {
     public static final String BC_RECENT_FEATURES = "bc_recent_features";
     public static final String BC_CUSTOM_PRESETS = "bc_custom_presets";
     public static final String BC_PRESET_UNDO = "bc_preset_undo";
+    // Bettercord-inspired UI/QoL additions: performance, crash guard, branding, wallpaper and onboarding.
+    public static final String PERFORMANCE_MODE = "performance_mode";
+    public static final String CRASH_SAFE_MODE = "crash_safe_mode";
+    public static final String BC_INAPP_BRANDING = "bc_inapp_branding";
+    public static final String BC_HUB_TITLE = "bc_hub_title";
+    public static final String BC_HUB_SUBTITLE = "bc_hub_subtitle";
+    public static final String BC_WALLPAPER = "bc_panel_wallpaper";
+    public static final String BC_HUB_WELCOME_SEEN = "bc_hub_welcome_seen";
+    public static final String BC_BOOT_ATTEMPTS = "bc_boot_attempts";
+    public static final String BC_BOOT_TS = "bc_boot_ts";
+    public static final String BC_SAFE_MODE_AT = "bc_safe_mode_at";
     public static final String BC_BOOKMARKS = "bc_bookmarks";
     public static final String BC_PINNED_TOOLS = "bc_pinned_tools";
     public static final String BC_KEYWORD_RULES = "bc_keyword_rules";
@@ -739,6 +750,12 @@ public final class Prefs {
                 .remove(TRANSPARENCY)
                 .remove(BLUR)
                 .remove(CORNER)
+                .remove(PERFORMANCE_MODE)
+                .remove(BC_INAPP_BRANDING)
+                .remove(BC_HUB_TITLE)
+                .remove(BC_HUB_SUBTITLE)
+                .remove(BC_WALLPAPER)
+                .remove(BC_HUB_WELCOME_SEEN)
                 .apply();
         for (fr.josselinonduty.snapchat.filter.HiderRules.Rule rule : fr.josselinonduty.snapchat.filter.HiderRules.all()) {
             p().edit().remove(rule.key).apply();
