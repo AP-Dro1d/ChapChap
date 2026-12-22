@@ -1,6 +1,13 @@
 # ChapChap Device & Feature Test Report
 
-_Last updated: 2026-12-22 (bc23 build, target 14.37 live boot/settings verification + Auto Spotlight Story-toggle & Android 17 guards, working tree on `dev` after `v1.1.0-dev.4`)_
+_Last updated: 2026-12-22 (bc23 build live-verified on target 14.37: boot logo, Settings, branded landing + login form; Auto Spotlight Android 17 limit accepted by Commander, working tree on `dev` after `v1.1.0-dev.5`)_
+
+## Batch 5f (live 14.37 login/landing verification + accepted Auto Spotlight Android 17 limitation)
+
+- **Target 14.37 logged-out splash/login verified live (SM-S948B, `chapchap-bc23.apk`):** used ChapChap Account switcher (both @skifvdrhc and @rockythealt6 have local passwords saved) to switch @skifvdrhc → @rockythealt6, then back → @skifvdrhc. Logcat sequence: `Switch requested target=@rockythealt6 current=@skifvdrhc` → `customised landing page: Google/Sign Up hidden, logo replaced, Log in button styled` (twice) → `auto-advancing landing -> login form` → `official one-tap opt-in checkbox forced off (b1)` → `customised login form: Google/passkey buttons hidden` → `auto-login fill for @rockythealt6 from encrypted local credential` → `auto-login tapped Snapchat Log in button`; same sequence for @skifvdrhc.
+- **Captured evidence:** branded landing screen on 14.37 `switch_yellow_6.jpg` / `switch_yellow_8.jpg` / `back_frame_07.jpg` — official yellow screen with ChapChap monkey logo and a single yellow outlined **Log in** button, no Google/Sign Up buttons. Login form on 14.37 `back_frame_10.jpg` / `back_frame_12.jpg` — username `skifvdrhc` prefilled, password prefilled from local vault, standard Log In button, **no Google/passkey buttons**, **no Save Login Info checkbox**, toast `ChapChap: signing in as @skifvdrhc from local vault`, then `Logging In`. Final profile UI dump confirmed signed in as `skifvdrhc` (Alexander The Sigma) — phone restored to original account.
+- **Commander decision recorded:** explicitly accepted the Android 16/17 Auto Spotlight platform limitation via trusted confirmation: keep current safe behavior (never wake screen, never show black/Snapchat; background loop returns Idle on screen-off/locked/in-use Android 16+; manual Run now works while interactive). Do not pursue root/system-only off-screen upload paths.
+- No code changes in this batch (evidence/docs only).
 
 ## Batch 5e (bc23 build — target 14.37 boot logo, clean Settings, Story-toggle detector, Android 17 Auto Spotlight guards)
 
