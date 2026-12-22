@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.5** (`dev`) · **21 patches** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.6** (`dev`) · **21 patches** · **409 options** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 **Supported versions:** `14.37.0.56` `14.33.1.0`
 
-| Patch | Description | Options |
+| Patch | Description | Options (409) |
 |---|---|---|
 | **ChapChap Valdi host routing** | Adds the compiled ChapChap Valdi module asset for in-host Valdi subscreen navigation |  |
 | **ChapChap branding** | Replaces Snapchat launcher icon with the ChapChap yellow ghost icon and injects login branding assets |  |
@@ -34,7 +34,7 @@
 
 ### Patch options
 
-### Deleted messages options
+### Deleted messages options (4)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
@@ -43,7 +43,7 @@
 | **Deleted marker** | `msg_deleted_prefix` | On | Prefix restored chat text with [deleted] |
 | **Restore deleted from log** | `restore_from_db` | On | Rebuild deleted chat text from the local DB |
 
-### Disable ads options
+### Disable ads options (3)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
@@ -51,7 +51,7 @@
 | **Remove ads** | `disable_ads` | On | Block Stories, Spotlight and chat ads |
 | **Block chat ad request only** | `chat_ad_request_block` | Off | Chat ad delegate NOTFOUND without Remove ads |
 
-### Extra features options
+### Extra features options (13)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
@@ -69,21 +69,21 @@
 | **Infinite story boost** | `infinite_story_boost` | Off | Expire boost banners older than 24 hours |
 | **No friend score delay** | `no_friend_score_delay` | Off | Drop the friend score refresh throttle |
 
-### Fake Snapscore options
+### Fake Snapscore options (2)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Fake Snapscore** | `fake_snap_score_on` | Off | Show a custom score on your own profile |
 | **Fake Snapstreak** | `fake_snapstreak_on` | Off | Show a custom streak count on your profile |
 
-### Fake Traveler options
+### Fake Traveler options (2)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Resume fake location** | `travel_boot_resume` | On | Restore mock GPS after restart or boot |
 | **Location spoofer** | `spoofer_enabled` | Off | Snap Map right rail (Valdi button): Teleport, Routes, Schedules, Instant reset |
 
-### Hollowify ports options
+### Hollowify ports options (7)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
@@ -95,7 +95,7 @@
 | **Hide streak restore** | `hide_streak_restore` | On | Hide expired streak restore prompts |
 | **Prevent forced logout** | `prevent_forced_logout` | On | Ignore server forced-logout broadcasts |
 
-### Privacy controls options
+### Privacy controls options (20)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
@@ -120,7 +120,7 @@
 | **Ghost exit-chat presence** | `hide_presence_exit` | Off | Drop exitConversation presence only |
 | **Screen Shield** | `secure_window` | Off | FLAG_SECURE blocks capture and recents |
 
-### SnapTweaks Menu options
+### SnapTweaks Menu options (350)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
@@ -475,7 +475,7 @@
 | **Hide 'Best Friends'** | `hide_ui_u2_best_friends` | Off | Hide “Best Friends” |
 | **Hide 'New Reactions'** | `hide_ui_u2_new_reactions` | Off | Hide “New Reactions” |
 
-### SnapVault auto-save options
+### SnapVault auto-save options (5)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
@@ -485,7 +485,7 @@
 | **Save audio** | `vault_save_audio` | On | Auto-save audio |
 | **SnapVault toasts** | `vault_toasts` | On | Show saved-item toast notifications |
 
-### Snapchat+ state spoof options
+### Snapchat+ state spoof options (3)
 
 | Option | Key | Default | Description |
 |---|---|---|---|

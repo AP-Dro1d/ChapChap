@@ -1,3 +1,9 @@
+## [1.0.0-dev.6](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **ci:** show option totals in generated patch docs ([53b9c96](https://github.com/AP-Dro1d/ChapChap/commit/53b9c96cd4adcd0a33296af676646d02f1290acd))
+
 ## [1.0.0-dev.5](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-22)
 
 ### ✨ New Features
