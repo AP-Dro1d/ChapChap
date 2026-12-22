@@ -175,10 +175,26 @@ public final class AutoSpotlightRunner {
             try {
                 PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
                 boolean interactive = pm != null && pm.isInteractive();
-                if (interactive) {
+                if (!interactive) {
+                    if (Build.VERSION.SDK_INT >= 36) {
+                        // Android 16+ blocks activity launches onto app-owned VirtualDisplays and
+                        // pauses default-display activities while the screen is off; return Idle
+                        // so the loop never wakes the screen or shows a black window.
+                        return "Idle: screen is off; waiting for next cycle";
+                    }
+                } else {
+                    KeyguardManager km = (KeyguardManager) app.getSystemService(Context.KEYGUARD_SERVICE);
+                    if (km != null && km.isKeyguardLocked()) {
+                        return "Idle: device locked; waiting for next cycle";
+                    }
                     Activity cur = ModOverlay.getResumedActivity();
-                    if (cur != null && !cur.getClass().getName().startsWith("fr.josselinonduty.snapchat.")) {
+                    if (cur == null || !cur.getClass().getName().startsWith("fr.josselinonduty.snapchat.")) {
                         return "Idle: Snapchat is in the foreground; waiting for next cycle";
+                    }
+                    if (Build.VERSION.SDK_INT >= 36) {
+                        // Physical fallback would replace the user's display with a blank task;
+                        // never do that from the background loop on Android 16+.
+                        return "Idle: display in use; background loop skipped on Android 16+";
                     }
                 }
             } catch (Throwable ignored) {
@@ -487,17 +503,19 @@ public final class AutoSpotlightRunner {
                 stealthLaunched = true;
                 Log.i(TAG, "stealth virtual launch fired display=" + stealthDisplayId);
             } else {
-                PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
-                if (pm != null && !pm.isInteractive()) {
-                    cleanupVirtual();
-                    return "Snapchat background window unavailable while screen is off";
-                }
                 cleanupVirtual();
+                PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
+                if (pm == null || !pm.isInteractive()) {
+                    return "Idle: screen is off; waiting for next cycle";
+                }
+                // Invisible-window upload on the default display while it is already interactive
+                // (including the lock screen via showWhenLocked). Window alpha=0, no turnScreenOn,
+                // no full wake lock: the display is never woken by this path.
                 launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
                 app.startActivity(launch);
                 stealthOnVirtual = false;
                 stealthLaunched = true;
-                Log.i(TAG, "stealth physical fallback launch fired");
+                Log.i(TAG, "stealth physical fallback launch fired (no wake)");
             }
         } catch (Throwable t) {
             cleanupVirtual();
@@ -819,7 +837,7 @@ public final class AutoSpotlightRunner {
                 Log.w(TAG, "pixel probe no data result=" + result[0]);
                 return null;
             }
-            int blue = 0, tested = 0;
+            int colored = 0, tested = 0;
             int[] dx = {0, 22, -22, 0, 0};
             int[] dy = {-22, 0, 0, 22, -14};
             for (int i = 0; i < dx.length; i++) {
@@ -830,12 +848,17 @@ public final class AutoSpotlightRunner {
                 if (alpha < 10) continue;
                 tested++;
                 int r = Color.red(c), g = Color.green(c), b = Color.blue(c);
-                if (b >= 170 && b > r + 35 && g >= 110) blue++;
+                int max = Math.max(r, Math.max(g, b));
+                int min = Math.min(r, Math.min(g, b));
+                // Enabled Snapchat switches use the accent colour (pink in the 14.37 dark sheet,
+                // blue/green in other themes); disabled switches are dark/neutral grey. A blue-only
+                // test missed the pink switch and caused Auto Spotlight to post to Story.
+                if (max >= 140 && (max - min) >= 55) colored++;
             }
             bmp.recycle();
             if (tested == 0) return null;
-            Log.i(TAG, "toggle pixel probe blue=" + blue + "/" + tested);
-            return blue >= 2;
+            Log.i(TAG, "toggle pixel probe colored=" + colored + "/" + tested);
+            return colored >= 2;
         } catch (Throwable t) {
             Log.w(TAG, "pixel probe failed: " + t);
             return null;
@@ -979,6 +1002,20 @@ public final class AutoSpotlightRunner {
             stealthThread = ht;
             stealthPresentation = pres;
             stealthDisplayId = displayId;
+            // Android 16+/17 denies activity launches from ordinary apps onto private
+            // VirtualDisplays (ACTIVITY_EMBEDDING / INTERNAL_SYSTEM_WINDOW required), even when
+            // the target has allowEmbedded; check first and skip the exception cleanly.
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.app.ActivityManager am = (android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE);
+                    if (am != null && !am.isActivityStartAllowedOnDisplay(app, displayId, launch)) {
+                        Log.i(TAG, "virtual display launch blocked by Android policy; using invisible fallback");
+                        cleanupVirtual();
+                        return false;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
             ActivityOptions opts = ActivityOptions.makeBasic();
             opts.setLaunchDisplayId(displayId);
             app.startActivity(launch, opts.toBundle());

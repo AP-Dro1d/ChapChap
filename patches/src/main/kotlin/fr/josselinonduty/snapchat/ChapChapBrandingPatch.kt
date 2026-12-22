@@ -84,6 +84,20 @@ val chapchapBrandingPatch = snapResourcePatch(
             val app = doc.getElementsByTagName("application").item(0) as org.w3c.dom.Element
             app.setAttribute("android:icon", "@mipmap/$CHAPCHAP_ICON_NAME")
             app.setAttribute("android:roundIcon", "@mipmap/$CHAPCHAP_ICON_NAME")
+            // Snapchat's launcher activities are <activity-alias> entries (BlackPantherAlias,
+            // ChromeDripAlias, seasonal aliases...) that each override android:icon with a stock
+            // Snapchat mipmap. Android 12+ derives the system splash-screen icon from the launched
+            // activity's icon, so the aliases must point at the ChapChap icon too or the boot screen
+            // shows the Snapchat ghost regardless of windowBackground.
+            var aliasCount = 0
+            val aliases = doc.getElementsByTagName("activity-alias")
+            for (i in 0 until aliases.length) {
+                val alias = aliases.item(i) as org.w3c.dom.Element
+                alias.setAttribute("android:icon", "@mipmap/$CHAPCHAP_ICON_NAME")
+                alias.setAttribute("android:roundIcon", "@mipmap/$CHAPCHAP_ICON_NAME")
+                aliasCount++
+            }
+            println("ChapChapBranding: launcher alias icons -> $CHAPCHAP_ICON_NAME count=$aliasCount")
         }
 
         // Runtime-drawn login assets go into the APK root workspace assets/ (same path the Valdi host asset uses).

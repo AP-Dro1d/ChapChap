@@ -205,14 +205,7 @@ public final class MediaVault {
                 int total = savedImages + savedVideos + savedAudio;
                 msg = "SnapVault saved " + total + " item" + (total == 1 ? "" : "s");
             }
-            if (Prefs.getBool(Prefs.VAULT_TOASTS, true)) {
-                main.post(() -> {
-                    try {
-                        Toast.makeText(appContext, Loc.t(msg), Toast.LENGTH_SHORT).show();
-                    } catch (Throwable ignored) {
-                    }
-                });
-            }
+            Log.i(TAG, msg);
         }
     }
 
