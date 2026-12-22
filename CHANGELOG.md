@@ -1,3 +1,13 @@
+## [1.0.0-dev.7](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-22)
+
+### ✨ New Features
+
+* **patches:** make every registry feature a selectable patch ([45c2c4c](https://github.com/AP-Dro1d/ChapChap/commit/45c2c4ce04c1e491a0b04dab8e89187285c8a3bd))
+
+### 🐛 Bug Fixes
+
+* **patches:** drop stale module option callers ([1d461c3](https://github.com/AP-Dro1d/ChapChap/commit/1d461c399f99cd44c01ec67eb186d2266ee68951))
+
 ## [1.0.0-dev.6](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.5...v1.0.0-dev.6) (2026-12-22)
 
 ### 🐛 Bug Fixes

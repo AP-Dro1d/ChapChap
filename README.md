@@ -25,11 +25,11 @@ Prefer manual? Grab the `.mpp` bundle from the [latest release](https://github.c
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0-dev.6](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.6)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**21 patches** · **409 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
+> **[v1.0.0-dev.7](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.0.0-dev.7)**&nbsp;&nbsp;&middot;&nbsp;&nbsp;`dev`&nbsp;&nbsp;&middot;&nbsp;&nbsp;**430 patches** · **409 options** across **1 app**&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)
 
 | # | App | Patches | Options | Version | Package |
 |---|---|---|---|---|---|
-| 1 | [**Snapchat**](PATCHES.md#snapchat-comsnapchatandroid) | 21 | 409 | `14.37.0.56`, `14.33.1.0` | [`com.snapchat.android`](https://play.google.com/store/apps/details?id=com.snapchat.android) |
+| 1 | [**Snapchat**](PATCHES.md#snapchat-comsnapchatandroid) | 430 | 409 | `14.37.0.56`, `14.33.1.0` | [`com.snapchat.android`](https://play.google.com/store/apps/details?id=com.snapchat.android) |
 <!-- PATCHES_END -->
 
 &nbsp;

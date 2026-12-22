@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.6** (`dev`) · **21 patches** · **409 options** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.7** (`dev`) · **430 patches** · **409 options** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -10,487 +10,2891 @@
 
 | Patch | Description | Options (409) |
 |---|---|---|
+| **Accent color** | Accent for switches, chips and highlights | • Accent color |
+| **Account switcher / backup** | Backup + restore Snapchat shared_prefs/databases/small files to/from app external storage (SnapTweaks settings preserved; no live login automation) | • Enabled |
+| **AppLock** | Require a PIN before Snapchat opens | • Enabled |
+| **Appearance bootstrap override** | Client bootstrap theme applied on next launch | • Appearance bootstrap override |
+| **Auto Spotlight** | Background loop every 2-3 min: download newest trending video + description, post natively to Spotlight with Share to Story off | • Enabled |
+| **Auto delete sent messages** | Erase outgoing messages natively after a short delay | • Enabled |
+| **Auto mark as read** | Mark incoming chats/snaps read natively (off with ghost reads) | • Enabled |
+| **Auto open snaps** | Send native READ update for incoming snaps | • Enabled |
+| **Auto reply** | Reply to incoming chats with a configured text + cooldown | • Enabled |
+| **Auto-sender jitter** | Randomize delay between spam sends | • Enabled |
+| **Auto-sender numbering** | Append #1, #2... to each spam message | • Enabled |
+| **Auto-sender retry** | Retry a failed native send once | • Enabled |
+| **Auto-sender uppercase** | Send spam messages in UPPERCASE | • Enabled |
+| **Better transcript** | Override ASR language model/UI language for voice note transcripts | • Enabled |
+| **Block analytics uploads** | Stop Blizzard analytics windows | • Enabled |
+| **Block chat ad request only** | Chat ad delegate NOTFOUND without Remove ads | • Enabled |
+| **Block recording callback** | Neutralise screen-recording callback only | • Enabled |
+| **Block screenshot callback** | Neutralise Android screenshot callback only | • Enabled |
+| **Bypass action restrictions** | Keep save + react on restricted messages | • Enabled |
+| **Bypass video length restriction** | Lift memories picker clip and snap duration caps | • Enabled |
+| **COF Override (config booleans)** | Force listed Snapchat config IDs true (or !ID false) on config providers fqh.A/a and hxf.A/a | • Enabled |
+| **Call recorder (mic/speaker)** | Record call audio from VOICE_CALL -&gt; VOICE_COMMUNICATION -&gt; MIC while a call is off-hook; 5 s self-test; saves WAV to Music/SnapTweaks/CallRecordings (remote party depends on routing) | • Enabled |
+| **Camera &amp; config optimization** | Override Snapchat config: JPEG quality 100, camera session/HD-mode/continuity flags, bypass ad gate, highest FPS, early camera start | • Enabled |
+| **Camera &amp; upload quality max** | Force media upload quality LEVEL_MAX and high-bitrate transcoding | • Enabled |
+| **Category blurbs** | Show blurbs on hub category cards | • Enabled |
 | **ChapChap Valdi host routing** | Adds the compiled ChapChap Valdi module asset for in-host Valdi subscreen navigation |  |
 | **ChapChap branding** | Replaces Snapchat launcher icon with the ChapChap yellow ghost icon and injects login branding assets |  |
-| **Deleted messages** | Keeps deleted/erased chat messages: hooks both com.snapchat.client.messaging.Message constructors so original MessageContent/MessageMetadata are cached and restored when Snapchat builds the deleted placeholder (text bubbles get a [deleted] marker), and logs messages locally for the Message vault viewer. Runtime switch: Tools → Keep deleted messages. | • Keep deleted messages<br>• Restore deleted in chat<br>• Deleted marker<br>• Restore deleted from log |
+| **Chat row message preview** | Show the latest kept message under each chat row | • Enabled |
+| **Chat row snap preview** | Show the latest SnapVault-saved snap image as a thumbnail on chat rows whose newest message is a Snap | • Enabled |
+| **Chat wallpaper downloader** | Decrypt conversation chat wallpapers (AES-256-CBC) and save to Pictures/SnapTweaks/ChatWallpapers | • Enabled |
+| **Clean clipboard links** | Strip tracking params from copied links | • Enabled |
+| **Clean invisible chars on send** | Strip zero-width and bidi control characters | • Enabled |
+| **Compact rows** | Tighter feature rows, more per screen | • Enabled |
+| **Conversation toolbox** | Native per-chat dialog: clear history, message vault and chat id lookup | • Enabled |
+| **Convert message edit (local)** | Locally convert recent SNAP messages to external media in chat and restore the original bytes | • Enabled |
+| **Custom JSON theme** | Use colors from your JSON theme | • Enabled |
+| **Custom emoji map in app text** | Apply your emoji JSON map to displayed Snapchat text | • Enabled |
+| **Custom emoji map on send** | Replace emojis using your JSON map on send | • Enabled |
+| **Custom streak expiration** | Show streak time left as 5🔥 2h 15m instead of hourglass emoji | • Enabled |
+| **Debug view inspector** | Expose view ids and text via accessibility | • Enabled |
+| **Default volume controls** | Let volume keys control system volume | • Enabled |
+| **Deleted marker** | Prefix restored chat text with [deleted] | • Enabled |
+| **Deleted messages** | Keeps deleted/erased chat messages: hooks both com.snapchat.client.messaging.Message constructors so original MessageContent/MessageMetadata are cached and restored when Snapchat builds the deleted placeholder (text bubbles get a [deleted] marker), and logs messages locally for the Message vault viewer. Runtime switch: Tools → Keep deleted messages. |  |
+| **Detail version badge** | Show vX.Y.Z pill on detail screens | • Enabled |
+| **Developer mode** | Unlock config JSON export, import and diagnostics | • Enabled |
+| **Device Spoofer (Build fields)** | Rewrite android.os.Build model/manufacturer/brand/device/product/fingerprint fields + app-side Android ID and installer package reads in-process | • Enabled |
+| **Dim behind panel** | Darken Snapchat behind the panel | • Enabled |
+| **Disable Custom Tabs** | Open links without binding Chrome Custom Tabs | • Enabled |
+| **Disable GMS dialogs** | Suppress Google Play Services error dialogs | • Enabled |
+| **Disable Memories Snap feed** | Block the Camera Memories feed entry | • Enabled |
 | **Disable SSL pinning** | Disables Snapchat's certificate pinning so a user-installed proxy CA (mitmproxy, Burp, HTTP Toolkit) can decrypt traffic: native Cronet gets no CertPins and the built-in 'disable SSL cert validation for testing' flag, OkHttp CertificatePinner.check becomes a no-op, and network_security_config trusts user certificates in base-config. |  |
-| **Disable ads** | Blocks Stories/Spotlight/Chat feed ad insertion and removes the advertising ID permissions (runtime switch: SnapTweaks → Home → Remove ads). Also hosts the Blizzard upload short-circuit, which is driven by its own 'Block analytics uploads' switch. | • Block analytics uploads<br>• Remove ads<br>• Block chat ad request only |
+| **Disable ads** | Blocks Stories/Spotlight/Chat feed ad insertion and removes the advertising ID permissions (runtime switch: SnapTweaks → Home → Remove ads). Also hosts the Blizzard upload short-circuit, which is driven by its own 'Block analytics uploads' switch. |  |
+| **Disable confirmation dialogs** | Auto-confirm Snapchat erase/remove/block/clear dialogs | • Enabled |
 | **Disable location** | Removes location permissions and reports no usable location provider. Conflicts with Fake Traveler — leave off to use the map or location spoofer. |  |
-| **Extra features** | Extra runtime-gated tweaks: disable Custom Tabs, GMS dialogs, Memories Snap feed, Telecom registration, forced keyboard, replay-in-feed and forced volume controls; hide active music; Meo passcode bypass; video length bypass; infinite story boost; no friend score delay; block outgoing sends. | • Prevent message sending<br>• Meo passcode bypass<br>• Bypass video length restriction<br>• Disable replay in friend feed<br>• Disable Custom Tabs<br>• Disable GMS dialogs<br>• Disable telecom framework<br>• Hide active music<br>• Prevent forced keyboard<br>• Disable Memories Snap feed<br>• Default volume controls<br>• Infinite story boost<br>• No friend score delay |
-| **Fake Snapscore** | hollowify port: visually replaces the Snapscore number shown on your own profile and in the 'Your Snapscore' pill dialog with a custom value (Tools → Snapscore → Fake Snapscore). Display-only and local to this device: your real Snapscore is stored server-side and is not changed, other people still see your real score. Runtime switch: Fake Snapscore. | • Fake Snapscore<br>• Fake Snapstreak |
-| **Fake Traveler** | Non-root mock GPS with a Snap Map globe button (Teleport, Routes, Schedules, Instant reset), place/coordinate search, saved places, OSRM road routes, accuracy control and auto-resume after reboot. Adds ACCESS_MOCK_LOCATION; select Snapchat (or Snapchat Clone) under Developer options â†’ Select mock location app, then open SnapTweaks â†’ Travel. Conflicts with Disable location. | • Resume fake location<br>• Location spoofer |
+| **Disable permission requests** | Auto-answer Snapchat runtime permission requests as granted without system dialogs and short-circuit app permission checks (s4h/a, xla1/b; system checks still apply) | • Enabled |
+| **Disable replay in friend feed** | Replace replay requests with the action menu | • Enabled |
+| **Disable telecom framework** | Skip Jetpack Telecom registration | • Enabled |
+| **Double tap chat action** | Double-tap a chat item to copy its text and mark it read (suppresses reply camera) | • Enabled |
+| **Drop READ updates** | Drop READ message updates only | • Enabled |
+| **Drop RELEASE updates** | Drop RELEASE message updates only | • Enabled |
+| **Drop REPLAY updates** | Drop REPLAY message updates only | • Enabled |
+| **Drop SAVE updates** | Drop SAVE message updates only | • Enabled |
+| **Drop SCREENSHOT updates** | Drop SCREENSHOT updates only | • Enabled |
+| **Drop SCREEN_RECORD updates** | Drop SCREEN_RECORD updates only | • Enabled |
+| **Drop UNSAVE updates** | Drop UNSAVE message updates only | • Enabled |
+| **Edit text override** | Remove input length caps and allow multiline | • Enabled |
+| **Emoji image rendering** | Draw built-in/external PNG emoji as images in app text | • Enabled |
+| **Expand :shortcodes: on send** | Turn :fire: :heart: codes into emoji on send | • Enabled |
+| **Extra features** | Extra runtime-gated tweaks: disable Custom Tabs, GMS dialogs, Memories Snap feed, Telecom registration, forced keyboard, replay-in-feed and forced volume controls; hide active music; Meo passcode bypass; video length bypass; infinite story boost; no friend score delay; block outgoing sends. |  |
+| **Fake Snapscore** | hollowify port: visually replaces the Snapscore number shown on your own profile and in the 'Your Snapscore' pill dialog with a custom value (Tools → Snapscore → Fake Snapscore). Display-only and local to this device: your real Snapscore is stored server-side and is not changed, other people still see your real score. Runtime switch: Fake Snapscore. |  |
+| **Fake Snapscore (toggle)** | Show a custom score on your own profile | • Enabled |
+| **Fake Snapstreak** | Show a custom streak count on your profile | • Enabled |
+| **Fake Traveler** | Non-root mock GPS with a Snap Map globe button (Teleport, Routes, Schedules, Instant reset), place/coordinate search, saved places, OSRM road routes, accuracy control and auto-resume after reboot. Adds ACCESS_MOCK_LOCATION; select Snapchat (or Snapchat Clone) under Developer options â†’ Select mock location app, then open SnapTweaks â†’ Travel. Conflicts with Disable location. |  |
+| **First-run battery prompt** | Show the battery optimization prompt once | • Enabled |
+| **Force messages reactable** | Reactable action only (master off) | • Enabled |
+| **Force messages saveable** | Saveable action only (master off) | • Enabled |
+| **Free snap timer** | Lift custom snap-mode duration limits | • Enabled |
+| **Friend notes** | Local per-friend notes shown as a pill on chat rows (no server sync) | • Enabled |
 | **GMS support** | Keeps Google Play services intact and adds the com.google.android.gms package query (Android 11+ visibility). Works together with the signature spoof for GMS-backed login and APIs. |  |
-| **Hollowify ports** | Direct ports from hollowify/PurrfectSnap: Prevent forced logout (drops forced broadcasts in ForcedLogoutBroadcastReceiver.onReceive), Bypass message action restrictions (forces mIsSaveable/mIsReactable on built MessageMetadata), Unsaveable outgoing messages (flips mSavePolicy to PROHIBITED in ConversationManager.sendMessageWithContent), Hide streak restore (clears mExpiredStreak in StreakMetadata.&lt;init&gt;), Disable snap mode restrictions (nulls mSelfDestructSnapDurationMs in SnapModeInfo.&lt;init&gt;), Remove groups locked status (sets Conversation.mLockedState to UNLOCKED) and Unlimited snap view time (SNAP content mediaAttributes proto edit in MessageVault). Runtime switches: SnapTweaks -&gt; Tools -&gt; Hollowify ports. | • Bypass action restrictions<br>• Unsaveable outgoing<br>• Free snap timer<br>• Unlimited snap view<br>• Unlock group chats<br>• Hide streak restore<br>• Prevent forced logout |
-| **Privacy controls** | Ghost receipts, ghost typing, ghost capture and ghost presence: runtime switches (default off) that drop outgoing opened/read/viewed receipts, save/unsave/screenshot/screen-record/replay alerts, typing indicators, chat enter/exit presence signals and Android screenshot/screen-recording detection callbacks before Snapchat sends them. | • Ghost read receipts<br>• Ghost save alerts<br>• Ghost typing<br>• Hide active presence<br>• Ghost legacy typing<br>• Ghost presence typing<br>• Ghost chat reads only<br>• Ghost media views only<br>• Drop READ updates<br>• Drop RELEASE updates<br>• Drop SAVE updates<br>• Drop UNSAVE updates<br>• Drop SCREENSHOT updates<br>• Drop SCREEN_RECORD updates<br>• Drop REPLAY updates<br>• Block screenshot callback<br>• Block recording callback<br>• Ghost enter-chat presence<br>• Ghost exit-chat presence<br>• Screen Shield |
+| **Ghost chat reads only** | Hide displayedMessages receipts only | • Enabled |
+| **Ghost enter-chat presence** | Drop enterConversation presence only | • Enabled |
+| **Ghost exit-chat presence** | Drop exitConversation presence only | • Enabled |
+| **Ghost legacy typing** | Hide legacy typing notifications only | • Enabled |
+| **Ghost media views only** | Hide mediaMessagesDisplayed receipts only | • Enabled |
+| **Ghost presence typing** | Hide Valdi typing events only | • Enabled |
+| **Ghost read receipts** | Don't send opened or read receipts | • Enabled |
+| **Ghost save alerts** | No save, screenshot or replay alerts | • Enabled |
+| **Ghost typing** | Don't send typing indicators | • Enabled |
+| **Glass tab switcher** | Floating frosted-glass capsule behind Snapchat's bottom tab bar (experimental, toggles live) | • Enabled |
+| **Global Snapchat tint** | Client-side color filter over all of Snapchat | • Global Snapchat tint |
+| **Global app theme preset** | One-tap palette for all of Snapchat: tint, filter, window and bars | • Global app theme preset |
+| **Global render filter** | Full-window render filter: grayscale, sepia, invert | • Global render filter |
+| **Hide 'Account Settings'** | Hide “Account Settings” | • Enabled |
+| **Hide 'Add Friend'** | Hide “Add Friend” | • Enabled |
+| **Hide 'Add to Favorites'** | Hide “Add to Favorites” | • Enabled |
+| **Hide 'Add to Story'** | Hide “Add to Story” | • Enabled |
+| **Hide 'Add'** | Hide “Add” | • Enabled |
+| **Hide 'Added Me'** | Hide “Added Me” | • Enabled |
+| **Hide 'All'** | Hide “All” | • Enabled |
+| **Hide 'Allow'** | Hide “Allow” | • Enabled |
+| **Hide 'Apply'** | Hide “Apply” | • Enabled |
+| **Hide 'Are you sure?'** | Hide “Are you sure?” | • Enabled |
+| **Hide 'Back'** | Hide “Back” | • Enabled |
+| **Hide 'Best Friends'** | Hide “Best Friends” | • Enabled |
+| **Hide 'Blocked'** | Hide “Blocked” | • Enabled |
+| **Hide 'Calls'** | Hide “Calls” | • Enabled |
+| **Hide 'Cancel Subscription'** | Hide “Cancel Subscription” | • Enabled |
+| **Hide 'Cancel'** | Hide “Cancel” | • Enabled |
+| **Hide 'Chat Settings'** | Hide “Chat Settings” | • Enabled |
+| **Hide 'Chats'** | Hide “Chats” | • Enabled |
+| **Hide 'Clear'** | Hide “Clear” | • Enabled |
+| **Hide 'Close'** | Hide “Close” | • Enabled |
+| **Hide 'Confirm'** | Hide “Confirm” | • Enabled |
+| **Hide 'Continue'** | Hide “Continue” | • Enabled |
+| **Hide 'Create Story'** | Hide “Create Story” | • Enabled |
+| **Hide 'Create'** | Hide “Create” | • Enabled |
+| **Hide 'Data Saver'** | Hide “Data Saver” | • Enabled |
+| **Hide 'Decline'** | Hide “Decline” | • Enabled |
+| **Hide 'Delete Account'** | Hide “Delete Account” | • Enabled |
+| **Hide 'Delete'** | Hide “Delete” | • Enabled |
+| **Hide 'Dismiss'** | Hide “Dismiss” | • Enabled |
+| **Hide 'Display Name'** | Hide “Display Name” | • Enabled |
+| **Hide 'Done'** | Hide “Done” | • Enabled |
+| **Hide 'Edit Chat'** | Hide “Edit Chat” | • Enabled |
+| **Hide 'Edit Snap'** | Hide “Edit Snap” | • Enabled |
+| **Hide 'Edit'** | Hide “Edit” | • Enabled |
+| **Hide 'Email Address'** | Hide “Email Address” | • Enabled |
+| **Hide 'Email'** | Hide “Email” | • Enabled |
+| **Hide 'Emoji'** | Hide “Emoji” | • Enabled |
+| **Hide 'Everyone'** | Hide “Everyone” | • Enabled |
+| **Hide 'Favorite'** | Hide “Favorite” | • Enabled |
+| **Hide 'Favorites'** | Hide “Favorites” | • Enabled |
+| **Hide 'Feedback'** | Hide “Feedback” | • Enabled |
+| **Hide 'Filter'** | Hide “Filter” | • Enabled |
+| **Hide 'Flash'** | Hide “Flash” | • Enabled |
+| **Hide 'Friends Only'** | Hide “Friends Only” | • Enabled |
+| **Hide 'Friends'** | Hide “Friends” | • Enabled |
+| **Hide 'Friendship Profile'** | Hide “Friendship Profile” | • Enabled |
+| **Hide 'Get Started'** | Hide “Get Started” | • Enabled |
+| **Hide 'Ghost Mode'** | Hide “Ghost Mode” | • Enabled |
+| **Hide 'Got It'** | Hide “Got It” | • Enabled |
+| **Hide 'Group Chat'** | Hide “Group Chat” | • Enabled |
+| **Hide 'Group'** | Hide “Group” | • Enabled |
+| **Hide 'Groups'** | Hide “Groups” | • Enabled |
+| **Hide 'Help'** | Hide “Help” | • Enabled |
+| **Hide 'Hide Story'** | Hide “Hide Story” | • Enabled |
+| **Hide 'Hide'** | Hide “Hide” | • Enabled |
+| **Hide 'Ignore'** | Hide “Ignore” | • Enabled |
+| **Hide 'Install'** | Hide “Install” | • Enabled |
+| **Hide 'Invite via'** | Hide “Invite via” | • Enabled |
+| **Hide 'Invite'** | Hide “Invite” | • Enabled |
+| **Hide 'Join'** | Hide “Join” | • Enabled |
+| **Hide 'Later'** | Hide “Later” | • Enabled |
+| **Hide 'Learn More'** | Hide “Learn More” | • Enabled |
+| **Hide 'Leave Group'** | Hide “Leave Group” | • Enabled |
+| **Hide 'Leave'** | Hide “Leave” | • Enabled |
+| **Hide 'Lens'** | Hide “Lens” | • Enabled |
+| **Hide 'Location'** | Hide “Location” | • Enabled |
+| **Hide 'Login'** | Hide “Login” | • Enabled |
+| **Hide 'Mute Story'** | Hide “Mute Story” | • Enabled |
+| **Hide 'My Friends'** | Hide “My Friends” | • Enabled |
+| **Hide 'Name'** | Hide “Name” | • Enabled |
+| **Hide 'New Reactions'** | Hide “New Reactions” | • Enabled |
+| **Hide 'Next'** | Hide “Next” | • Enabled |
+| **Hide 'No Thanks'** | Hide “No Thanks” | • Enabled |
+| **Hide 'Not Now'** | Hide “Not Now” | • Enabled |
+| **Hide 'OK'** | Hide “OK” | • Enabled |
+| **Hide 'Open Settings'** | Hide “Open Settings” | • Enabled |
+| **Hide 'Open in Browser'** | Hide “Open in Browser” | • Enabled |
+| **Hide 'Open'** | Hide “Open” | • Enabled |
+| **Hide 'Options'** | Hide “Options” | • Enabled |
+| **Hide 'Password'** | Hide “Password” | • Enabled |
+| **Hide 'Pause'** | Hide “Pause” | • Enabled |
+| **Hide 'Phone Number'** | Hide “Phone Number” | • Enabled |
+| **Hide 'Play'** | Hide “Play” | • Enabled |
+| **Hide 'Privacy Settings'** | Hide “Privacy Settings” | • Enabled |
+| **Hide 'Privacy'** | Hide “Privacy” | • Enabled |
+| **Hide 'Profile'** | Hide “Profile” | • Enabled |
+| **Hide 'Public'** | Hide “Public” | • Enabled |
+| **Hide 'Remind Me'** | Hide “Remind Me” | • Enabled |
+| **Hide 'Remove from Favorites'** | Hide “Remove from Favorites” | • Enabled |
+| **Hide 'Remove'** | Hide “Remove” | • Enabled |
+| **Hide 'Report a Problem'** | Hide “Report a Problem” | • Enabled |
+| **Hide 'Reset Password'** | Hide “Reset Password” | • Enabled |
+| **Hide 'Restore'** | Hide “Restore” | • Enabled |
+| **Hide 'Save to Camera Roll'** | Hide “Save to Camera Roll” | • Enabled |
+| **Hide 'Scan Snapcode'** | Hide “Scan Snapcode” | • Enabled |
+| **Hide 'Scan'** | Hide “Scan” | • Enabled |
+| **Hide 'Security'** | Hide “Security” | • Enabled |
+| **Hide 'Send Feedback'** | Hide “Send Feedback” | • Enabled |
+| **Hide 'Send To'** | Hide “Send To” | • Enabled |
+| **Hide 'Share Profile'** | Hide “Share Profile” | • Enabled |
+| **Hide 'Share Story'** | Hide “Share Story” | • Enabled |
+| **Hide 'Show More'** | Hide “Show More” | • Enabled |
+| **Hide 'Skip'** | Hide “Skip” | • Enabled |
+| **Hide 'Snap'** | Hide “Snap” | • Enabled |
+| **Hide 'Snapchat Support'** | Hide “Snapchat Support” | • Enabled |
+| **Hide 'Snapchat'** | Hide “Snapchat” | • Enabled |
+| **Hide 'Sound'** | Hide “Sound” | • Enabled |
+| **Hide 'Status'** | Hide “Status” | • Enabled |
+| **Hide 'Stickers'** | Hide “Stickers” | • Enabled |
+| **Hide 'Story'** | Hide “Story” | • Enabled |
+| **Hide 'Take a Snap'** | Hide “Take a Snap” | • Enabled |
+| **Hide 'Theme'** | Hide “Theme” | • Enabled |
+| **Hide 'Try Again'** | Hide “Try Again” | • Enabled |
+| **Hide 'Unblock'** | Hide “Unblock” | • Enabled |
+| **Hide 'Unmute Story'** | Hide “Unmute Story” | • Enabled |
+| **Hide 'Unreplied'** | Hide “Unreplied” | • Enabled |
+| **Hide 'Unsave'** | Hide “Unsave” | • Enabled |
+| **Hide 'Update Now'** | Hide “Update Now” | • Enabled |
+| **Hide 'Update'** | Hide “Update” | • Enabled |
+| **Hide 'Upload'** | Hide “Upload” | • Enabled |
+| **Hide 'Username'** | Hide “Username” | • Enabled |
+| **Hide 'Video Call'** | Hide “Video Call” | • Enabled |
+| **Hide 'View All'** | Hide “View All” | • Enabled |
+| **Hide 'View More'** | Hide “View More” | • Enabled |
+| **Hide 'View'** | Hide “View” | • Enabled |
+| **Hide 'Voice Call'** | Hide “Voice Call” | • Enabled |
+| **Hide 'Watch'** | Hide “Watch” | • Enabled |
+| **Hide 'Yes'** | Hide “Yes” | • Enabled |
+| **Hide 'You'** | Hide “You” | • Enabled |
+| **Hide 'Zoom'** | Hide “Zoom” | • Enabled |
+| **Hide 1x speed label** | Hide “1x” | • Enabled |
+| **Hide AI Generated labels** | Hide “AI Generated” | • Enabled |
+| **Hide AI Lens button** | Hide “AI Lens” | • Enabled |
+| **Hide AI chat rows only** | AI_ROW pattern without the master switch | • Enabled |
+| **Hide AI features** | Hide AI rows, chips and AI upsells | • Enabled |
+| **Hide AI-generated labels** | Hide “AI-generated” | • Enabled |
+| **Hide Accepted labels** | Hide “Accepted” | • Enabled |
+| **Hide Add Friends buttons** | Hide “Add Friends” | • Enabled |
+| **Hide Added labels** | Hide “Added” | • Enabled |
+| **Hide Added-by labels** | Hide “Added by” labels | • Enabled |
+| **Hide Best Friends chip** | Hide the Best Friends filter chip | • Enabled |
+| **Hide Birthday labels** | Hide “Birthday” | • Enabled |
+| **Hide Bitmoji labels** | Hide “Bitmoji” | • Enabled |
+| **Hide Block action** | Hide “Block” | • Enabled |
+| **Hide Calls chip** | Hide the Calls filter chip | • Enabled |
+| **Hide Camera Reply pills** | Hide “Camera Reply” | • Enabled |
+| **Hide Camera Roll labels** | Hide “Camera Roll” | • Enabled |
+| **Hide Camera tab label** | Hide “Camera” | • Enabled |
+| **Hide Chat History** | Hide “Chat History” | • Enabled |
+| **Hide Chat Reply action** | Hide “Chat Reply” | • Enabled |
+| **Hide Chat colour row** | Hide “Chat colour” | • Enabled |
+| **Hide Chat tab label** | Hide “Chat” | • Enabled |
+| **Hide Clear Chat action** | Hide “Clear Chat” | • Enabled |
+| **Hide Community labels** | Hide “Community” | • Enabled |
+| **Hide Copy Link** | Hide “Copy Link” | • Enabled |
+| **Hide Copy action** | Hide “Copy” | • Enabled |
+| **Hide Create Group** | Hide “Create Group” | • Enabled |
+| **Hide Delete Chat action** | Hide “Delete Chat” | • Enabled |
+| **Hide Delivered receipts** | Hide “Delivered” labels | • Enabled |
+| **Hide Discover labels** | Hide “Discover” | • Enabled |
+| **Hide Double-tap to reply** | Hide “Double-tap to reply” | • Enabled |
+| **Hide Download labels** | Hide “Download” | • Enabled |
+| **Hide Edit Profile** | Hide “Edit Profile” | • Enabled |
+| **Hide Explore labels** | Hide “Explore” | • Enabled |
+| **Hide Filters labels** | Hide “Filters” | • Enabled |
+| **Hide Find Friends labels** | Hide “Find Friends” | • Enabled |
+| **Hide Forward message action** | Hide “Forward message” | • Enabled |
+| **Hide Free Trial labels** | Hide “Free Trial” | • Enabled |
+| **Hide Friend Request labels** | Hide “Friend Request” | • Enabled |
+| **Hide Friendships are Private** | Hide “Friendships are Private” | • Enabled |
+| **Hide Games chip** | Hide the Games filter chip | • Enabled |
+| **Hide Generate song action** | Hide “Generate song” | • Enabled |
+| **Hide Group Members header** | Hide “Group Members” | • Enabled |
+| **Hide Groups chip** | Hide the Groups filter chip | • Enabled |
+| **Hide Invite Friends labels** | Hide “Invite Friends” | • Enabled |
+| **Hide Joined labels** | Hide “Joined” | • Enabled |
+| **Hide Keep in Chat** | Hide “Keep in Chat” | • Enabled |
+| **Hide Left labels** | Hide “Left” | • Enabled |
+| **Hide Lenses labels** | Hide “Lenses” | • Enabled |
+| **Hide Log Out buttons** | Hide “Log Out” | • Enabled |
+| **Hide ME sender label** | Hide “ME” | • Enabled |
+| **Hide Manage Subscription** | Hide “Manage Subscription” | • Enabled |
+| **Hide Map tab** | Remove Map from the bottom bar | • Enabled |
+| **Hide Map tab label** | Hide “Map” | • Enabled |
+| **Hide Memories label** | Hide “Memories” | • Enabled |
+| **Hide More Options** | Hide “More Options” | • Enabled |
+| **Hide Mute Chat action** | Hide “Mute Chat” | • Enabled |
+| **Hide My AI chip** | Hide the My AI filter chip | • Enabled |
+| **Hide My AI row** | Remove My AI from the chat list | • Enabled |
+| **Hide My Stories labels** | Hide “My Stories” | • Enabled |
+| **Hide My Story labels** | Hide “My Story” | • Enabled |
+| **Hide Near me chip** | Hide the Near me filter chip | • Enabled |
+| **Hide Nearby labels** | Hide “Nearby” | • Enabled |
+| **Hide New Chat labels** | Hide “New Chat” | • Enabled |
+| **Hide New Friend labels** | Hide “New Friend” | • Enabled |
+| **Hide New Group** | Hide “New Group” | • Enabled |
+| **Hide New Reactions** | Hide the New Reactions banner | • Enabled |
+| **Hide New Snap labels** | Hide “New Snap” | • Enabled |
+| **Hide New chip** | Hide the New filter chip | • Enabled |
+| **Hide Notifications label** | Hide “Notifications” | • Enabled |
+| **Hide Opened receipts** | Hide “Opened” labels | • Enabled |
+| **Hide Our Chat header** | Hide “Our Chat” | • Enabled |
+| **Hide Outfit labels** | Hide “Outfit” | • Enabled |
+| **Hide Pending labels** | Hide “Pending” | • Enabled |
+| **Hide Pin Chat action** | Hide “Pin Chat” | • Enabled |
+| **Hide Places labels** | Hide “Places” | • Enabled |
+| **Hide Privacy Policy links** | Hide “Privacy Policy” | • Enabled |
+| **Hide Public Profile row** | Hide “Public Profile” | • Enabled |
+| **Hide Quick Add labels** | Hide “Quick Add” | • Enabled |
+| **Hide Received-from previews** | Hide “Received from” labels | • Enabled |
+| **Hide Remove Friend** | Hide “Remove Friend” | • Enabled |
+| **Hide Reply labels** | Hide “Reply” | • Enabled |
+| **Hide Report actions** | Hide “Report” | • Enabled |
+| **Hide Restore Purchases** | Hide “Restore Purchases” | • Enabled |
+| **Hide Save in Chat action** | Hide “Save in Chat” | • Enabled |
+| **Hide Save labels** | Hide “Save” | • Enabled |
+| **Hide Saved by labels** | Hide “Saved by” labels | • Enabled |
+| **Hide Saved labels** | Hide “Saved” | • Enabled |
+| **Hide Screen Recording labels** | Hide “Screen Recording” | • Enabled |
+| **Hide Search labels** | Hide “Search” | • Enabled |
+| **Hide Send labels** | Hide “Send” | • Enabled |
+| **Hide Sent labels** | Hide “Sent” | • Enabled |
+| **Hide Settings labels** | Hide “Settings” | • Enabled |
+| **Hide Share labels** | Hide “Share” | • Enabled |
+| **Hide Shared Stories** | Hide “Shared Stories” | • Enabled |
+| **Hide Shared labels** | Hide “Shared” | • Enabled |
+| **Hide Show transcript** | Hide “Show transcript” | • Enabled |
+| **Hide Snap Code labels** | Hide “Snap Code” | • Enabled |
+| **Hide Snap Map profile row** | Hide “Snap Map” | • Enabled |
+| **Hide Snap Reply action** | Hide “Snap Reply” | • Enabled |
+| **Hide Snapchat Plus labels** | Hide “Snapchat Plus” | • Enabled |
+| **Hide Snapchat+ label** | Hide “Snapchat+” | • Enabled |
+| **Hide Snapcode labels** | Hide “Snapcode” | • Enabled |
+| **Hide Snapstreak labels** | Hide “Snapstreak” | • Enabled |
+| **Hide Sounds labels** | Hide “Sounds” | • Enabled |
+| **Hide Sponsored labels** | Hide “Sponsored” | • Enabled |
+| **Hide Spotlight tab** | Remove Spotlight from the bottom bar | • Enabled |
+| **Hide Spotlight tab label** | Hide “Spotlight” | • Enabled |
+| **Hide Stories tab** | Remove Stories from the bottom bar | • Enabled |
+| **Hide Stories tab label** | Hide “Stories” | • Enabled |
+| **Hide Story Replies** | Hide “Story Replies” | • Enabled |
+| **Hide Story Views** | Hide “Story Views” | • Enabled |
+| **Hide Streak Restore prompts** | Hide “Streak Restore” | • Enabled |
+| **Hide Streaks chip** | Hide the Streaks filter chip | • Enabled |
+| **Hide Subscribe buttons** | Hide “Subscribe” | • Enabled |
+| **Hide Support links** | Hide “Support” | • Enabled |
+| **Hide TODAY labels** | Hide “TODAY” | • Enabled |
+| **Hide Tap to load** | Hide “Tap to load” | • Enabled |
+| **Hide Tap to view** | Hide “Tap to view” | • Enabled |
+| **Hide Team Snapchat row** | Remove Team Snapchat from the chat list | • Enabled |
+| **Hide Terms links** | Hide “Terms of Service” | • Enabled |
+| **Hide Unmute action** | Hide “Unmute” | • Enabled |
+| **Hide Unread filter chip** | Hide “Unread” | • Enabled |
+| **Hide Unreplied chip** | Hide the Unreplied filter chip | • Enabled |
+| **Hide Upgrade buttons** | Hide “Upgrade” | • Enabled |
+| **Hide View Profile** | Hide “View Profile” | • Enabled |
+| **Hide Viewed labels** | Hide “Viewed” | • Enabled |
+| **Hide Wallpaper row** | Hide “Wallpaper” | • Enabled |
+| **Hide Weather labels** | Hide “Weather” | • Enabled |
+| **Hide Yesterday labels** | Hide “Yesterday” | • Enabled |
+| **Hide active music** | Report no music playing to presence widgets | • Enabled |
+| **Hide active presence** | Hide enter / exit chat presence | • Enabled |
+| **Hide call buttons** | Hide CallButtonsView and FriendActionButton action controls | • Enabled |
+| **Hide extra Snapchat UI buttons** | Hide live-location, voice-record, sticker and story action buttons | • Enabled |
+| **Hide friends from chat feed** | Hide chat rows matching your hidden-name list | • Enabled |
+| **Hide member counts** | Hide “members” | • Enabled |
+| **Hide premium upsells** | Hide Snapchat+ banners and sponsored labels | • Enabled |
+| **Hide sponsored rows only** | Sponsored chat rows without the master | • Enabled |
+| **Hide streak restore** | Hide expired streak restore prompts | • Enabled |
+| **Hide upsell rows only** | Upsell chat rows without the master | • Enabled |
+| **Hold chat scroll position** | Stop the message list forcing auto-scroll to newest | • Enabled |
+| **Hollowify ports** | Direct ports from hollowify/PurrfectSnap: Prevent forced logout (drops forced broadcasts in ForcedLogoutBroadcastReceiver.onReceive), Bypass message action restrictions (forces mIsSaveable/mIsReactable on built MessageMetadata), Unsaveable outgoing messages (flips mSavePolicy to PROHIBITED in ConversationManager.sendMessageWithContent), Hide streak restore (clears mExpiredStreak in StreakMetadata.&lt;init&gt;), Disable snap mode restrictions (nulls mSelfDestructSnapDurationMs in SnapModeInfo.&lt;init&gt;), Remove groups locked status (sets Conversation.mLockedState to UNLOCKED) and Unlimited snap view time (SNAP content mediaAttributes proto edit in MessageVault). Runtime switches: SnapTweaks -&gt; Tools -&gt; Hollowify ports. |  |
+| **Hub progress bar** | Show active-count progress bar on hub | • Enabled |
+| **Infinite story boost** | Expire boost banners older than 24 hours | • Enabled |
+| **Instant translation** | Translate kept CHAT text on the fly via translate.googleapis.com before the bubble renders | • Enabled |
+| **Keep deleted messages** | Log messages Snapchat marks deleted | • Enabled |
+| **Keep screen awake** | Keep display on while viewing snaps | • Enabled |
+| **Location spoofer** | Snap Map right rail (Valdi button): Teleport, Routes, Schedules, Instant reset | • Enabled |
+| **Log text messages only** | Message vault ignores snaps and media | • Enabled |
+| **Material You 3** | Dynamic M3 palette from Android wallpaper colors | • Enabled |
+| **Meo passcode bypass** | Accept any passcode in Meo chats | • Enabled |
+| **Message indicators** | Badge latest message flags (snap, quoted, bundle, poll, audio, note…) on chat rows | • Enabled |
+| **Neutralize emoji skin tones** | Strip Fitzpatrick skin tone modifiers on send | • Enabled |
+| **No friend score delay** | Drop the friend score refresh throttle | • Enabled |
+| **Normalize fancy text on send** | NFKC-normalize fullwidth and ligature text | • Enabled |
+| **Old Bitmoji selfie** | Rewrite 3D Bitmoji render URLs to old 3D/2D selfie URLs | • Old Bitmoji selfie |
+| **Panel animation** | Transition speed for the menu | • Panel animation |
+| **Panel blur** | Blur behind the SnapTweaks panel | • Enabled |
+| **Pin conversations** | Force pinned feeds and remember pin status for selected chats | • Enabled |
+| **Prevent forced keyboard** | Block chat:showKeyboard auto-open requests | • Enabled |
+| **Prevent forced logout** | Ignore server forced-logout broadcasts | • Enabled |
+| **Prevent message sending** | Block outgoing messages from being sent | • Enabled |
+| **Privacy controls** | Ghost receipts, ghost typing, ghost capture and ghost presence: runtime switches (default off) that drop outgoing opened/read/viewed receipts, save/unsave/screenshot/screen-record/replay alerts, typing indicators, chat enter/exit presence signals and Android screenshot/screen-recording detection callbacks before Snapchat sends them. |  |
+| **Profile picture downloader** | Capture profile header with PixelCopy and save the top-left avatar to Pictures/SnapTweaks/ProfilePictures | • Enabled |
+| **Reduce motion** | Skip panel slide and fade animations | • Enabled |
+| **Refresh friend suggestions** | Add cache-buster + larger limit to suggestion requests | • Enabled |
 | **Remove Games tab** | Shows the plain Camera icon and label in the center tab instead of Games. |  |
 | **Remove Map tab** | Always removes the Map tab (static variant; the SnapTweaks menu toggle is runtime). |  |
 | **Remove Spotlight tab** | Always removes the Spotlight tab (static variant; the SnapTweaks menu toggle is runtime). |  |
 | **Remove Stories tab** | Always removes the Stories tab (static variant; the SnapTweaks menu toggle is runtime). |  |
+| **Remove ads** | Block Stories, Spotlight and chat ads | • Enabled |
+| **Reopen last screen** | Panel reopens where you left it | • Enabled |
+| **Restore deleted from log** | Rebuild deleted chat text from the local DB | • Enabled |
+| **Restore deleted in chat** | Put originals back on deleted bubbles | • Enabled |
+| **Resume fake location** | Restore mock GPS after restart or boot | • Enabled |
+| **Save audio** | Auto-save audio | • Enabled |
+| **Save photos** | Auto-save photos | • Enabled |
+| **Save videos** | Auto-save videos | • Enabled |
+| **Scheduled native sender** | Send chat messages on a background cadence | • Enabled |
+| **Screen Shield** | FLAG_SECURE blocks capture and recents | • Enabled |
+| **Send override** | Apply emoji/text transforms to Snapchat's own outgoing chats | • Enabled |
+| **Shortcode emojis on send** | Replace common emojis with :codes: on send | • Enabled |
 | **Show disclaimer** | Shows a one-time warning before the login screen: Snapchat has historically been unfriendly to modified apps, so only use accounts you do not care about. |  |
-| **SnapTweaks Menu** | Adds the SnapTweaks glass control panel with runtime switches, appearance/SnapGlass settings, Fake Traveler, Ghost receipts, SnapVault browser, Auto-Snap scheduler hooks and web tools. Opens in-app from the gear injected next to Snapchat's header search icon (hollowify-style, no launcher icon, no floating overlay). | • Streak expiry alert<br>• Send override<br>• Hold chat scroll position<br>• Auto mark as read<br>• Auto open snaps<br>• Auto reply<br>• Auto delete sent messages<br>• Double tap chat action<br>• Convert message edit (local)<br>• Better transcript<br>• Pin conversations<br>• Chat row message preview<br>• Conversation toolbox<br>• Instant translation<br>• Friend notes<br>• Message indicators<br>• Force messages saveable<br>• Force messages reactable<br>• Log text messages only<br>• Skip STATUS in log<br>• Custom streak expiration<br>• Strip emojis on send<br>• Shortcode emojis on send<br>• Clean invisible chars on send<br>• Normalize fancy text on send<br>• Expand :shortcodes: on send<br>• Custom emoji map on send<br>• Neutralize emoji skin tones<br>• Custom emoji map in app text<br>• Strip emojis from app text<br>• Emoji image rendering<br>• Keep screen awake<br>• Edit text override<br>• AppLock<br>• Device Spoofer (Build fields)<br>• Disable permission requests<br>• Stealth mode indicator<br>• Hide premium upsells<br>• Hide AI features<br>• Hide My AI row<br>• Hide Team Snapchat row<br>• Hide Stories tab<br>• Hide Spotlight tab<br>• Hide Map tab<br>• Clean clipboard links<br>• Hide AI chat rows only<br>• Hide sponsored rows only<br>• Hide upsell rows only<br>• Hide New Reactions<br>• Hide Near me chip<br>• Hide Unreplied chip<br>• Hide Calls chip<br>• Hide Best Friends chip<br>• Hide Streaks chip<br>• Hide New chip<br>• Hide Games chip<br>• Hide Groups chip<br>• Hide My AI chip<br>• Disable confirmation dialogs<br>• Refresh friend suggestions<br>• Hide friends from chat feed<br>• Hide extra Snapchat UI buttons<br>• Hide call buttons<br>• Old Bitmoji selfie<br>• Spotlight comment usernames<br>• COF Override (config booleans)<br>• Camera &amp; upload quality max<br>• Chat row snap preview<br>• Call recorder (mic/speaker)<br>• Chat wallpaper downloader<br>• Profile picture downloader<br>• Camera &amp; config optimization<br>• Theme<br>• Accent color<br>• Material You 3<br>• Panel blur<br>• Custom JSON theme<br>• Appearance bootstrap override<br>• UI font<br>• Reduce motion<br>• Compact rows<br>• Dim behind panel<br>• Hub progress bar<br>• Category blurbs<br>• Tool descriptions<br>• Detail version badge<br>• Toggle bounce<br>• Reopen last screen<br>• Panel animation<br>• Snapchat app theme (internal)<br>• Global app theme preset<br>• Global Snapchat tint<br>• Global render filter<br>• Snapchat window background<br>• Snapchat system bars<br>• Glass tab switcher<br>• Account switcher / backup<br>• Scheduled native sender<br>• Auto Spotlight<br>• Auto-sender jitter<br>• Auto-sender retry<br>• Auto-sender numbering<br>• Auto-sender uppercase<br>• First-run battery prompt<br>• Developer mode<br>• Debug view inspector<br>• Hide Camera Reply pills<br>• Hide Double-tap to reply<br>• Hide Unread filter chip<br>• Hide Sent labels<br>• Hide New Chat labels<br>• Hide member counts<br>• Hide Opened receipts<br>• Hide Delivered receipts<br>• Hide Received-from previews<br>• Hide Show transcript<br>• Hide 1x speed label<br>• Hide Yesterday labels<br>• Hide TODAY labels<br>• Hide ME sender label<br>• Hide Tap to view<br>• Hide Save in Chat action<br>• Hide Copy action<br>• Hide Chat Reply action<br>• Hide Generate song action<br>• Hide Forward message action<br>• Hide Snap Reply action<br>• Hide Report actions<br>• Hide Group Members header<br>• Hide Public Profile row<br>• Hide Snap Map profile row<br>• Hide Wallpaper row<br>• Hide Chat colour row<br>• Hide Our Chat header<br>• Hide Friendships are Private<br>• Hide AI Lens button<br>• Hide Memories label<br>• Hide Camera tab label<br>• Hide Chat tab label<br>• Hide Stories tab label<br>• Hide Spotlight tab label<br>• Hide Map tab label<br>• Hide Add Friends buttons<br>• Hide Quick Add labels<br>• Hide Find Friends labels<br>• Hide Invite Friends labels<br>• Hide Search labels<br>• Hide Notifications label<br>• Hide Settings labels<br>• Hide Privacy Policy links<br>• Hide Terms links<br>• Hide Support links<br>• Hide Log Out buttons<br>• Hide My Story labels<br>• Hide My Stories labels<br>• Hide Saved labels<br>• Hide Shared labels<br>• Hide Chat History<br>• Hide Keep in Chat<br>• Hide Delete Chat action<br>• Hide Clear Chat action<br>• Hide Pin Chat action<br>• Hide Mute Chat action<br>• Hide Unmute action<br>• Hide Block action<br>• Hide Remove Friend<br>• Hide View Profile<br>• Hide Edit Profile<br>• Hide Snapcode labels<br>• Hide Snap Code labels<br>• Hide Bitmoji labels<br>• Hide Outfit labels<br>• Hide Birthday labels<br>• Hide Subscribe buttons<br>• Hide Upgrade buttons<br>• Hide Free Trial labels<br>• Hide Restore Purchases<br>• Hide Manage Subscription<br>• Hide Story Replies<br>• Hide Story Views<br>• Hide Saved by labels<br>• Hide Screen Recording labels<br>• Hide Viewed labels<br>• Hide Pending labels<br>• Hide Accepted labels<br>• Hide Added labels<br>• Hide New Friend labels<br>• Hide Friend Request labels<br>• Hide Snapstreak labels<br>• Hide Streak Restore prompts<br>• Hide Camera Roll labels<br>• Hide Nearby labels<br>• Hide Explore labels<br>• Hide Discover labels<br>• Hide Sounds labels<br>• Hide Lenses labels<br>• Hide Filters labels<br>• Hide Places labels<br>• Hide Weather labels<br>• Hide Community labels<br>• Hide Shared Stories<br>• Hide Create Group<br>• Hide New Group<br>• Hide Reply labels<br>• Hide Send labels<br>• Hide Share labels<br>• Hide Save labels<br>• Hide Download labels<br>• Hide Copy Link<br>• Hide More Options<br>• Hide New Snap labels<br>• Hide Added-by labels<br>• Hide Joined labels<br>• Hide Left labels<br>• Hide Snapchat+ label<br>• Hide Snapchat Plus labels<br>• Hide Sponsored labels<br>• Hide AI Generated labels<br>• Hide AI-generated labels<br>• Hide Tap to load<br>• Hide 'Add'<br>• Hide 'Add Friend'<br>• Hide 'Add to Story'<br>• Hide 'All'<br>• Hide 'Allow'<br>• Hide 'Apply'<br>• Hide 'Are you sure?'<br>• Hide 'Back'<br>• Hide 'Blocked'<br>• Hide 'Cancel'<br>• Hide 'Chat Settings'<br>• Hide 'Chats'<br>• Hide 'Clear'<br>• Hide 'Close'<br>• Hide 'Confirm'<br>• Hide 'Continue'<br>• Hide 'Create'<br>• Hide 'Create Story'<br>• Hide 'Delete'<br>• Hide 'Done'<br>• Hide 'Edit'<br>• Hide 'Edit Chat'<br>• Hide 'Edit Snap'<br>• Hide 'Email'<br>• Hide 'Emoji'<br>• Hide 'Everyone'<br>• Hide 'Favorite'<br>• Hide 'Favorites'<br>• Hide 'Filter'<br>• Hide 'Flash'<br>• Hide 'Friends'<br>• Hide 'Friends Only'<br>• Hide 'Get Started'<br>• Hide 'Group'<br>• Hide 'Group Chat'<br>• Hide 'Hide'<br>• Hide 'Hide Story'<br>• Hide 'Invite'<br>• Hide 'Join'<br>• Hide 'Leave'<br>• Hide 'Leave Group'<br>• Hide 'Lens'<br>• Hide 'Mute Story'<br>• Hide 'My Friends'<br>• Hide 'Name'<br>• Hide 'Next'<br>• Hide 'No Thanks'<br>• Hide 'OK'<br>• Hide 'Open'<br>• Hide 'Open Settings'<br>• Hide 'Options'<br>• Hide 'Play'<br>• Hide 'Privacy'<br>• Hide 'Profile'<br>• Hide 'Public'<br>• Hide 'Remove'<br>• Hide 'Restore'<br>• Hide 'Save to Camera Roll'<br>• Hide 'Send To'<br>• Hide 'Share Profile'<br>• Hide 'Share Story'<br>• Hide 'Show More'<br>• Hide 'Skip'<br>• Hide 'Snap'<br>• Hide 'Snapchat'<br>• Hide 'Sound'<br>• Hide 'Stickers'<br>• Hide 'Story'<br>• Hide 'Take a Snap'<br>• Hide 'Theme'<br>• Hide 'Try Again'<br>• Hide 'Unblock'<br>• Hide 'Unsave'<br>• Hide 'Upload'<br>• Hide 'Video Call'<br>• Hide 'Voice Call'<br>• Hide 'Watch'<br>• Hide 'Yes'<br>• Hide 'You'<br>• Hide 'Added Me'<br>• Hide 'Decline'<br>• Hide 'Ignore'<br>• Hide 'Report a Problem'<br>• Hide 'Help'<br>• Hide 'Account Settings'<br>• Hide 'Data Saver'<br>• Hide 'Delete Account'<br>• Hide 'Display Name'<br>• Hide 'Email Address'<br>• Hide 'Feedback'<br>• Hide 'Friendship Profile'<br>• Hide 'Ghost Mode'<br>• Hide 'Location'<br>• Hide 'Login'<br>• Hide 'Password'<br>• Hide 'Pause'<br>• Hide 'Phone Number'<br>• Hide 'Privacy Settings'<br>• Hide 'Reset Password'<br>• Hide 'Security'<br>• Hide 'Snapchat Support'<br>• Hide 'Status'<br>• Hide 'Username'<br>• Hide 'Zoom'<br>• Hide 'View'<br>• Hide 'View All'<br>• Hide 'View More'<br>• Hide 'Cancel Subscription'<br>• Hide 'Add to Favorites'<br>• Hide 'Remove from Favorites'<br>• Hide 'Unmute Story'<br>• Hide 'Open in Browser'<br>• Hide 'Learn More'<br>• Hide 'Got It'<br>• Hide 'Dismiss'<br>• Hide 'Later'<br>• Hide 'Not Now'<br>• Hide 'Remind Me'<br>• Hide 'Update'<br>• Hide 'Update Now'<br>• Hide 'Install'<br>• Hide 'Send Feedback'<br>• Hide 'Invite via'<br>• Hide 'Scan'<br>• Hide 'Scan Snapcode'<br>• Hide 'Groups'<br>• Hide 'Unreplied'<br>• Hide 'Calls'<br>• Hide 'Best Friends'<br>• Hide 'New Reactions' |
-| **SnapVault auto-save** | Enables SnapVault: watches Snapchat's cache for newly written photos/videos and copies them to Pictures/Movies â†’ SnapVault through MediaStore (toggle in SnapTweaks â†’ Home). | • SnapVault auto-save<br>• Save photos<br>• Save videos<br>• Save audio<br>• SnapVault toasts |
-| **Snapchat+ state spoof** | Client-side Snapchat+ subscription state hook: forces the subscribed flag on PlusSubscriptionState (x7j0.&lt;init&gt;, the source of Valdi isSnapchatPlusObservable via eux0.q0/dx01.a) and on Valdi SubscriptionInfo records (nmg0.&lt;init&gt;) when the runtime switch is on. Local UI state only; server-gated Plus features stay server-side. Runtime switch: Auto &amp; Score -&gt; Snapchat+ state spoof. | • Snapchat+ badge spoof<br>• Snapchat+ state spoof (client)<br>• Unlock Snapchat+ features |
+| **Skip STATUS in log** | Don't log STATUS system entries | • Enabled |
+| **SnapTweaks Menu** | Adds the SnapTweaks glass control panel with runtime switches, appearance/SnapGlass settings, Fake Traveler, Ghost receipts, SnapVault browser, Auto-Snap scheduler hooks and web tools. Opens in-app from the gear injected next to Snapchat's header search icon (hollowify-style, no launcher icon, no floating overlay). |  |
+| **SnapVault auto-save** | Enables SnapVault: watches Snapchat's cache for newly written photos/videos and copies them to Pictures/Movies â†’ SnapVault through MediaStore (toggle in SnapTweaks â†’ Home). |  |
+| **SnapVault auto-save (toggle)** | Copy new cached media to SnapVault | • Enabled |
+| **SnapVault toasts** | Show saved-item toast notifications | • Enabled |
+| **Snapchat app theme (internal)** | Writes Snapchat's own Appearance store; restart Snapchat to apply | • Snapchat app theme (internal) |
+| **Snapchat system bars** | Theme status and navigation bar colors | • Snapchat system bars |
+| **Snapchat window background** | Theme color for Snapchat activity window surfaces | • Snapchat window background |
+| **Snapchat+ badge spoof** | Show a visual Snapchat+ badge on your profile | • Enabled |
+| **Snapchat+ state spoof** | Client-side Snapchat+ subscription state hook: forces the subscribed flag on PlusSubscriptionState (x7j0.&lt;init&gt;, the source of Valdi isSnapchatPlusObservable via eux0.q0/dx01.a) and on Valdi SubscriptionInfo records (nmg0.&lt;init&gt;) when the runtime switch is on. Local UI state only; server-gated Plus features stay server-side. Runtime switch: Auto &amp; Score -&gt; Snapchat+ state spoof. |  |
+| **Snapchat+ state spoof (client)** | Force Valdi SubscriptionInfo isSubscribed=true and all tier flags | • Enabled |
 | **Spoof Snapchat signature** | Required for login: reports Snapchat's original public certificate to in-process readers. |  |
+| **Spotlight comment usernames** | Prepend commenter usernames on Spotlight comment rows via IdentityDelegate lookup | • Enabled |
+| **Stealth mode indicator** | Show a ghost badge on chats while stealth is on | • Enabled |
+| **Streak expiry alert** | Notify with exact hours left when a streak expires within 24 h | • Enabled |
+| **Strip emojis from app text** | Hide emoji characters in displayed Snapchat text | • Enabled |
+| **Strip emojis on send** | Remove emojis from native sent messages | • Enabled |
+| **Theme** | Light, dark or AMOLED black | • Theme |
+| **Toggle bounce** | Scale bounce when flipping a switch | • Enabled |
+| **Tool descriptions** | Show one-line descriptions in Tools | • Enabled |
+| **UI font** | Font family for the SnapTweaks menu | • UI font |
+| **Unlimited snap view** | Remove built SNAP view timer | • Enabled |
+| **Unlock Snapchat+ features** | Force every FeatureCatalog Boolean field true (client gate) | • Enabled |
+| **Unlock group chats** | Ignore locked state on groups | • Enabled |
+| **Unsaveable outgoing** | Outgoing messages use SavePolicy PROHIBITED | • Enabled |
 
 ### Patch options
 
-### Deleted messages options (4)
+### Accent color options (1)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
-| **Keep deleted messages** | `keep_deleted_msgs` | On | Log messages Snapchat marks deleted |
-| **Restore deleted in chat** | `restore_deleted_msgs` | On | Put originals back on deleted bubbles |
-| **Deleted marker** | `msg_deleted_prefix` | On | Prefix restored chat text with [deleted] |
-| **Restore deleted from log** | `restore_from_db` | On | Rebuild deleted chat text from the local DB |
-
-### Disable ads options (3)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Block analytics uploads** | `block_analytics` | On | Stop Blizzard analytics windows |
-| **Remove ads** | `disable_ads` | On | Block Stories, Spotlight and chat ads |
-| **Block chat ad request only** | `chat_ad_request_block` | Off | Chat ad delegate NOTFOUND without Remove ads |
-
-### Extra features options (13)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Prevent message sending** | `prevent_message_sending` | Off | Block outgoing messages from being sent |
-| **Meo passcode bypass** | `meo_passcode_bypass` | Off | Accept any passcode in Meo chats |
-| **Bypass video length restriction** | `bypass_video_length` | Off | Lift memories picker clip and snap duration caps |
-| **Disable replay in friend feed** | `disable_replay_in_ff` | Off | Replace replay requests with the action menu |
-| **Disable Custom Tabs** | `disable_custom_tabs` | Off | Open links without binding Chrome Custom Tabs |
-| **Disable GMS dialogs** | `disable_gms_dialogs` | Off | Suppress Google Play Services error dialogs |
-| **Disable telecom framework** | `disable_telecom_framework` | Off | Skip Jetpack Telecom registration |
-| **Hide active music** | `hide_active_music` | Off | Report no music playing to presence widgets |
-| **Prevent forced keyboard** | `prevent_forced_keyboard` | Off | Block chat:showKeyboard auto-open requests |
-| **Disable Memories Snap feed** | `disable_memories_feed` | Off | Block the Camera Memories feed entry |
-| **Default volume controls** | `default_volume_controls` | Off | Let volume keys control system volume |
-| **Infinite story boost** | `infinite_story_boost` | Off | Expire boost banners older than 24 hours |
-| **No friend score delay** | `no_friend_score_delay` | Off | Drop the friend score refresh throttle |
-
-### Fake Snapscore options (2)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Fake Snapscore** | `fake_snap_score_on` | Off | Show a custom score on your own profile |
-| **Fake Snapstreak** | `fake_snapstreak_on` | Off | Show a custom streak count on your profile |
-
-### Fake Traveler options (2)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Resume fake location** | `travel_boot_resume` | On | Restore mock GPS after restart or boot |
-| **Location spoofer** | `spoofer_enabled` | Off | Snap Map right rail (Valdi button): Teleport, Routes, Schedules, Instant reset |
-
-### Hollowify ports options (7)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Bypass action restrictions** | `bypass_msg_actions` | On | Keep save + react on restricted messages |
-| **Unsaveable outgoing** | `unsaveable_messages` | Off | Outgoing messages use SavePolicy PROHIBITED |
-| **Free snap timer** | `disable_snap_mode_restrictions` | Off | Lift custom snap-mode duration limits |
-| **Unlimited snap view** | `unlimited_snap_view` | Off | Remove built SNAP view timer |
-| **Unlock group chats** | `remove_groups_locked` | On | Ignore locked state on groups |
-| **Hide streak restore** | `hide_streak_restore` | On | Hide expired streak restore prompts |
-| **Prevent forced logout** | `prevent_forced_logout` | On | Ignore server forced-logout broadcasts |
-
-### Privacy controls options (20)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Ghost read receipts** | `hide_reads` | Off | Don't send opened or read receipts |
-| **Ghost save alerts** | `hide_save_events` | Off | No save, screenshot or replay alerts |
-| **Ghost typing** | `hide_typing` | Off | Don't send typing indicators |
-| **Hide active presence** | `hide_presence` | Off | Hide enter / exit chat presence |
-| **Ghost legacy typing** | `hide_typing_legacy` | Off | Hide legacy typing notifications only |
-| **Ghost presence typing** | `hide_typing_valdi` | Off | Hide Valdi typing events only |
-| **Ghost chat reads only** | `hide_reads_chat` | Off | Hide displayedMessages receipts only |
-| **Ghost media views only** | `hide_reads_media` | Off | Hide mediaMessagesDisplayed receipts only |
-| **Drop READ updates** | `hide_upd_read` | Off | Drop READ message updates only |
-| **Drop RELEASE updates** | `hide_upd_release` | Off | Drop RELEASE message updates only |
-| **Drop SAVE updates** | `hide_upd_save` | Off | Drop SAVE message updates only |
-| **Drop UNSAVE updates** | `hide_upd_unsave` | Off | Drop UNSAVE message updates only |
-| **Drop SCREENSHOT updates** | `hide_upd_screenshot` | Off | Drop SCREENSHOT updates only |
-| **Drop SCREEN_RECORD updates** | `hide_upd_scrnrec` | Off | Drop SCREEN_RECORD updates only |
-| **Drop REPLAY updates** | `hide_upd_replay` | Off | Drop REPLAY message updates only |
-| **Block screenshot callback** | `hide_capture_screenshot` | Off | Neutralise Android screenshot callback only |
-| **Block recording callback** | `hide_capture_record` | Off | Neutralise screen-recording callback only |
-| **Ghost enter-chat presence** | `hide_presence_enter` | Off | Drop enterConversation presence only |
-| **Ghost exit-chat presence** | `hide_presence_exit` | Off | Drop exitConversation presence only |
-| **Screen Shield** | `secure_window` | Off | FLAG_SECURE blocks capture and recents |
-
-### SnapTweaks Menu options (350)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Streak expiry alert** | `streak_alert` | Off | Notify with exact hours left when a streak expires within 24 h |
-| **Send override** | `send_override` | Off | Apply emoji/text transforms to Snapchat's own outgoing chats |
-| **Hold chat scroll position** | `prevent_message_list_scroll` | Off | Stop the message list forcing auto-scroll to newest |
-| **Auto mark as read** | `auto_read` | Off | Mark incoming chats/snaps read natively (off with ghost reads) |
-| **Auto open snaps** | `auto_open_snaps` | Off | Send native READ update for incoming snaps |
-| **Auto reply** | `auto_reply` | Off | Reply to incoming chats with a configured text + cooldown |
-| **Auto delete sent messages** | `auto_delete_sent` | Off | Erase outgoing messages natively after a short delay |
-| **Double tap chat action** | `double_tap_chat_action` | Off | Double-tap a chat item to copy its text and mark it read (suppresses reply camera) |
-| **Convert message edit (local)** | `convert_message_edit` | Off | Locally convert recent SNAP messages to external media in chat and restore the original bytes |
-| **Better transcript** | `better_transcript` | Off | Override ASR language model/UI language for voice note transcripts |
-| **Pin conversations** | `pin_conversations` | Off | Force pinned feeds and remember pin status for selected chats |
-| **Chat row message preview** | `friend_feed_preview` | Off | Show the latest kept message under each chat row |
-| **Conversation toolbox** | `conversation_toolbox` | Off | Native per-chat dialog: clear history, message vault and chat id lookup |
-| **Instant translation** | `instant_translation` | Off | Translate kept CHAT text on the fly via translate.googleapis.com before the bubble renders |
-| **Friend notes** | `friend_notes` | Off | Local per-friend notes shown as a pill on chat rows (no server sync) |
-| **Message indicators** | `message_indicators` | Off | Badge latest message flags (snap, quoted, bundle, poll, audio, note…) on chat rows |
-| **Force messages saveable** | `force_msg_saveable` | Off | Saveable action only (master off) |
-| **Force messages reactable** | `force_msg_reactable` | Off | Reactable action only (master off) |
-| **Log text messages only** | `log_only_text` | Off | Message vault ignores snaps and media |
-| **Skip STATUS in log** | `log_skip_status` | Off | Don't log STATUS system entries |
-| **Custom streak expiration** | `custom_streak_format` | Off | Show streak time left as 5🔥 2h 15m instead of hourglass emoji |
-| **Strip emojis on send** | `emoji_strip_send` | Off | Remove emojis from native sent messages |
-| **Shortcode emojis on send** | `emoji_shortcodes_send` | Off | Replace common emojis with :codes: on send |
-| **Clean invisible chars on send** | `emoji_clean_invisible` | Off | Strip zero-width and bidi control characters |
-| **Normalize fancy text on send** | `text_normalize_nfkc` | Off | NFKC-normalize fullwidth and ligature text |
-| **Expand :shortcodes: on send** | `emoji_expand_shortcodes_send` | Off | Turn :fire: :heart: codes into emoji on send |
-| **Custom emoji map on send** | `custom_emoji_on` | Off | Replace emojis using your JSON map on send |
-| **Neutralize emoji skin tones** | `emoji_neutral_tone` | Off | Strip Fitzpatrick skin tone modifiers on send |
-| **Custom emoji map in app text** | `snap_ui_emoji_on` | Off | Apply your emoji JSON map to displayed Snapchat text |
-| **Strip emojis from app text** | `snap_ui_emoji_strip` | Off | Hide emoji characters in displayed Snapchat text |
-| **Emoji image rendering** | `custom_emoji_images_on` | Off | Draw built-in/external PNG emoji as images in app text |
-| **Keep screen awake** | `keep_screen_on` | Off | Keep display on while viewing snaps |
-| **Edit text override** | `edit_text_override` | Off | Remove input length caps and allow multiline |
-| **AppLock** | `app_lock` | Off | Require a PIN before Snapchat opens |
-| **Device Spoofer (Build fields)** | `device_spoofer` | Off | Rewrite android.os.Build model/manufacturer/brand/device/product/fingerprint fields + app-side Android ID and installer package reads in-process |
-| **Disable permission requests** | `auto_grant_permissions` | Off | Auto-answer Snapchat runtime permission requests as granted without system dialogs and short-circuit app permission checks (s4h/a, xla1/b; system checks still apply) |
-| **Stealth mode indicator** | `stealth_indicator` | Off | Show a ghost badge on chats while stealth is on |
-| **Hide premium upsells** | `hide_upsells` | On | Hide Snapchat+ banners and sponsored labels |
-| **Hide AI features** | `hide_ai` | On | Hide AI rows, chips and AI upsells |
-| **Hide My AI row** | `hide_my_ai` | On | Remove My AI from the chat list |
-| **Hide Team Snapchat row** | `hide_team_snapchat` | Off | Remove Team Snapchat from the chat list |
-| **Hide Stories tab** | `hide_stories_tab` | Off | Remove Stories from the bottom bar |
-| **Hide Spotlight tab** | `hide_spotlight_tab` | Off | Remove Spotlight from the bottom bar |
-| **Hide Map tab** | `hide_map_tab` | Off | Remove Map from the bottom bar |
-| **Clean clipboard links** | `auto_clean_links` | On | Strip tracking params from copied links |
-| **Hide AI chat rows only** | `hide_ai_rows` | Off | AI_ROW pattern without the master switch |
-| **Hide sponsored rows only** | `hide_sponsored_rows` | Off | Sponsored chat rows without the master |
-| **Hide upsell rows only** | `hide_upsell_rows` | Off | Upsell chat rows without the master |
-| **Hide New Reactions** | `hide_chip_new_reactions` | Off | Hide the New Reactions banner |
-| **Hide Near me chip** | `hide_chip_near_me` | Off | Hide the Near me filter chip |
-| **Hide Unreplied chip** | `hide_chip_unreplied` | Off | Hide the Unreplied filter chip |
-| **Hide Calls chip** | `hide_chip_calls` | Off | Hide the Calls filter chip |
-| **Hide Best Friends chip** | `hide_chip_best_friends` | Off | Hide the Best Friends filter chip |
-| **Hide Streaks chip** | `hide_chip_streaks` | Off | Hide the Streaks filter chip |
-| **Hide New chip** | `hide_chip_new` | Off | Hide the New filter chip |
-| **Hide Games chip** | `hide_chip_games` | Off | Hide the Games filter chip |
-| **Hide Groups chip** | `hide_chip_groups` | Off | Hide the Groups filter chip |
-| **Hide My AI chip** | `hide_chip_my_ai` | Off | Hide the My AI filter chip |
-| **Disable confirmation dialogs** | `disable_confirmation_dialogs` | Off | Auto-confirm Snapchat erase/remove/block/clear dialogs |
-| **Refresh friend suggestions** | `refresh_friend_suggestions` | Off | Add cache-buster + larger limit to suggestion requests |
-| **Hide friends from chat feed** | `hide_friend_feed` | Off | Hide chat rows matching your hidden-name list |
-| **Hide extra Snapchat UI buttons** | `hide_structural_ui` | Off | Hide live-location, voice-record, sticker and story action buttons |
-| **Hide call buttons** | `hide_call_buttons` | Off | Hide CallButtonsView and FriendActionButton action controls |
-| **Old Bitmoji selfie** | `old_bitmoji_selfie` | Off | Rewrite 3D Bitmoji render URLs to old 3D/2D selfie URLs Choices: Off, Old 3D (strip ua=1), Old 2D (sdk.bitmoji.com panel). |
-| **Spotlight comment usernames** | `spotlight_comments_username` | Off | Prepend commenter usernames on Spotlight comment rows via IdentityDelegate lookup |
-| **COF Override (config booleans)** | `cof_override` | Off | Force listed Snapchat config IDs true (or !ID false) on config providers fqh.A/a and hxf.A/a |
-| **Camera &amp; upload quality max** | `media_upload_quality` | Off | Force media upload quality LEVEL_MAX and high-bitrate transcoding |
-| **Chat row snap preview** | `snap_preview` | Off | Show the latest SnapVault-saved snap image as a thumbnail on chat rows whose newest message is a Snap |
-| **Call recorder (mic/speaker)** | `call_recorder` | Off | Record call audio from VOICE_CALL -&gt; VOICE_COMMUNICATION -&gt; MIC while a call is off-hook; 5 s self-test; saves WAV to Music/SnapTweaks/CallRecordings (remote party depends on routing) |
-| **Chat wallpaper downloader** | `chat_wallpaper_download` | Off | Decrypt conversation chat wallpapers (AES-256-CBC) and save to Pictures/SnapTweaks/ChatWallpapers |
-| **Profile picture downloader** | `profile_picture_download` | Off | Capture profile header with PixelCopy and save the top-left avatar to Pictures/SnapTweaks/ProfilePictures |
-| **Camera &amp; config optimization** | `config_override` | Off | Override Snapchat config: JPEG quality 100, camera session/HD-mode/continuity flags, bypass ad gate, highest FPS, early camera start |
-| **Theme** | `theme_mode` | Light | Light, dark or AMOLED black Choices: Light, Dark, AMOLED. |
 | **Accent color** | `accent` | Snapchat yellow | Accent for switches, chips and highlights Choices: Snapchat yellow, Blue, Mint, Pink, Amber, Violet, Cyan, Red. |
-| **Material You 3** | `material_you` | Off | Dynamic M3 palette from Android wallpaper colors |
-| **Panel blur** | `blur_enabled` | On | Blur behind the SnapTweaks panel |
-| **Custom JSON theme** | `custom_theme_on` | Off | Use colors from your JSON theme |
+
+### Account switcher / backup options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `account_switcher` | On | Enable this feature by default; saved in-app values override it. |
+
+### AppLock options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `app_lock` | On | Enable this feature by default; saved in-app values override it. |
+
+### Appearance bootstrap override options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
 | **Appearance bootstrap override** | `bootstrap_appearance` | Off | Client bootstrap theme applied on next launch Choices: Off, Always light, Always dark. |
-| **UI font** | `font_choice` | Sans | Font family for the SnapTweaks menu Choices: Sans, Serif, Monospace, Condensed, Cursive. |
-| **Reduce motion** | `reduce_motion` | Off | Skip panel slide and fade animations |
-| **Compact rows** | `compact_rows` | Off | Tighter feature rows, more per screen |
-| **Dim behind panel** | `panel_dim` | On | Darken Snapchat behind the panel |
-| **Hub progress bar** | `show_progress` | On | Show active-count progress bar on hub |
-| **Category blurbs** | `show_cat_blurb` | On | Show blurbs on hub category cards |
-| **Tool descriptions** | `show_tool_desc` | On | Show one-line descriptions in Tools |
-| **Detail version badge** | `show_version_badge` | On | Show vX.Y.Z pill on detail screens |
-| **Toggle bounce** | `anim_toggle_bounce` | On | Scale bounce when flipping a switch |
-| **Reopen last screen** | `reopen_last_screen` | Off | Panel reopens where you left it |
-| **Panel animation** | `anim_speed` | Smooth | Transition speed for the menu Choices: Off, Smooth, Snappy. |
-| **Snapchat app theme (internal)** | `app_night_mode` | Off (Snapchat setting) | Writes Snapchat's own Appearance store; restart Snapchat to apply Choices: Off (Snapchat setting), Light, Dark, Match system, Dark Blue, Dark Mint, Dark Pink, Dark Purple, Light Blue, Light Mint, Light Pink, Light Purple, Light Yellow. |
-| **Global app theme preset** | `app_theme` | Off | One-tap palette for all of Snapchat: tint, filter, window and bars Choices: Off, AMOLED Noir, Warm Sepia, Midnight Blue, Emerald, Rose Quartz, Cyberpunk, Mono Ink. |
+
+### Auto Spotlight options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_spotlight_enabled` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto delete sent messages options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_delete_sent` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto mark as read options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_read` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto open snaps options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_open_snaps` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto reply options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_reply` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto-sender jitter options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_jitter` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto-sender numbering options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_numbering` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto-sender retry options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_retry` | On | Enable this feature by default; saved in-app values override it. |
+
+### Auto-sender uppercase options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_uppercase` | On | Enable this feature by default; saved in-app values override it. |
+
+### Better transcript options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `better_transcript` | On | Enable this feature by default; saved in-app values override it. |
+
+### Block analytics uploads options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `block_analytics` | On | Enable this feature by default; saved in-app values override it. |
+
+### Block chat ad request only options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `chat_ad_request_block` | On | Enable this feature by default; saved in-app values override it. |
+
+### Block recording callback options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_capture_record` | On | Enable this feature by default; saved in-app values override it. |
+
+### Block screenshot callback options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_capture_screenshot` | On | Enable this feature by default; saved in-app values override it. |
+
+### Bypass action restrictions options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `bypass_msg_actions` | On | Enable this feature by default; saved in-app values override it. |
+
+### Bypass video length restriction options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `bypass_video_length` | On | Enable this feature by default; saved in-app values override it. |
+
+### COF Override (config booleans) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `cof_override` | On | Enable this feature by default; saved in-app values override it. |
+
+### Call recorder (mic/speaker) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `call_recorder` | On | Enable this feature by default; saved in-app values override it. |
+
+### Camera & config optimization options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `config_override` | On | Enable this feature by default; saved in-app values override it. |
+
+### Camera & upload quality max options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `media_upload_quality` | On | Enable this feature by default; saved in-app values override it. |
+
+### Category blurbs options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `show_cat_blurb` | On | Enable this feature by default; saved in-app values override it. |
+
+### Chat row message preview options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `friend_feed_preview` | On | Enable this feature by default; saved in-app values override it. |
+
+### Chat row snap preview options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `snap_preview` | On | Enable this feature by default; saved in-app values override it. |
+
+### Chat wallpaper downloader options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `chat_wallpaper_download` | On | Enable this feature by default; saved in-app values override it. |
+
+### Clean clipboard links options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_clean_links` | On | Enable this feature by default; saved in-app values override it. |
+
+### Clean invisible chars on send options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `emoji_clean_invisible` | On | Enable this feature by default; saved in-app values override it. |
+
+### Compact rows options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `compact_rows` | On | Enable this feature by default; saved in-app values override it. |
+
+### Conversation toolbox options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `conversation_toolbox` | On | Enable this feature by default; saved in-app values override it. |
+
+### Convert message edit (local) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `convert_message_edit` | On | Enable this feature by default; saved in-app values override it. |
+
+### Custom JSON theme options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `custom_theme_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### Custom emoji map in app text options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `snap_ui_emoji_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### Custom emoji map on send options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `custom_emoji_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### Custom streak expiration options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `custom_streak_format` | On | Enable this feature by default; saved in-app values override it. |
+
+### Debug view inspector options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `debug_view_inspector` | On | Enable this feature by default; saved in-app values override it. |
+
+### Default volume controls options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `default_volume_controls` | On | Enable this feature by default; saved in-app values override it. |
+
+### Deleted marker options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `msg_deleted_prefix` | On | Enable this feature by default; saved in-app values override it. |
+
+### Detail version badge options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `show_version_badge` | On | Enable this feature by default; saved in-app values override it. |
+
+### Developer mode options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `developer_mode` | On | Enable this feature by default; saved in-app values override it. |
+
+### Device Spoofer (Build fields) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `device_spoofer` | On | Enable this feature by default; saved in-app values override it. |
+
+### Dim behind panel options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `panel_dim` | On | Enable this feature by default; saved in-app values override it. |
+
+### Disable Custom Tabs options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_custom_tabs` | On | Enable this feature by default; saved in-app values override it. |
+
+### Disable GMS dialogs options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_gms_dialogs` | On | Enable this feature by default; saved in-app values override it. |
+
+### Disable Memories Snap feed options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_memories_feed` | On | Enable this feature by default; saved in-app values override it. |
+
+### Disable confirmation dialogs options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_confirmation_dialogs` | On | Enable this feature by default; saved in-app values override it. |
+
+### Disable permission requests options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_grant_permissions` | On | Enable this feature by default; saved in-app values override it. |
+
+### Disable replay in friend feed options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_replay_in_ff` | On | Enable this feature by default; saved in-app values override it. |
+
+### Disable telecom framework options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_telecom_framework` | On | Enable this feature by default; saved in-app values override it. |
+
+### Double tap chat action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `double_tap_chat_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Drop READ updates options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upd_read` | On | Enable this feature by default; saved in-app values override it. |
+
+### Drop RELEASE updates options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upd_release` | On | Enable this feature by default; saved in-app values override it. |
+
+### Drop REPLAY updates options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upd_replay` | On | Enable this feature by default; saved in-app values override it. |
+
+### Drop SAVE updates options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upd_save` | On | Enable this feature by default; saved in-app values override it. |
+
+### Drop SCREENSHOT updates options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upd_screenshot` | On | Enable this feature by default; saved in-app values override it. |
+
+### Drop SCREEN_RECORD updates options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upd_scrnrec` | On | Enable this feature by default; saved in-app values override it. |
+
+### Drop UNSAVE updates options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upd_unsave` | On | Enable this feature by default; saved in-app values override it. |
+
+### Edit text override options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `edit_text_override` | On | Enable this feature by default; saved in-app values override it. |
+
+### Emoji image rendering options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `custom_emoji_images_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### Expand :shortcodes: on send options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `emoji_expand_shortcodes_send` | On | Enable this feature by default; saved in-app values override it. |
+
+### Fake Snapscore (toggle) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `fake_snap_score_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### Fake Snapstreak options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `fake_snapstreak_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### First-run battery prompt options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `show_battery_prompt` | On | Enable this feature by default; saved in-app values override it. |
+
+### Force messages reactable options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `force_msg_reactable` | On | Enable this feature by default; saved in-app values override it. |
+
+### Force messages saveable options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `force_msg_saveable` | On | Enable this feature by default; saved in-app values override it. |
+
+### Free snap timer options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_snap_mode_restrictions` | On | Enable this feature by default; saved in-app values override it. |
+
+### Friend notes options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `friend_notes` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost chat reads only options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_reads_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost enter-chat presence options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_presence_enter` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost exit-chat presence options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_presence_exit` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost legacy typing options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_typing_legacy` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost media views only options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_reads_media` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost presence typing options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_typing_valdi` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost read receipts options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_reads` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost save alerts options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_save_events` | On | Enable this feature by default; saved in-app values override it. |
+
+### Ghost typing options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_typing` | On | Enable this feature by default; saved in-app values override it. |
+
+### Glass tab switcher options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `liquid_glass_navbar` | On | Enable this feature by default; saved in-app values override it. |
+
+### Global Snapchat tint options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
 | **Global Snapchat tint** | `global_tint` | Off | Client-side color filter over all of Snapchat Choices: Off, Warm, Cool, Night dim, Green. |
+
+### Global app theme preset options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Global app theme preset** | `app_theme` | Off | One-tap palette for all of Snapchat: tint, filter, window and bars Choices: Off, AMOLED Noir, Warm Sepia, Midnight Blue, Emerald, Rose Quartz, Cyberpunk, Mono Ink. |
+
+### Global render filter options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
 | **Global render filter** | `global_filter` | Off | Full-window render filter: grayscale, sepia, invert Choices: Off, Grayscale, Sepia, Invert, Night blue. |
-| **Snapchat window background** | `window_bg` | Off | Theme color for Snapchat activity window surfaces Choices: Off, Black, Navy, Charcoal, Accent. |
+
+### Hide 'Account Settings' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_account_settings` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Add Friend' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_add_friend` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Add to Favorites' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_add_to_favorites` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Add to Story' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_add_to_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Add' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_add` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Added Me' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_added_me` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'All' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_all` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Allow' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_allow` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Apply' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_apply` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Are you sure?' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_are_you_sure` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Back' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_back` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Best Friends' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_best_friends` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Blocked' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_blocked` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Calls' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_calls` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Cancel Subscription' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_cancel_subscription` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Cancel' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_cancel` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Chat Settings' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_chat_settings` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Chats' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_chats` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Clear' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_clear` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Close' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_close` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Confirm' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_confirm` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Continue' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_continue` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Create Story' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_create_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Create' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_create` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Data Saver' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_data_saver` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Decline' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_decline` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Delete Account' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_delete_account` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Delete' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_delete` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Dismiss' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_dismiss` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Display Name' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_display_name` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Done' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_done` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Edit Chat' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_edit_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Edit Snap' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_edit_snap` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Edit' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_edit` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Email Address' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_email_address` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Email' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_email` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Emoji' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_emoji` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Everyone' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_everyone` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Favorite' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_favorite` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Favorites' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_favorites` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Feedback' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_feedback` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Filter' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_filter` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Flash' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_flash` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Friends Only' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_friends_only` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Friends' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_friends` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Friendship Profile' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_friendship_profile` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Get Started' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_get_started` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Ghost Mode' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_ghost_mode` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Got It' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_got_it` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Group Chat' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_group_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Group' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_group` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Groups' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_groups` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Help' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_help` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Hide Story' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_hide_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Hide' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_hide` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Ignore' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_ignore` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Install' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_install` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Invite via' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_invite_via` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Invite' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_invite` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Join' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_join` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Later' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_later` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Learn More' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_learn_more` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Leave Group' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_leave_group` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Leave' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_leave` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Lens' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_lens` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Location' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_location` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Login' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_login` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Mute Story' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_mute_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'My Friends' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_my_friends` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Name' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_name` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'New Reactions' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_new_reactions` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Next' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_next` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'No Thanks' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_no_thanks` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Not Now' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_not_now` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'OK' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_ok` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Open Settings' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_open_settings` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Open in Browser' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_open_in_browser` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Open' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_open` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Options' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_options` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Password' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_password` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Pause' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_pause` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Phone Number' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_phone_number` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Play' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_play` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Privacy Settings' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_privacy_settings` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Privacy' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_privacy` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Profile' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_profile` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Public' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_public` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Remind Me' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_remind_me` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Remove from Favorites' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_remove_from_favorites` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Remove' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_remove` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Report a Problem' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_report_a_problem` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Reset Password' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_reset_password` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Restore' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_restore` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Save to Camera Roll' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_save_to_camera_roll` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Scan Snapcode' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_scan_snapcode` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Scan' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_scan` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Security' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_security` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Send Feedback' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_send_feedback` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Send To' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_send_to` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Share Profile' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_share_profile` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Share Story' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_share_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Show More' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_show_more` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Skip' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_skip` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Snap' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_snap` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Snapchat Support' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_snapchat_support` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Snapchat' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_snapchat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Sound' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_sound` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Status' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_status` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Stickers' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_stickers` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Story' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Take a Snap' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_take_a_snap` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Theme' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_theme` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Try Again' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_try_again` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Unblock' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_unblock` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Unmute Story' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_unmute_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Unreplied' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_unreplied` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Unsave' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_unsave` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Update Now' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_update_now` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Update' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_update` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Upload' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_upload` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Username' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_username` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Video Call' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_video_call` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'View All' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_view_all` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'View More' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_view_more` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'View' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_view` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Voice Call' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_voice_call` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Watch' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_watch` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Yes' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_yes` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'You' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_you` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 'Zoom' options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_u2_zoom` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide 1x speed label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_speed_1x` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide AI Generated labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_ai_generated` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide AI Lens button options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_ai_lens` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide AI chat rows only options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ai_rows` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide AI features options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ai` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide AI-generated labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_ai_generated_lower` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Accepted labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_accepted` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Add Friends buttons options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_add_friends` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Added labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_added` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Added-by labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_added_by` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Best Friends chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_best_friends` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Birthday labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_birthday` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Bitmoji labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_bitmoji` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Block action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_block_user` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Calls chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_calls` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Camera Reply pills options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_camreply` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Camera Roll labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_camera_roll` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Camera tab label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_camera_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Chat History options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_chat_history` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Chat Reply action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_act_chat_reply` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Chat colour row options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_chat_colour` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Chat tab label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_chat_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Clear Chat action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_clear_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Community labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_community` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Copy Link options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_copy_link` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Copy action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_act_copy` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Create Group options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_create_group` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Delete Chat action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_delete_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Delivered receipts options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_receipt_delivered` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Discover labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_discover` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Double-tap to reply options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_doubletap` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Download labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_download_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Edit Profile options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_edit_profile` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Explore labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_explore` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Filters labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_filters` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Find Friends labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_find_friends` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Forward message action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_act_forward` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Free Trial labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_free_trial` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Friend Request labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_friend_request` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Friendships are Private options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_friendships_private` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Games chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_games` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Generate song action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_act_gen_song` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Group Members header options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_group_members` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Groups chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_groups` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Invite Friends labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_invite_friends` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Joined labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_joined` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Keep in Chat options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_keep_in_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Left labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_left_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Lenses labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_lenses` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Log Out buttons options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_log_out` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide ME sender label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_me_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Manage Subscription options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_manage_subscription` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Map tab options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_map_tab` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Map tab label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_map_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Memories label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_memories_btn` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide More Options options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_more_options` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Mute Chat action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_mute_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide My AI chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_my_ai` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide My AI row options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_my_ai` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide My Stories labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_my_stories` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide My Story labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_my_story` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Near me chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_near_me` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Nearby labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_nearby` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide New Chat labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_newchat_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide New Friend labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_new_friend` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide New Group options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_new_group` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide New Reactions options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_new_reactions` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide New Snap labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_new_snap` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide New chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_new` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Notifications label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_notifications` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Opened receipts options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_receipt_opened` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Our Chat header options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_our_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Outfit labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_outfit` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Pending labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_pending` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Pin Chat action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_pin_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Places labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_places` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Privacy Policy links options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_privacy_policy` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Public Profile row options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_public_profile` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Quick Add labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_quick_add` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Received-from previews options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_receipt_received` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Remove Friend options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_remove_friend` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Reply labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_reply_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Report actions options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_act_report` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Restore Purchases options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_restore_purchases` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Save in Chat action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_act_save_in_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Save labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_save_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Saved by labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_saved_by` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Saved labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_saved_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Screen Recording labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_screen_recording` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Search labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_search_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Send labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_send_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Sent labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_send_chip` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Settings labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_settings_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Share labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_share_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Shared Stories options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_shared_stories` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Shared labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_shared_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Show transcript options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_transcript` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Snap Code labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_snap_code` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Snap Map profile row options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_snap_map_row` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Snap Reply action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_act_snap_reply` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Snapchat Plus labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_snapchat_plus_long` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Snapchat+ label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_snapchat_plus` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Snapcode labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_snapcode` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Snapstreak labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_snapstreak` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Sounds labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_sounds` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Sponsored labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_sponsored_action` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Spotlight tab options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_spotlight_tab` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Spotlight tab label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_spotlight_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Stories tab options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_stories_tab` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Stories tab label options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_stories_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Story Replies options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_story_replies` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Story Views options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_story_views` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Streak Restore prompts options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_streak_restore_label` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Streaks chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_streaks` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Subscribe buttons options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_subscribe` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Support links options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_support` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide TODAY labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_today` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Tap to load options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_tap_to_load` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Tap to view options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_tap_to_view` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Team Snapchat row options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_team_snapchat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Terms links options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_terms` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Unmute action options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_unmute_chat` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Unread filter chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_unread_chip` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Unreplied chip options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_chip_unreplied` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Upgrade buttons options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_upgrade` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide View Profile options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_view_profile` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Viewed labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_viewed` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Wallpaper row options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_wallpaper` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Weather labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_weather` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide Yesterday labels options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_yesterday` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide active music options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_active_music` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide active presence options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_presence` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide call buttons options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_call_buttons` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide extra Snapchat UI buttons options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_structural_ui` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide friends from chat feed options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_friend_feed` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide member counts options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_ui_members_meta` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide premium upsells options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upsells` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide sponsored rows only options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_sponsored_rows` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide streak restore options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_streak_restore` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hide upsell rows only options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `hide_upsell_rows` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hold chat scroll position options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `prevent_message_list_scroll` | On | Enable this feature by default; saved in-app values override it. |
+
+### Hub progress bar options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `show_progress` | On | Enable this feature by default; saved in-app values override it. |
+
+### Infinite story boost options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `infinite_story_boost` | On | Enable this feature by default; saved in-app values override it. |
+
+### Instant translation options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `instant_translation` | On | Enable this feature by default; saved in-app values override it. |
+
+### Keep deleted messages options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `keep_deleted_msgs` | On | Enable this feature by default; saved in-app values override it. |
+
+### Keep screen awake options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `keep_screen_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### Location spoofer options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `spoofer_enabled` | On | Enable this feature by default; saved in-app values override it. |
+
+### Log text messages only options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `log_only_text` | On | Enable this feature by default; saved in-app values override it. |
+
+### Material You 3 options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `material_you` | On | Enable this feature by default; saved in-app values override it. |
+
+### Meo passcode bypass options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `meo_passcode_bypass` | On | Enable this feature by default; saved in-app values override it. |
+
+### Message indicators options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `message_indicators` | On | Enable this feature by default; saved in-app values override it. |
+
+### Neutralize emoji skin tones options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `emoji_neutral_tone` | On | Enable this feature by default; saved in-app values override it. |
+
+### No friend score delay options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `no_friend_score_delay` | On | Enable this feature by default; saved in-app values override it. |
+
+### Normalize fancy text on send options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `text_normalize_nfkc` | On | Enable this feature by default; saved in-app values override it. |
+
+### Old Bitmoji selfie options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Old Bitmoji selfie** | `old_bitmoji_selfie` | Off | Rewrite 3D Bitmoji render URLs to old 3D/2D selfie URLs Choices: Off, Old 3D (strip ua=1), Old 2D (sdk.bitmoji.com panel). |
+
+### Panel animation options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Panel animation** | `anim_speed` | Smooth | Transition speed for the menu Choices: Off, Smooth, Snappy. |
+
+### Panel blur options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `blur_enabled` | On | Enable this feature by default; saved in-app values override it. |
+
+### Pin conversations options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `pin_conversations` | On | Enable this feature by default; saved in-app values override it. |
+
+### Prevent forced keyboard options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `prevent_forced_keyboard` | On | Enable this feature by default; saved in-app values override it. |
+
+### Prevent forced logout options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `prevent_forced_logout` | On | Enable this feature by default; saved in-app values override it. |
+
+### Prevent message sending options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `prevent_message_sending` | On | Enable this feature by default; saved in-app values override it. |
+
+### Profile picture downloader options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `profile_picture_download` | On | Enable this feature by default; saved in-app values override it. |
+
+### Reduce motion options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `reduce_motion` | On | Enable this feature by default; saved in-app values override it. |
+
+### Refresh friend suggestions options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `refresh_friend_suggestions` | On | Enable this feature by default; saved in-app values override it. |
+
+### Remove ads options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `disable_ads` | On | Enable this feature by default; saved in-app values override it. |
+
+### Reopen last screen options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `reopen_last_screen` | On | Enable this feature by default; saved in-app values override it. |
+
+### Restore deleted from log options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `restore_from_db` | On | Enable this feature by default; saved in-app values override it. |
+
+### Restore deleted in chat options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `restore_deleted_msgs` | On | Enable this feature by default; saved in-app values override it. |
+
+### Resume fake location options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `travel_boot_resume` | On | Enable this feature by default; saved in-app values override it. |
+
+### Save audio options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `vault_save_audio` | On | Enable this feature by default; saved in-app values override it. |
+
+### Save photos options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `vault_save_images` | On | Enable this feature by default; saved in-app values override it. |
+
+### Save videos options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `vault_save_videos` | On | Enable this feature by default; saved in-app values override it. |
+
+### Scheduled native sender options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_schedule_enabled` | On | Enable this feature by default; saved in-app values override it. |
+
+### Screen Shield options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `secure_window` | On | Enable this feature by default; saved in-app values override it. |
+
+### Send override options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `send_override` | On | Enable this feature by default; saved in-app values override it. |
+
+### Shortcode emojis on send options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `emoji_shortcodes_send` | On | Enable this feature by default; saved in-app values override it. |
+
+### Skip STATUS in log options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `log_skip_status` | On | Enable this feature by default; saved in-app values override it. |
+
+### SnapVault auto-save (toggle) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `auto_save_media` | On | Enable this feature by default; saved in-app values override it. |
+
+### SnapVault toasts options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `vault_toasts` | On | Enable this feature by default; saved in-app values override it. |
+
+### Snapchat app theme (internal) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Snapchat app theme (internal)** | `app_night_mode` | Off (Snapchat setting) | Writes Snapchat's own Appearance store; restart Snapchat to apply Choices: Off (Snapchat setting), Light, Dark, Match system, Dark Blue, Dark Mint, Dark Pink, Dark Purple, Light Blue, Light Mint, Light Pink, Light Purple, Light Yellow. |
+
+### Snapchat system bars options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
 | **Snapchat system bars** | `window_chrome` | Off | Theme status and navigation bar colors Choices: Off, Black, Accent, Dark grey. |
-| **Glass tab switcher** | `liquid_glass_navbar` | On | Floating frosted-glass capsule behind Snapchat's bottom tab bar (experimental, toggles live) |
-| **Account switcher / backup** | `account_switcher` | Off | Backup + restore Snapchat shared_prefs/databases/small files to/from app external storage (SnapTweaks settings preserved; no live login automation) |
-| **Scheduled native sender** | `auto_schedule_enabled` | Off | Send chat messages on a background cadence |
-| **Auto Spotlight** | `auto_spotlight_enabled` | Off | Background loop every 2-3 min: download newest trending video + description, post natively to Spotlight with Share to Story off |
-| **Auto-sender jitter** | `auto_jitter` | Off | Randomize delay between spam sends |
-| **Auto-sender retry** | `auto_retry` | On | Retry a failed native send once |
-| **Auto-sender numbering** | `auto_numbering` | Off | Append #1, #2... to each spam message |
-| **Auto-sender uppercase** | `auto_uppercase` | Off | Send spam messages in UPPERCASE |
-| **First-run battery prompt** | `show_battery_prompt` | On | Show the battery optimization prompt once |
-| **Developer mode** | `developer_mode` | Off | Unlock config JSON export, import and diagnostics |
-| **Debug view inspector** | `debug_view_inspector` | Off | Expose view ids and text via accessibility |
-| **Hide Camera Reply pills** | `hide_ui_camreply` | Off | Hide “Camera Reply” |
-| **Hide Double-tap to reply** | `hide_ui_doubletap` | Off | Hide “Double-tap to reply” |
-| **Hide Unread filter chip** | `hide_ui_unread_chip` | Off | Hide “Unread” |
-| **Hide Sent labels** | `hide_ui_send_chip` | Off | Hide “Sent” |
-| **Hide New Chat labels** | `hide_ui_newchat_action` | Off | Hide “New Chat” |
-| **Hide member counts** | `hide_ui_members_meta` | Off | Hide “members” |
-| **Hide Opened receipts** | `hide_ui_receipt_opened` | Off | Hide “Opened” labels |
-| **Hide Delivered receipts** | `hide_ui_receipt_delivered` | Off | Hide “Delivered” labels |
-| **Hide Received-from previews** | `hide_ui_receipt_received` | Off | Hide “Received from” labels |
-| **Hide Show transcript** | `hide_ui_transcript` | Off | Hide “Show transcript” |
-| **Hide 1x speed label** | `hide_ui_speed_1x` | Off | Hide “1x” |
-| **Hide Yesterday labels** | `hide_ui_yesterday` | Off | Hide “Yesterday” |
-| **Hide TODAY labels** | `hide_ui_today` | Off | Hide “TODAY” |
-| **Hide ME sender label** | `hide_ui_me_label` | Off | Hide “ME” |
-| **Hide Tap to view** | `hide_ui_tap_to_view` | Off | Hide “Tap to view” |
-| **Hide Save in Chat action** | `hide_ui_act_save_in_chat` | Off | Hide “Save in Chat” |
-| **Hide Copy action** | `hide_ui_act_copy` | Off | Hide “Copy” |
-| **Hide Chat Reply action** | `hide_ui_act_chat_reply` | Off | Hide “Chat Reply” |
-| **Hide Generate song action** | `hide_ui_act_gen_song` | Off | Hide “Generate song” |
-| **Hide Forward message action** | `hide_ui_act_forward` | Off | Hide “Forward message” |
-| **Hide Snap Reply action** | `hide_ui_act_snap_reply` | Off | Hide “Snap Reply” |
-| **Hide Report actions** | `hide_ui_act_report` | Off | Hide “Report” |
-| **Hide Group Members header** | `hide_ui_group_members` | Off | Hide “Group Members” |
-| **Hide Public Profile row** | `hide_ui_public_profile` | Off | Hide “Public Profile” |
-| **Hide Snap Map profile row** | `hide_ui_snap_map_row` | Off | Hide “Snap Map” |
-| **Hide Wallpaper row** | `hide_ui_wallpaper` | Off | Hide “Wallpaper” |
-| **Hide Chat colour row** | `hide_ui_chat_colour` | Off | Hide “Chat colour” |
-| **Hide Our Chat header** | `hide_ui_our_chat` | Off | Hide “Our Chat” |
-| **Hide Friendships are Private** | `hide_ui_friendships_private` | Off | Hide “Friendships are Private” |
-| **Hide AI Lens button** | `hide_ui_ai_lens` | Off | Hide “AI Lens” |
-| **Hide Memories label** | `hide_ui_memories_btn` | Off | Hide “Memories” |
-| **Hide Camera tab label** | `hide_ui_camera_label` | Off | Hide “Camera” |
-| **Hide Chat tab label** | `hide_ui_chat_label` | Off | Hide “Chat” |
-| **Hide Stories tab label** | `hide_ui_stories_label` | Off | Hide “Stories” |
-| **Hide Spotlight tab label** | `hide_ui_spotlight_label` | Off | Hide “Spotlight” |
-| **Hide Map tab label** | `hide_ui_map_label` | Off | Hide “Map” |
-| **Hide Add Friends buttons** | `hide_ui_add_friends` | Off | Hide “Add Friends” |
-| **Hide Quick Add labels** | `hide_ui_quick_add` | Off | Hide “Quick Add” |
-| **Hide Find Friends labels** | `hide_ui_find_friends` | Off | Hide “Find Friends” |
-| **Hide Invite Friends labels** | `hide_ui_invite_friends` | Off | Hide “Invite Friends” |
-| **Hide Search labels** | `hide_ui_search_label` | Off | Hide “Search” |
-| **Hide Notifications label** | `hide_ui_notifications` | Off | Hide “Notifications” |
-| **Hide Settings labels** | `hide_ui_settings_label` | Off | Hide “Settings” |
-| **Hide Privacy Policy links** | `hide_ui_privacy_policy` | Off | Hide “Privacy Policy” |
-| **Hide Terms links** | `hide_ui_terms` | Off | Hide “Terms of Service” |
-| **Hide Support links** | `hide_ui_support` | Off | Hide “Support” |
-| **Hide Log Out buttons** | `hide_ui_log_out` | Off | Hide “Log Out” |
-| **Hide My Story labels** | `hide_ui_my_story` | Off | Hide “My Story” |
-| **Hide My Stories labels** | `hide_ui_my_stories` | Off | Hide “My Stories” |
-| **Hide Saved labels** | `hide_ui_saved_label` | Off | Hide “Saved” |
-| **Hide Shared labels** | `hide_ui_shared_label` | Off | Hide “Shared” |
-| **Hide Chat History** | `hide_ui_chat_history` | Off | Hide “Chat History” |
-| **Hide Keep in Chat** | `hide_ui_keep_in_chat` | Off | Hide “Keep in Chat” |
-| **Hide Delete Chat action** | `hide_ui_delete_chat` | Off | Hide “Delete Chat” |
-| **Hide Clear Chat action** | `hide_ui_clear_chat` | Off | Hide “Clear Chat” |
-| **Hide Pin Chat action** | `hide_ui_pin_chat` | Off | Hide “Pin Chat” |
-| **Hide Mute Chat action** | `hide_ui_mute_chat` | Off | Hide “Mute Chat” |
-| **Hide Unmute action** | `hide_ui_unmute_chat` | Off | Hide “Unmute” |
-| **Hide Block action** | `hide_ui_block_user` | Off | Hide “Block” |
-| **Hide Remove Friend** | `hide_ui_remove_friend` | Off | Hide “Remove Friend” |
-| **Hide View Profile** | `hide_ui_view_profile` | Off | Hide “View Profile” |
-| **Hide Edit Profile** | `hide_ui_edit_profile` | Off | Hide “Edit Profile” |
-| **Hide Snapcode labels** | `hide_ui_snapcode` | Off | Hide “Snapcode” |
-| **Hide Snap Code labels** | `hide_ui_snap_code` | Off | Hide “Snap Code” |
-| **Hide Bitmoji labels** | `hide_ui_bitmoji` | Off | Hide “Bitmoji” |
-| **Hide Outfit labels** | `hide_ui_outfit` | Off | Hide “Outfit” |
-| **Hide Birthday labels** | `hide_ui_birthday` | Off | Hide “Birthday” |
-| **Hide Subscribe buttons** | `hide_ui_subscribe` | Off | Hide “Subscribe” |
-| **Hide Upgrade buttons** | `hide_ui_upgrade` | Off | Hide “Upgrade” |
-| **Hide Free Trial labels** | `hide_ui_free_trial` | Off | Hide “Free Trial” |
-| **Hide Restore Purchases** | `hide_ui_restore_purchases` | Off | Hide “Restore Purchases” |
-| **Hide Manage Subscription** | `hide_ui_manage_subscription` | Off | Hide “Manage Subscription” |
-| **Hide Story Replies** | `hide_ui_story_replies` | Off | Hide “Story Replies” |
-| **Hide Story Views** | `hide_ui_story_views` | Off | Hide “Story Views” |
-| **Hide Saved by labels** | `hide_ui_saved_by` | Off | Hide “Saved by” labels |
-| **Hide Screen Recording labels** | `hide_ui_screen_recording` | Off | Hide “Screen Recording” |
-| **Hide Viewed labels** | `hide_ui_viewed` | Off | Hide “Viewed” |
-| **Hide Pending labels** | `hide_ui_pending` | Off | Hide “Pending” |
-| **Hide Accepted labels** | `hide_ui_accepted` | Off | Hide “Accepted” |
-| **Hide Added labels** | `hide_ui_added` | Off | Hide “Added” |
-| **Hide New Friend labels** | `hide_ui_new_friend` | Off | Hide “New Friend” |
-| **Hide Friend Request labels** | `hide_ui_friend_request` | Off | Hide “Friend Request” |
-| **Hide Snapstreak labels** | `hide_ui_snapstreak` | Off | Hide “Snapstreak” |
-| **Hide Streak Restore prompts** | `hide_ui_streak_restore_label` | Off | Hide “Streak Restore” |
-| **Hide Camera Roll labels** | `hide_ui_camera_roll` | Off | Hide “Camera Roll” |
-| **Hide Nearby labels** | `hide_ui_nearby` | Off | Hide “Nearby” |
-| **Hide Explore labels** | `hide_ui_explore` | Off | Hide “Explore” |
-| **Hide Discover labels** | `hide_ui_discover` | Off | Hide “Discover” |
-| **Hide Sounds labels** | `hide_ui_sounds` | Off | Hide “Sounds” |
-| **Hide Lenses labels** | `hide_ui_lenses` | Off | Hide “Lenses” |
-| **Hide Filters labels** | `hide_ui_filters` | Off | Hide “Filters” |
-| **Hide Places labels** | `hide_ui_places` | Off | Hide “Places” |
-| **Hide Weather labels** | `hide_ui_weather` | Off | Hide “Weather” |
-| **Hide Community labels** | `hide_ui_community` | Off | Hide “Community” |
-| **Hide Shared Stories** | `hide_ui_shared_stories` | Off | Hide “Shared Stories” |
-| **Hide Create Group** | `hide_ui_create_group` | Off | Hide “Create Group” |
-| **Hide New Group** | `hide_ui_new_group` | Off | Hide “New Group” |
-| **Hide Reply labels** | `hide_ui_reply_action` | Off | Hide “Reply” |
-| **Hide Send labels** | `hide_ui_send_action` | Off | Hide “Send” |
-| **Hide Share labels** | `hide_ui_share_action` | Off | Hide “Share” |
-| **Hide Save labels** | `hide_ui_save_action` | Off | Hide “Save” |
-| **Hide Download labels** | `hide_ui_download_action` | Off | Hide “Download” |
-| **Hide Copy Link** | `hide_ui_copy_link` | Off | Hide “Copy Link” |
-| **Hide More Options** | `hide_ui_more_options` | Off | Hide “More Options” |
-| **Hide New Snap labels** | `hide_ui_new_snap` | Off | Hide “New Snap” |
-| **Hide Added-by labels** | `hide_ui_added_by` | Off | Hide “Added by” labels |
-| **Hide Joined labels** | `hide_ui_joined` | Off | Hide “Joined” |
-| **Hide Left labels** | `hide_ui_left_label` | Off | Hide “Left” |
-| **Hide Snapchat+ label** | `hide_ui_snapchat_plus` | Off | Hide “Snapchat+” |
-| **Hide Snapchat Plus labels** | `hide_ui_snapchat_plus_long` | Off | Hide “Snapchat Plus” |
-| **Hide Sponsored labels** | `hide_ui_sponsored_action` | Off | Hide “Sponsored” |
-| **Hide AI Generated labels** | `hide_ui_ai_generated` | Off | Hide “AI Generated” |
-| **Hide AI-generated labels** | `hide_ui_ai_generated_lower` | Off | Hide “AI-generated” |
-| **Hide Tap to load** | `hide_ui_tap_to_load` | Off | Hide “Tap to load” |
-| **Hide 'Add'** | `hide_ui_u2_add` | Off | Hide “Add” |
-| **Hide 'Add Friend'** | `hide_ui_u2_add_friend` | Off | Hide “Add Friend” |
-| **Hide 'Add to Story'** | `hide_ui_u2_add_to_story` | Off | Hide “Add to Story” |
-| **Hide 'All'** | `hide_ui_u2_all` | Off | Hide “All” |
-| **Hide 'Allow'** | `hide_ui_u2_allow` | Off | Hide “Allow” |
-| **Hide 'Apply'** | `hide_ui_u2_apply` | Off | Hide “Apply” |
-| **Hide 'Are you sure?'** | `hide_ui_u2_are_you_sure` | Off | Hide “Are you sure?” |
-| **Hide 'Back'** | `hide_ui_u2_back` | Off | Hide “Back” |
-| **Hide 'Blocked'** | `hide_ui_u2_blocked` | Off | Hide “Blocked” |
-| **Hide 'Cancel'** | `hide_ui_u2_cancel` | Off | Hide “Cancel” |
-| **Hide 'Chat Settings'** | `hide_ui_u2_chat_settings` | Off | Hide “Chat Settings” |
-| **Hide 'Chats'** | `hide_ui_u2_chats` | Off | Hide “Chats” |
-| **Hide 'Clear'** | `hide_ui_u2_clear` | Off | Hide “Clear” |
-| **Hide 'Close'** | `hide_ui_u2_close` | Off | Hide “Close” |
-| **Hide 'Confirm'** | `hide_ui_u2_confirm` | Off | Hide “Confirm” |
-| **Hide 'Continue'** | `hide_ui_u2_continue` | Off | Hide “Continue” |
-| **Hide 'Create'** | `hide_ui_u2_create` | Off | Hide “Create” |
-| **Hide 'Create Story'** | `hide_ui_u2_create_story` | Off | Hide “Create Story” |
-| **Hide 'Delete'** | `hide_ui_u2_delete` | Off | Hide “Delete” |
-| **Hide 'Done'** | `hide_ui_u2_done` | Off | Hide “Done” |
-| **Hide 'Edit'** | `hide_ui_u2_edit` | Off | Hide “Edit” |
-| **Hide 'Edit Chat'** | `hide_ui_u2_edit_chat` | Off | Hide “Edit Chat” |
-| **Hide 'Edit Snap'** | `hide_ui_u2_edit_snap` | Off | Hide “Edit Snap” |
-| **Hide 'Email'** | `hide_ui_u2_email` | Off | Hide “Email” |
-| **Hide 'Emoji'** | `hide_ui_u2_emoji` | Off | Hide “Emoji” |
-| **Hide 'Everyone'** | `hide_ui_u2_everyone` | Off | Hide “Everyone” |
-| **Hide 'Favorite'** | `hide_ui_u2_favorite` | Off | Hide “Favorite” |
-| **Hide 'Favorites'** | `hide_ui_u2_favorites` | Off | Hide “Favorites” |
-| **Hide 'Filter'** | `hide_ui_u2_filter` | Off | Hide “Filter” |
-| **Hide 'Flash'** | `hide_ui_u2_flash` | Off | Hide “Flash” |
-| **Hide 'Friends'** | `hide_ui_u2_friends` | Off | Hide “Friends” |
-| **Hide 'Friends Only'** | `hide_ui_u2_friends_only` | Off | Hide “Friends Only” |
-| **Hide 'Get Started'** | `hide_ui_u2_get_started` | Off | Hide “Get Started” |
-| **Hide 'Group'** | `hide_ui_u2_group` | Off | Hide “Group” |
-| **Hide 'Group Chat'** | `hide_ui_u2_group_chat` | Off | Hide “Group Chat” |
-| **Hide 'Hide'** | `hide_ui_u2_hide` | Off | Hide “Hide” |
-| **Hide 'Hide Story'** | `hide_ui_u2_hide_story` | Off | Hide “Hide Story” |
-| **Hide 'Invite'** | `hide_ui_u2_invite` | Off | Hide “Invite” |
-| **Hide 'Join'** | `hide_ui_u2_join` | Off | Hide “Join” |
-| **Hide 'Leave'** | `hide_ui_u2_leave` | Off | Hide “Leave” |
-| **Hide 'Leave Group'** | `hide_ui_u2_leave_group` | Off | Hide “Leave Group” |
-| **Hide 'Lens'** | `hide_ui_u2_lens` | Off | Hide “Lens” |
-| **Hide 'Mute Story'** | `hide_ui_u2_mute_story` | Off | Hide “Mute Story” |
-| **Hide 'My Friends'** | `hide_ui_u2_my_friends` | Off | Hide “My Friends” |
-| **Hide 'Name'** | `hide_ui_u2_name` | Off | Hide “Name” |
-| **Hide 'Next'** | `hide_ui_u2_next` | Off | Hide “Next” |
-| **Hide 'No Thanks'** | `hide_ui_u2_no_thanks` | Off | Hide “No Thanks” |
-| **Hide 'OK'** | `hide_ui_u2_ok` | Off | Hide “OK” |
-| **Hide 'Open'** | `hide_ui_u2_open` | Off | Hide “Open” |
-| **Hide 'Open Settings'** | `hide_ui_u2_open_settings` | Off | Hide “Open Settings” |
-| **Hide 'Options'** | `hide_ui_u2_options` | Off | Hide “Options” |
-| **Hide 'Play'** | `hide_ui_u2_play` | Off | Hide “Play” |
-| **Hide 'Privacy'** | `hide_ui_u2_privacy` | Off | Hide “Privacy” |
-| **Hide 'Profile'** | `hide_ui_u2_profile` | Off | Hide “Profile” |
-| **Hide 'Public'** | `hide_ui_u2_public` | Off | Hide “Public” |
-| **Hide 'Remove'** | `hide_ui_u2_remove` | Off | Hide “Remove” |
-| **Hide 'Restore'** | `hide_ui_u2_restore` | Off | Hide “Restore” |
-| **Hide 'Save to Camera Roll'** | `hide_ui_u2_save_to_camera_roll` | Off | Hide “Save to Camera Roll” |
-| **Hide 'Send To'** | `hide_ui_u2_send_to` | Off | Hide “Send To” |
-| **Hide 'Share Profile'** | `hide_ui_u2_share_profile` | Off | Hide “Share Profile” |
-| **Hide 'Share Story'** | `hide_ui_u2_share_story` | Off | Hide “Share Story” |
-| **Hide 'Show More'** | `hide_ui_u2_show_more` | Off | Hide “Show More” |
-| **Hide 'Skip'** | `hide_ui_u2_skip` | Off | Hide “Skip” |
-| **Hide 'Snap'** | `hide_ui_u2_snap` | Off | Hide “Snap” |
-| **Hide 'Snapchat'** | `hide_ui_u2_snapchat` | Off | Hide “Snapchat” |
-| **Hide 'Sound'** | `hide_ui_u2_sound` | Off | Hide “Sound” |
-| **Hide 'Stickers'** | `hide_ui_u2_stickers` | Off | Hide “Stickers” |
-| **Hide 'Story'** | `hide_ui_u2_story` | Off | Hide “Story” |
-| **Hide 'Take a Snap'** | `hide_ui_u2_take_a_snap` | Off | Hide “Take a Snap” |
-| **Hide 'Theme'** | `hide_ui_u2_theme` | Off | Hide “Theme” |
-| **Hide 'Try Again'** | `hide_ui_u2_try_again` | Off | Hide “Try Again” |
-| **Hide 'Unblock'** | `hide_ui_u2_unblock` | Off | Hide “Unblock” |
-| **Hide 'Unsave'** | `hide_ui_u2_unsave` | Off | Hide “Unsave” |
-| **Hide 'Upload'** | `hide_ui_u2_upload` | Off | Hide “Upload” |
-| **Hide 'Video Call'** | `hide_ui_u2_video_call` | Off | Hide “Video Call” |
-| **Hide 'Voice Call'** | `hide_ui_u2_voice_call` | Off | Hide “Voice Call” |
-| **Hide 'Watch'** | `hide_ui_u2_watch` | Off | Hide “Watch” |
-| **Hide 'Yes'** | `hide_ui_u2_yes` | Off | Hide “Yes” |
-| **Hide 'You'** | `hide_ui_u2_you` | Off | Hide “You” |
-| **Hide 'Added Me'** | `hide_ui_u2_added_me` | Off | Hide “Added Me” |
-| **Hide 'Decline'** | `hide_ui_u2_decline` | Off | Hide “Decline” |
-| **Hide 'Ignore'** | `hide_ui_u2_ignore` | Off | Hide “Ignore” |
-| **Hide 'Report a Problem'** | `hide_ui_u2_report_a_problem` | Off | Hide “Report a Problem” |
-| **Hide 'Help'** | `hide_ui_u2_help` | Off | Hide “Help” |
-| **Hide 'Account Settings'** | `hide_ui_u2_account_settings` | Off | Hide “Account Settings” |
-| **Hide 'Data Saver'** | `hide_ui_u2_data_saver` | Off | Hide “Data Saver” |
-| **Hide 'Delete Account'** | `hide_ui_u2_delete_account` | Off | Hide “Delete Account” |
-| **Hide 'Display Name'** | `hide_ui_u2_display_name` | Off | Hide “Display Name” |
-| **Hide 'Email Address'** | `hide_ui_u2_email_address` | Off | Hide “Email Address” |
-| **Hide 'Feedback'** | `hide_ui_u2_feedback` | Off | Hide “Feedback” |
-| **Hide 'Friendship Profile'** | `hide_ui_u2_friendship_profile` | Off | Hide “Friendship Profile” |
-| **Hide 'Ghost Mode'** | `hide_ui_u2_ghost_mode` | Off | Hide “Ghost Mode” |
-| **Hide 'Location'** | `hide_ui_u2_location` | Off | Hide “Location” |
-| **Hide 'Login'** | `hide_ui_u2_login` | Off | Hide “Login” |
-| **Hide 'Password'** | `hide_ui_u2_password` | Off | Hide “Password” |
-| **Hide 'Pause'** | `hide_ui_u2_pause` | Off | Hide “Pause” |
-| **Hide 'Phone Number'** | `hide_ui_u2_phone_number` | Off | Hide “Phone Number” |
-| **Hide 'Privacy Settings'** | `hide_ui_u2_privacy_settings` | Off | Hide “Privacy Settings” |
-| **Hide 'Reset Password'** | `hide_ui_u2_reset_password` | Off | Hide “Reset Password” |
-| **Hide 'Security'** | `hide_ui_u2_security` | Off | Hide “Security” |
-| **Hide 'Snapchat Support'** | `hide_ui_u2_snapchat_support` | Off | Hide “Snapchat Support” |
-| **Hide 'Status'** | `hide_ui_u2_status` | Off | Hide “Status” |
-| **Hide 'Username'** | `hide_ui_u2_username` | Off | Hide “Username” |
-| **Hide 'Zoom'** | `hide_ui_u2_zoom` | Off | Hide “Zoom” |
-| **Hide 'View'** | `hide_ui_u2_view` | Off | Hide “View” |
-| **Hide 'View All'** | `hide_ui_u2_view_all` | Off | Hide “View All” |
-| **Hide 'View More'** | `hide_ui_u2_view_more` | Off | Hide “View More” |
-| **Hide 'Cancel Subscription'** | `hide_ui_u2_cancel_subscription` | Off | Hide “Cancel Subscription” |
-| **Hide 'Add to Favorites'** | `hide_ui_u2_add_to_favorites` | Off | Hide “Add to Favorites” |
-| **Hide 'Remove from Favorites'** | `hide_ui_u2_remove_from_favorites` | Off | Hide “Remove from Favorites” |
-| **Hide 'Unmute Story'** | `hide_ui_u2_unmute_story` | Off | Hide “Unmute Story” |
-| **Hide 'Open in Browser'** | `hide_ui_u2_open_in_browser` | Off | Hide “Open in Browser” |
-| **Hide 'Learn More'** | `hide_ui_u2_learn_more` | Off | Hide “Learn More” |
-| **Hide 'Got It'** | `hide_ui_u2_got_it` | Off | Hide “Got It” |
-| **Hide 'Dismiss'** | `hide_ui_u2_dismiss` | Off | Hide “Dismiss” |
-| **Hide 'Later'** | `hide_ui_u2_later` | Off | Hide “Later” |
-| **Hide 'Not Now'** | `hide_ui_u2_not_now` | Off | Hide “Not Now” |
-| **Hide 'Remind Me'** | `hide_ui_u2_remind_me` | Off | Hide “Remind Me” |
-| **Hide 'Update'** | `hide_ui_u2_update` | Off | Hide “Update” |
-| **Hide 'Update Now'** | `hide_ui_u2_update_now` | Off | Hide “Update Now” |
-| **Hide 'Install'** | `hide_ui_u2_install` | Off | Hide “Install” |
-| **Hide 'Send Feedback'** | `hide_ui_u2_send_feedback` | Off | Hide “Send Feedback” |
-| **Hide 'Invite via'** | `hide_ui_u2_invite_via` | Off | Hide “Invite via” |
-| **Hide 'Scan'** | `hide_ui_u2_scan` | Off | Hide “Scan” |
-| **Hide 'Scan Snapcode'** | `hide_ui_u2_scan_snapcode` | Off | Hide “Scan Snapcode” |
-| **Hide 'Groups'** | `hide_ui_u2_groups` | Off | Hide “Groups” |
-| **Hide 'Unreplied'** | `hide_ui_u2_unreplied` | Off | Hide “Unreplied” |
-| **Hide 'Calls'** | `hide_ui_u2_calls` | Off | Hide “Calls” |
-| **Hide 'Best Friends'** | `hide_ui_u2_best_friends` | Off | Hide “Best Friends” |
-| **Hide 'New Reactions'** | `hide_ui_u2_new_reactions` | Off | Hide “New Reactions” |
 
-### SnapVault auto-save options (5)
+### Snapchat window background options (1)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
-| **SnapVault auto-save** | `auto_save_media` | Off | Copy new cached media to SnapVault |
-| **Save photos** | `vault_save_images` | On | Auto-save photos |
-| **Save videos** | `vault_save_videos` | On | Auto-save videos |
-| **Save audio** | `vault_save_audio` | On | Auto-save audio |
-| **SnapVault toasts** | `vault_toasts` | On | Show saved-item toast notifications |
+| **Snapchat window background** | `window_bg` | Off | Theme color for Snapchat activity window surfaces Choices: Off, Black, Navy, Charcoal, Accent. |
 
-### Snapchat+ state spoof options (3)
+### Snapchat+ badge spoof options (1)
 
 | Option | Key | Default | Description |
 |---|---|---|---|
-| **Snapchat+ badge spoof** | `snapchat_plus_spoof` | Off | Show a visual Snapchat+ badge on your profile |
-| **Snapchat+ state spoof (client)** | `snap_plus_entitlement` | Off | Force Valdi SubscriptionInfo isSubscribed=true and all tier flags |
-| **Unlock Snapchat+ features** | `plus_features` | Off | Force every FeatureCatalog Boolean field true (client gate) |
+| **Enabled** | `snapchat_plus_spoof` | On | Enable this feature by default; saved in-app values override it. |
+
+### Snapchat+ state spoof (client) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `snap_plus_entitlement` | On | Enable this feature by default; saved in-app values override it. |
+
+### Spotlight comment usernames options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `spotlight_comments_username` | On | Enable this feature by default; saved in-app values override it. |
+
+### Stealth mode indicator options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `stealth_indicator` | On | Enable this feature by default; saved in-app values override it. |
+
+### Streak expiry alert options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `streak_alert` | On | Enable this feature by default; saved in-app values override it. |
+
+### Strip emojis from app text options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `snap_ui_emoji_strip` | On | Enable this feature by default; saved in-app values override it. |
+
+### Strip emojis on send options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `emoji_strip_send` | On | Enable this feature by default; saved in-app values override it. |
+
+### Theme options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Theme** | `theme_mode` | Light | Light, dark or AMOLED black Choices: Light, Dark, AMOLED. |
+
+### Toggle bounce options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `anim_toggle_bounce` | On | Enable this feature by default; saved in-app values override it. |
+
+### Tool descriptions options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `show_tool_desc` | On | Enable this feature by default; saved in-app values override it. |
+
+### UI font options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **UI font** | `font_choice` | Sans | Font family for the SnapTweaks menu Choices: Sans, Serif, Monospace, Condensed, Cursive. |
+
+### Unlimited snap view options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `unlimited_snap_view` | On | Enable this feature by default; saved in-app values override it. |
+
+### Unlock Snapchat+ features options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `plus_features` | On | Enable this feature by default; saved in-app values override it. |
+
+### Unlock group chats options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `remove_groups_locked` | On | Enable this feature by default; saved in-app values override it. |
+
+### Unsaveable outgoing options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `unsaveable_messages` | On | Enable this feature by default; saved in-app values override it. |
 
 ---
