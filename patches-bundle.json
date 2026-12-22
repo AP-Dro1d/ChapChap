@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-21T23:41:47",
-  "description": "## [1.0.0-dev.4](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-21)\n\n### 🐛 Bug Fixes\n\n* **ci:** push published bundle directly ([52082c9](https://github.com/AP-Dro1d/ChapChap/commit/52082c929d530ecbe337d0960558c148c0f914bc))",
-  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.0.0-dev.4/patches-1.0.0-dev.4.mpp",
+  "created_at": "2026-12-22T00:21:52",
+  "description": "## [1.0.0-dev.5](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-22)\n\n### ✨ New Features\n\n* **patches:** expose all 409 registry features as patch options ([c9fe925](https://github.com/AP-Dro1d/ChapChap/commit/c9fe925527a83ab077b28fbc8a30a7ee3cc7a213))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.0.0-dev.5/patches-1.0.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.4",
+  "version": "1.0.0-dev.5",
   "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }
