@@ -411,7 +411,10 @@ public final class Prefs {
         try {
             if (p().contains(key)) return p().getBoolean(key, def);
             Object patchDefault = PATCH_DEFAULTS.get(key);
-            return patchDefault instanceof Boolean ? (Boolean) patchDefault : def;
+            if (patchDefault instanceof Boolean) return (Boolean) patchDefault;
+            // A toggle whose selectable feature patch was not included defaults to off.
+            if (PatchManagedPrefs.BOOL_KEYS.contains(key)) return false;
+            return def;
         } catch (Throwable t) {
             return def;
         }
