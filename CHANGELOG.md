@@ -1,3 +1,9 @@
+## [1.1.0-dev.5](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **ui:** brand boot alias icons, fix Story toggle detector and Auto Spotlight guards ([aca4544](https://github.com/AP-Dro1d/ChapChap/commit/aca45441e3fd5b41ad2f44e7c33c8fe021d8f395))
+
 ## [1.1.0-dev.4](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-22)
 
 ### 🐛 Bug Fixes
