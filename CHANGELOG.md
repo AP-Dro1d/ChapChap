@@ -1,3 +1,9 @@
+## [1.0.0-dev.10](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.9...v1.0.0-dev.10) (2026-12-22)
+
+### ✨ New Features
+
+* **i18n:** translate entire app to Turkish with per-app locale and dictionary ([41168d8](https://github.com/AP-Dro1d/ChapChap/commit/41168d8a5e75de1c4b0e6afc12eb41f5d612c0b1))
+
 ## [1.0.0-dev.9](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-22)
 
 ### ✨ New Features
