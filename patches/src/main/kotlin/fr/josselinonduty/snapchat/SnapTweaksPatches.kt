@@ -33,11 +33,13 @@ val snapTweaksCorePatch = patch(
         "no launcher icon, no floating overlay).",
     default = true,
 ) {
+    val chapChapOptions = registerRegistryOptions("SnapTweaks Menu")
     compatibleWith(SNAPCHAT)
     dependsOn(spoofSignaturePatch, tabListHookPatch, chatRowHookPatch)
     extendWith("extensions/snapchat.mpe")
 
     execute {
+        writeRegistryOptionDefaults(chapChapOptions)
         fun safeClass(type: String) =
             try { mutableClassDefBy(type) } catch (t: Throwable) { null }
 
@@ -631,9 +633,11 @@ val mediaVaultPatch = resourcePatch(
         "them to Pictures/Movies â†’ SnapVault through MediaStore (toggle in SnapTweaks â†’ Home).",
     default = true,
 ) {
+    val chapChapOptions = registerRegistryOptions("SnapVault auto-save")
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
     execute {
+        writeRegistryOptionDefaults(chapChapOptions)
         addManifestMeta(META_PREFIX + "vault")
     }
 }
@@ -650,9 +654,11 @@ val fakeTravelerPatch = resourcePatch(
         "mock location app, then open SnapTweaks â†’ Travel. Conflicts with Disable location.",
     default = true,
 ) {
+    val chapChapOptions = registerRegistryOptions("Fake Traveler")
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
     execute {
+        writeRegistryOptionDefaults(chapChapOptions)
         resourceXml("AndroidManifest.xml").use { manifest ->
             val root = manifest.root
             val app = manifest.elements("application").first()

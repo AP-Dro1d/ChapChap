@@ -254,34 +254,94 @@ def markdown_cell(text):
     return text.replace("|", "\\|").replace("\n", "<br>")
 
 
-def options_summary(options, visible=3):
-    """Render a compact options summary for a table details cell."""
-    titles = [opt.get("title") or opt.get("key") for opt in options or []]
-    titles = [title for title in titles if title]
-    if not titles:
-        return ""
+def option_titles(options):
+    """All option titles in declaration order, escaped for a markdown table cell."""
+    titles = [opt.get("title") or opt.get("key") or "" for opt in options or []]
+    return [markdown_cell(clean_description(title)) for title in titles if title]
 
-    shown = titles[:visible]
-    remaining = len(titles) - len(shown)
-    summary = ", ".join(markdown_cell(clean_description(title)) for title in shown)
-    if remaining > 0:
-        summary += f", +{remaining} more"
-    return f"<br><sub>Options: {summary}</sub>"
+
+def options_cell(options):
+    """Render every option title in the Options column, in the style of Morphe Patches."""
+    titles = option_titles(options)
+    return "<br>".join(f"• {title}" for title in titles) if titles else ""
+
+
+def option_default_label(option):
+    """Human-readable default: On/Off for booleans, the matching choice label for enums."""
+    values = option.get("values") or {}
+    default = option.get("default")
+    type_name = str(option.get("type") or "").lower()
+    if values and "boolean" not in type_name:
+        for label, value in values.items():
+            if str(value) == str(default):
+                return markdown_cell(clean_description(str(label)))
+        return "—"
+    if isinstance(default, bool) or "boolean" in type_name:
+        return "On" if default is True else ("Off" if default is False else "—")
+    if default is None:
+        return "—"
+    return markdown_cell(clean_description(str(default)))
+
+
+def option_choices(option):
+    """Allowed enum labels for a choice option, or an empty string."""
+    values = option.get("values") or {}
+    type_name = str(option.get("type") or "").lower()
+    if not values or "boolean" in type_name:
+        return ""
+    return ", ".join(markdown_cell(clean_description(str(label))) for label in values.keys())
 
 
 def patches_table(patches):
-    """Render a sorted markdown table of patches with full descriptions."""
+    """Render a sorted markdown table of patches with description and every option title."""
     rows = [
-        "| Patch | Details |",
-        "|---|---|",
+        "| Patch | Description | Options |",
+        "|---|---|---|",
     ]
 
     for patch in sorted(patches, key=lambda p: p["name"]):
         description = clean_description(patch.get("description") or "")
-        details = markdown_cell(description) + options_summary(patch.get("options") or [])
-        rows.append(f"| **{markdown_cell(patch['name'])}** | {details} |")
+        options = options_cell(patch.get("options") or [])
+        rows.append(f"| **{markdown_cell(patch['name'])}** | {markdown_cell(description)} | {options} |")
 
     return "\n".join(rows)
+
+
+def patch_options_table(patches):
+    """Render full option documentation: title, key, default, description and choices."""
+    rows = [
+        "| Option | Key | Default | Description |",
+        "|---|---|---|---|",
+    ]
+    has_options = False
+    for patch in sorted(patches, key=lambda p: p["name"]):
+        for option in patch.get("options") or []:
+            has_options = True
+            title = markdown_cell(clean_description(option.get("title") or option.get("key") or ""))
+            key = markdown_cell(str(option.get("key") or ""))
+            default = option_default_label(option)
+            description = clean_description(option.get("description") or "")
+            choices = option_choices(option)
+            if choices:
+                description = f"{description} Choices: {choices}.".strip()
+            rows.append(
+                f"| **{title}** | `{key}` | {default} | {markdown_cell(description)} |"
+            )
+    return "\n".join(rows) if has_options else ""
+
+
+def options_reference(patches):
+    """Per-patch option reference blocks for PATCHES.md."""
+    blocks = []
+    for patch in sorted(patches, key=lambda p: p["name"]):
+        options = patch.get("options") or []
+        if not options:
+            continue
+        blocks.append(f"### {patch['name']} options")
+        blocks.append("")
+        blocks.append(patch_options_table([patch]))
+        blocks.append("")
+    return "\n".join(blocks).rstrip()
 
 
 def versions_line(targets):
@@ -373,6 +433,12 @@ def build_patches_doc():
 
         sections.append(patches_table(patches))
         sections.append("")
+        reference = options_reference(patches)
+        if reference:
+            sections.append("### Patch options")
+            sections.append("")
+            sections.append(reference)
+            sections.append("")
         sections.append("---")
         sections.append("")
 
@@ -382,6 +448,12 @@ def build_patches_doc():
         sections.extend(icon_lines(""))
         sections.append(patches_table(list(universal.values())))
         sections.append("")
+        reference = options_reference(list(universal.values()))
+        if reference:
+            sections.append("### Patch options")
+            sections.append("")
+            sections.append(reference)
+            sections.append("")
 
     return "\n".join(sections).rstrip() + "\n"
 

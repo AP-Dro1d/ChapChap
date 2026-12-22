@@ -50,13 +50,19 @@ fun snapResourcePatch(
 }
 
 /** Adds a boolean meta-data flag under <application>, read by the SnapTweaks extension. */
-fun addManifestMeta(flag: String) {
+fun addManifestMeta(flag: String) = addManifestMeta(flag, "true")
+
+/** Adds or updates an application meta-data value read by the SnapTweaks extension. */
+fun addManifestMeta(flag: String, value: String) {
     resourceXml("AndroidManifest.xml").use { manifest ->
         val app = manifest.elements("application").first()
-        if (app.children("meta-data").none { it.attribute("android:name") == flag }) {
+        val existing = app.children("meta-data").firstOrNull { it.attribute("android:name") == flag }
+        if (existing != null) {
+            existing.setAttribute("android:value", value)
+        } else {
             app.appendChild("meta-data") {
                 setAttribute("android:name", flag)
-                setAttribute("android:value", "true")
+                setAttribute("android:value", value)
             }
         }
     }

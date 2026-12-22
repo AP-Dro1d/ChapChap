@@ -2,11 +2,16 @@ package fr.josselinonduty.snapchat;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.os.Bundle;
 
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -356,6 +361,8 @@ public final class Prefs {
         void onPrefChanged(String key);
     }
 
+    private static final String OPTION_META_PREFIX = "fr.josselinonduty.snapchat.opt.";
+    private static final Map<String, Object> PATCH_DEFAULTS = new HashMap<>();
     private static SharedPreferences prefs;
     private static final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
@@ -363,7 +370,60 @@ public final class Prefs {
 
     public static synchronized void init(Context context) {
         if (prefs == null) {
-            prefs = context.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
+            Context app = context.getApplicationContext();
+            prefs = app.getSharedPreferences(FILE, Context.MODE_PRIVATE);
+            loadPatchDefaults(app);
+        }
+    }
+
+    /** Patch-option defaults baked into AndroidManifest meta-data; explicit saved values always win. */
+    private static void loadPatchDefaults(Context context) {
+        try {
+            ApplicationInfo info = context.getPackageManager()
+                    .getApplicationInfo(context.getPackageName(), PackageManager.GET_META_DATA);
+            Bundle meta = info.metaData;
+            if (meta == null) return;
+            for (String key : meta.keySet()) {
+                if (key == null || !key.startsWith(OPTION_META_PREFIX)) continue;
+                Object raw = meta.get(key);
+                String prefKey = key.substring(OPTION_META_PREFIX.length());
+                if (raw instanceof Boolean) {
+                    PATCH_DEFAULTS.put(prefKey, raw);
+                } else if (raw instanceof Number) {
+                    PATCH_DEFAULTS.put(prefKey, ((Number) raw).intValue());
+                } else if (raw != null) {
+                    String s = String.valueOf(raw).trim();
+                    if ("true".equalsIgnoreCase(s) || "false".equalsIgnoreCase(s)) {
+                        PATCH_DEFAULTS.put(prefKey, Boolean.parseBoolean(s));
+                    } else {
+                        try {
+                            PATCH_DEFAULTS.put(prefKey, Integer.parseInt(s));
+                        } catch (NumberFormatException ignored) {
+                        }
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean effectiveBool(String key, boolean def) {
+        try {
+            if (p().contains(key)) return p().getBoolean(key, def);
+            Object patchDefault = PATCH_DEFAULTS.get(key);
+            return patchDefault instanceof Boolean ? (Boolean) patchDefault : def;
+        } catch (Throwable t) {
+            return def;
+        }
+    }
+
+    private static int effectiveInt(String key, int def) {
+        try {
+            if (p().contains(key)) return p().getInt(key, def);
+            Object patchDefault = PATCH_DEFAULTS.get(key);
+            return patchDefault instanceof Number ? ((Number) patchDefault).intValue() : def;
+        } catch (Throwable t) {
+            return def;
         }
     }
 
@@ -438,11 +498,7 @@ public final class Prefs {
 
     /** Stored value ignoring Pause all; used by UI, presets and registry display. */
     public static boolean getBoolRaw(String key, boolean def) {
-        try {
-            return p().getBoolean(key, def);
-        } catch (Throwable t) {
-            return def;
-        }
+        return effectiveBool(key, def);
     }
 
     public static boolean getBool(String key, boolean def) {
@@ -452,7 +508,7 @@ public final class Prefs {
                 Set<String> keys = PAUSABLE_BOOL_KEYS;
                 if (keys != null && keys.contains(key)) return false;
             }
-            return p().getBoolean(key, def);
+            return effectiveBool(key, def);
         } catch (Throwable t) {
             return def;
         }
@@ -465,11 +521,7 @@ public final class Prefs {
 
     /** Stored value ignoring Pause all; used by UI, presets and registry display. */
     public static int getIntRaw(String key, int def) {
-        try {
-            return p().getInt(key, def);
-        } catch (Throwable t) {
-            return def;
-        }
+        return effectiveInt(key, def);
     }
 
     public static int getInt(String key, int def) {
@@ -479,7 +531,7 @@ public final class Prefs {
                 Set<String> keys = PAUSABLE_CHOICE_KEYS;
                 if (keys != null && keys.contains(key)) return 0;
             }
-            return p().getInt(key, def);
+            return effectiveInt(key, def);
         } catch (Throwable t) {
             return def;
         }

@@ -19,6 +19,8 @@ import fr.josselinonduty.snapchat.META_PREFIX
 import fr.josselinonduty.snapchat.SNAPCHAT
 import fr.josselinonduty.snapchat.addManifestMeta
 import fr.josselinonduty.snapchat.snapTweaksCorePatch
+import fr.josselinonduty.snapchat.registerRegistryOptions
+import fr.josselinonduty.snapchat.writeRegistryOptionDefaults
 
 private const val HOOKS = "Lfr/josselinonduty/snapchat/Hooks;"
 
@@ -37,10 +39,12 @@ val extraFeaturesPatch = patch(
         "Meo passcode bypass; video length bypass; infinite story boost; no friend score delay; block outgoing sends.",
     default = true,
 ) {
+    val chapChapOptions = registerRegistryOptions("Extra features")
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
 
     execute {
+        writeRegistryOptionDefaults(chapChapOptions)
         fun step(name: String, block: () -> Unit) {
             try {
                 block()
