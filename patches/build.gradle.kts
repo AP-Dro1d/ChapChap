@@ -10,17 +10,16 @@ plugins {
     alias(libs.plugins.animalsniffer)
 }
 
-group = "app.template"
+group = "fr.josselinonduty"
 
 patches {
-    // TODO: Update this section with your project details.
     about {
-        name = "UserXYZ Patches"
-        description = "Patches for apps I like"
-        source = "git@github.com:UserXYZ/morphe-patches.git"
-        author = "Awesome dev"
+        name = "ChapChap Patches"
+        description = "ChapChap (SnapTweaks-derived) Morphe bundle for Snapchat 14.37.0.56 and 14.33.1.0: native SnapTweaks panel, inline deleted Chat/Snap presentation, Friend Notes, Auto Spotlight content filter, Valdi Location Spoofer right-rail button, liquid-glass tab switcher and the full 409-entry preference inventory."
+        source = "https://github.com/AP-Dro1d/ChapChap"
+        author = "AP-Dro1d (ChapChap) + josselinonduty (base)"
         contact = "na"
-        website = "na"
+        website = "https://github.com/AP-Dro1d/ChapChap"
         license = "GPLv3"
     }
 }
@@ -44,8 +43,6 @@ animalsniffer {
 }
 
 tasks {
-    val patchesFile = jar.flatMap { it.archiveFile }
-
     register<JavaExec>("generatePatchesList") {
         description = "Build patch with patch list"
 
@@ -53,15 +50,13 @@ tasks {
 
         classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorClasspath
         mainClass.set("util.PatchListGeneratorKt")
-        argumentProviders.add(CommandLineArgumentProvider {
-            listOf(patchesFile.get().asFile.absolutePath)
-        })
     }
 
     // Runs D8 on every class in the patches file (the patches and all bundled dependencies)
     // but outputs class files instead of dex, so the check sees the code as it runs on Android,
     // after D8 has replaced methods it backports such as List.of() and Optional.isEmpty().
     val desugarPatchesClasses = register("desugarPatchesClasses") {
+        val patchesFile = jar.flatMap { it.archiveFile }
         val classpath = sourceSets["main"].compileClasspath
         val output = layout.buildDirectory.file("animalsniffer/patches-desugared.jar")
 

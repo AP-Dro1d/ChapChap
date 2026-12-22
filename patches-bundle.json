@@ -1,7 +1,8 @@
 {
-  "created_at": "",
-  "description": "",
-  "download_url": "",
+  "created_at": "2026-12-22T05:56:45",
+  "description": "## [1.0.0-dev.12](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.11...v1.0.0-dev.12) (2026-12-22)\n\n### ✨ New Features\n\n* **patches:** port 10 opt-in Lustx universal patches for Snapchat ([52a8618](https://github.com/AP-Dro1d/ChapChap/commit/52a861807ad1ce156193eb4847b2906148fb3eab))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.0.0-dev.12/patches-1.0.0-dev.12.mpp",
   "signature_download_url": "",
-  "version": ""
+  "version": "1.0.0-dev.12",
+  "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }

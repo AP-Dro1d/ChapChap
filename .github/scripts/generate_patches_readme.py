@@ -235,12 +235,23 @@ def count_label(count, singular, plural):
     return f"{count} {singular if count == 1 else plural}"
 
 
+def total_options_label():
+    """Total option count across every listed patch."""
+    return f"**{count_label(total_options, 'option', 'options')}**"
+
+
 def totals_label():
-    """Total patch and app counts."""
+    """Total patch, option and app counts."""
     return (
-        f"**{count_label(total, 'patch', 'patches')}** across "
+        f"**{count_label(total, 'patch', 'patches')}** · "
+        f"{total_options_label()} across "
         f"**{count_label(len(sorted_packages), 'app', 'apps')}**"
     )
+
+
+def option_count(patches):
+    """Number of options declared by a collection of patches."""
+    return sum(len(patch.get("options") or []) for patch in patches)
 
 
 def clean_description(text):
@@ -254,34 +265,94 @@ def markdown_cell(text):
     return text.replace("|", "\\|").replace("\n", "<br>")
 
 
-def options_summary(options, visible=3):
-    """Render a compact options summary for a table details cell."""
-    titles = [opt.get("title") or opt.get("key") for opt in options or []]
-    titles = [title for title in titles if title]
-    if not titles:
-        return ""
+def option_titles(options):
+    """All option titles in declaration order, escaped for a markdown table cell."""
+    titles = [opt.get("title") or opt.get("key") or "" for opt in options or []]
+    return [markdown_cell(clean_description(title)) for title in titles if title]
 
-    shown = titles[:visible]
-    remaining = len(titles) - len(shown)
-    summary = ", ".join(markdown_cell(clean_description(title)) for title in shown)
-    if remaining > 0:
-        summary += f", +{remaining} more"
-    return f"<br><sub>Options: {summary}</sub>"
+
+def options_cell(options):
+    """Render every option title in the Options column, in the style of Morphe Patches."""
+    titles = option_titles(options)
+    return "<br>".join(f"• {title}" for title in titles) if titles else ""
+
+
+def option_default_label(option):
+    """Human-readable default: On/Off for booleans, the matching choice label for enums."""
+    values = option.get("values") or {}
+    default = option.get("default")
+    type_name = str(option.get("type") or "").lower()
+    if values and "boolean" not in type_name:
+        for label, value in values.items():
+            if str(value) == str(default):
+                return markdown_cell(clean_description(str(label)))
+        return "—"
+    if isinstance(default, bool) or "boolean" in type_name:
+        return "On" if default is True else ("Off" if default is False else "—")
+    if default is None:
+        return "—"
+    return markdown_cell(clean_description(str(default)))
+
+
+def option_choices(option):
+    """Allowed enum labels for a choice option, or an empty string."""
+    values = option.get("values") or {}
+    type_name = str(option.get("type") or "").lower()
+    if not values or "boolean" in type_name:
+        return ""
+    return ", ".join(markdown_cell(clean_description(str(label))) for label in values.keys())
 
 
 def patches_table(patches):
-    """Render a sorted markdown table of patches with full descriptions."""
+    """Render a sorted markdown table of patches with description and every option title."""
     rows = [
-        "| Patch | Details |",
-        "|---|---|",
+        f"| Patch | Description | Options ({option_count(patches)}) |",
+        "|---|---|---|",
     ]
 
     for patch in sorted(patches, key=lambda p: p["name"]):
         description = clean_description(patch.get("description") or "")
-        details = markdown_cell(description) + options_summary(patch.get("options") or [])
-        rows.append(f"| **{markdown_cell(patch['name'])}** | {details} |")
+        options = options_cell(patch.get("options") or [])
+        rows.append(f"| **{markdown_cell(patch['name'])}** | {markdown_cell(description)} | {options} |")
 
     return "\n".join(rows)
+
+
+def patch_options_table(patches):
+    """Render full option documentation: title, key, default, description and choices."""
+    rows = [
+        "| Option | Key | Default | Description |",
+        "|---|---|---|---|",
+    ]
+    has_options = False
+    for patch in sorted(patches, key=lambda p: p["name"]):
+        for option in patch.get("options") or []:
+            has_options = True
+            title = markdown_cell(clean_description(option.get("title") or option.get("key") or ""))
+            key = markdown_cell(str(option.get("key") or ""))
+            default = option_default_label(option)
+            description = clean_description(option.get("description") or "")
+            choices = option_choices(option)
+            if choices:
+                description = f"{description} Choices: {choices}.".strip()
+            rows.append(
+                f"| **{title}** | `{key}` | {default} | {markdown_cell(description)} |"
+            )
+    return "\n".join(rows) if has_options else ""
+
+
+def options_reference(patches):
+    """Per-patch option reference blocks for PATCHES.md."""
+    blocks = []
+    for patch in sorted(patches, key=lambda p: p["name"]):
+        options = patch.get("options") or []
+        if not options:
+            continue
+        blocks.append(f"### {patch['name']} options ({len(options)})")
+        blocks.append("")
+        blocks.append(patch_options_table([patch]))
+        blocks.append("")
+    return "\n".join(blocks).rstrip()
 
 
 def versions_line(targets):
@@ -292,7 +363,7 @@ def versions_line(targets):
     return "**Supported versions:** " + " ".join(f"`{escape(label)}`" for label in labels)
 
 
-def index_row(index, app_name, package_name, count, labels):
+def index_row(index, app_name, package_name, count, options_count, labels):
     """One row of the compact README index table."""
     app_cell = f"[**{markdown_cell(app_name)}**](PATCHES.md#{app_anchor(app_name, package_name)})"
     icon = app_icon(package_name, 24, inline=True)
@@ -304,7 +375,7 @@ def index_row(index, app_name, package_name, count, labels):
         if package_name
         else "—"
     )
-    return f"| {index} | {app_cell} | {count} | {version_cell} | {package_cell} |"
+    return f"| {index} | {app_cell} | {count} | {options_count} | {version_cell} | {package_cell} |"
 
 
 def build_readme_section():
@@ -315,8 +386,8 @@ def build_readme_section():
         f"{totals_label()}"
         f"&nbsp;&nbsp;&middot;&nbsp;&nbsp;[Full details](PATCHES.md)",
         "",
-        "| # | App | Patches | Version | Package |",
-        "|---|---|---|---|---|",
+        "| # | App | Patches | Options | Version | Package |",
+        "|---|---|---|---|---|---|",
     ]
 
     for index, entry in enumerate(sorted_packages, start=1):
@@ -327,12 +398,23 @@ def build_readme_section():
                 entry["name"],
                 entry["package"],
                 len(patches),
+                option_count(patches),
                 version_labels(entry["targets"]),
             )
         )
 
     if universal:
-        lines.append(index_row(len(sorted_packages) + 1, "Universal", "", len(universal), []))
+        universal_patches = list(universal.values())
+        lines.append(
+            index_row(
+                len(sorted_packages) + 1,
+                "Universal",
+                "",
+                len(universal_patches),
+                option_count(universal_patches),
+                [],
+            )
+        )
 
     return "\n".join(lines)
 
@@ -373,6 +455,12 @@ def build_patches_doc():
 
         sections.append(patches_table(patches))
         sections.append("")
+        reference = options_reference(patches)
+        if reference:
+            sections.append("### Patch options")
+            sections.append("")
+            sections.append(reference)
+            sections.append("")
         sections.append("---")
         sections.append("")
 
@@ -382,6 +470,12 @@ def build_patches_doc():
         sections.extend(icon_lines(""))
         sections.append(patches_table(list(universal.values())))
         sections.append("")
+        reference = options_reference(list(universal.values()))
+        if reference:
+            sections.append("### Patch options")
+            sections.append("")
+            sections.append(reference)
+            sections.append("")
 
     return "\n".join(sections).rstrip() + "\n"
 
@@ -390,6 +484,10 @@ def build_patches_doc():
 raw_ver = data["version"]
 ver = raw_ver.lstrip("v")
 total = sum(len(entry["patches"]) for entry in by_pkg.values()) + len(universal)
+total_options = (
+    sum(option_count(list(entry["patches"].values())) for entry in by_pkg.values())
+    + option_count(list(universal.values()))
+)
 sorted_packages = sorted(by_pkg.values(), key=lambda entry: entry["name"].lower())
 
 readme = readme_path.read_text(encoding="utf-8")
@@ -448,5 +546,5 @@ readme_path.write_text(new_readme, encoding="utf-8")
 patches_path.write_text(build_patches_doc(), encoding="utf-8")
 print(
     f"Injected patches section into {readme_path} and wrote {patches_path} "
-    f"(v{ver}, branch={branch}, {total} patches, {len(sorted_packages)} apps)"
+    f"(v{ver}, branch={branch}, {total} patches, {total_options} options, {len(sorted_packages)} apps)"
 )
