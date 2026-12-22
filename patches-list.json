@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.7",
+  "version": "1.0.0-dev.8",
   "patches": [
     {
       "name": "Accent color",
@@ -1536,6 +1536,50 @@
       ]
     },
     {
+      "name": "Crash-loop safe mode",
+      "description": "Pause optional effects automatically after three Snapchat starts within 45 seconds",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "crash_safe_mode",
+          "title": "Enabled",
+          "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Custom JSON theme",
       "description": "Use colors from your JSON theme",
       "default": false,
@@ -1658,6 +1702,50 @@
       "options": [
         {
           "key": "custom_emoji_on",
+          "title": "Enabled",
+          "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Custom in-app branding",
+      "description": "Use your own hub title and subtitle; edit the strings in Extensions & Styling",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "bc_inapp_branding",
           "title": "Enabled",
           "description": "Enable this feature by default; saved in-app values override it.",
           "required": false,
@@ -16645,6 +16733,101 @@
       "options": [
         {
           "key": "blur_enabled",
+          "title": "Enabled",
+          "description": "Enable this feature by default; saved in-app values override it.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Panel wallpaper",
+      "description": "Gradient backdrop behind the ChapChap panel; cards become slightly translucent",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "bc_panel_wallpaper",
+          "title": "Panel wallpaper",
+          "description": "Gradient backdrop behind the ChapChap panel; cards become slightly translucent",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "0",
+          "values": {
+            "Off": "0",
+            "Aurora": "1",
+            "Midnight": "2",
+            "Ember": "3",
+            "Ocean": "4",
+            "Sunset": "5"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Performance mode",
+      "description": "Skip panel blur, slide animations and wallpaper; keep cards solid for maximum speed",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "performance_mode",
           "title": "Enabled",
           "description": "Enable this feature by default; saved in-app values override it.",
           "required": false,

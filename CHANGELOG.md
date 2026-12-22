@@ -1,3 +1,9 @@
+## [1.0.0-dev.8](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.7...v1.0.0-dev.8) (2026-12-22)
+
+### ✨ New Features
+
+* **ui:** add Bettercord-style panel tools, safe mode and fresh README ([923dc6a](https://github.com/AP-Dro1d/ChapChap/commit/923dc6acee85b731886f7af7292384df6512e762))
+
 ## [1.0.0-dev.7](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.6...v1.0.0-dev.7) (2026-12-22)
 
 ### ✨ New Features

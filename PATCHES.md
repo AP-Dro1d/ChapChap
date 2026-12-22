@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.7** (`dev`) · **430 patches** · **409 options** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.8** (`dev`) · **434 patches** · **413 options** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -8,7 +8,7 @@
 
 **Supported versions:** `14.37.0.56` `14.33.1.0`
 
-| Patch | Description | Options (409) |
+| Patch | Description | Options (413) |
 |---|---|---|
 | **Accent color** | Accent for switches, chips and highlights | • Accent color |
 | **Account switcher / backup** | Backup + restore Snapchat shared_prefs/databases/small files to/from app external storage (SnapTweaks settings preserved; no live login automation) | • Enabled |
@@ -45,9 +45,11 @@
 | **Compact rows** | Tighter feature rows, more per screen | • Enabled |
 | **Conversation toolbox** | Native per-chat dialog: clear history, message vault and chat id lookup | • Enabled |
 | **Convert message edit (local)** | Locally convert recent SNAP messages to external media in chat and restore the original bytes | • Enabled |
+| **Crash-loop safe mode** | Pause optional effects automatically after three Snapchat starts within 45 seconds | • Enabled |
 | **Custom JSON theme** | Use colors from your JSON theme | • Enabled |
 | **Custom emoji map in app text** | Apply your emoji JSON map to displayed Snapchat text | • Enabled |
 | **Custom emoji map on send** | Replace emojis using your JSON map on send | • Enabled |
+| **Custom in-app branding** | Use your own hub title and subtitle; edit the strings in Extensions &amp; Styling | • Enabled |
 | **Custom streak expiration** | Show streak time left as 5🔥 2h 15m instead of hourglass emoji | • Enabled |
 | **Debug view inspector** | Expose view ids and text via accessibility | • Enabled |
 | **Default volume controls** | Let volume keys control system volume | • Enabled |
@@ -390,6 +392,8 @@
 | **Old Bitmoji selfie** | Rewrite 3D Bitmoji render URLs to old 3D/2D selfie URLs | • Old Bitmoji selfie |
 | **Panel animation** | Transition speed for the menu | • Panel animation |
 | **Panel blur** | Blur behind the SnapTweaks panel | • Enabled |
+| **Panel wallpaper** | Gradient backdrop behind the ChapChap panel; cards become slightly translucent | • Panel wallpaper |
+| **Performance mode** | Skip panel blur, slide animations and wallpaper; keep cards solid for maximum speed | • Enabled |
 | **Pin conversations** | Force pinned feeds and remember pin status for selected chats | • Enabled |
 | **Prevent forced keyboard** | Block chat:showKeyboard auto-open requests | • Enabled |
 | **Prevent forced logout** | Ignore server forced-logout broadcasts | • Enabled |
@@ -641,6 +645,12 @@
 |---|---|---|---|
 | **Enabled** | `convert_message_edit` | On | Enable this feature by default; saved in-app values override it. |
 
+### Crash-loop safe mode options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `crash_safe_mode` | On | Enable this feature by default; saved in-app values override it. |
+
 ### Custom JSON theme options (1)
 
 | Option | Key | Default | Description |
@@ -658,6 +668,12 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Enabled** | `custom_emoji_on` | On | Enable this feature by default; saved in-app values override it. |
+
+### Custom in-app branding options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `bc_inapp_branding` | On | Enable this feature by default; saved in-app values override it. |
 
 ### Custom streak expiration options (1)
 
@@ -2656,6 +2672,18 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Enabled** | `blur_enabled` | On | Enable this feature by default; saved in-app values override it. |
+
+### Panel wallpaper options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Panel wallpaper** | `bc_panel_wallpaper` | Off | Gradient backdrop behind the ChapChap panel; cards become slightly translucent Choices: Off, Aurora, Midnight, Ember, Ocean, Sunset. |
+
+### Performance mode options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **Enabled** | `performance_mode` | On | Enable this feature by default; saved in-app values override it. |
 
 ### Pin conversations options (1)
 
