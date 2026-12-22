@@ -1,6 +1,6 @@
 # Patches
 
-> Generated from `patches-list.json` — **v1.0.0-dev.10** (`dev`) · **439 patches** · **418 options** across **1 app** · back to [README](README.md)
+> Generated from `patches-list.json` — **v1.0.0-dev.11** (`dev`) · **439 patches** · **418 options** across **1 app** · back to [README](README.md)
 
 ---
 
@@ -12,6 +12,7 @@
 |---|---|---|
 | **Accent color** | Accent for switches, chips and highlights | • Accent color |
 | **Account switcher / backup** | Backup + restore Snapchat shared_prefs/databases/small files to/from app external storage (SnapTweaks settings preserved; no live login automation) | • Enabled |
+| **App language (English / Türkçe)** | Patch option English / Türkçe: translates Snapchat's entire native UI and ChapChap menus, feature titles, dialogs, rules and injected rows (saved in-app choice overrides it) | • App language (English / Türkçe) |
 | **AppLock** | Require a PIN before Snapchat opens | • Enabled |
 | **Appearance bootstrap override** | Client bootstrap theme applied on next launch | • Appearance bootstrap override |
 | **Auto Spotlight** | Background loop every 2-3 min: download newest trending video + description, post natively to Spotlight with Share to Story off | • Enabled |
@@ -394,7 +395,6 @@
 | **Old Bitmoji selfie** | Rewrite 3D Bitmoji render URLs to old 3D/2D selfie URLs | • Old Bitmoji selfie |
 | **Panel animation** | Transition speed for the menu | • Panel animation |
 | **Panel blur** | Blur behind the SnapTweaks panel | • Enabled |
-| **Panel language** | Language for ChapChap menus, feature titles, tool dialogs and messages (English / Türkçe) | • Panel language |
 | **Panel wallpaper** | Gradient backdrop behind the ChapChap panel; cards become slightly translucent | • Panel wallpaper |
 | **Performance mode** | Skip panel blur, slide animations and wallpaper; keep cards solid for maximum speed | • Enabled |
 | **Pin conversations** | Force pinned feeds and remember pin status for selected chats | • Enabled |
@@ -463,6 +463,12 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Enabled** | `account_switcher` | On | Enable this feature by default; saved in-app values override it. |
+
+### App language (English / Türkçe) options (1)
+
+| Option | Key | Default | Description |
+|---|---|---|---|
+| **App language (English / Türkçe)** | `app_language` | English | Patch option English / Türkçe: translates Snapchat's entire native UI and ChapChap menus, feature titles, dialogs, rules and injected rows (saved in-app choice overrides it) Choices: English, Türkçe. |
 
 ### AppLock options (1)
 
@@ -2689,12 +2695,6 @@
 | Option | Key | Default | Description |
 |---|---|---|---|
 | **Enabled** | `blur_enabled` | On | Enable this feature by default; saved in-app values override it. |
-
-### Panel language options (1)
-
-| Option | Key | Default | Description |
-|---|---|---|---|
-| **Panel language** | `app_language` | English | Language for ChapChap menus, feature titles, tool dialogs and messages (English / Türkçe) Choices: English, Türkçe. |
 
 ### Panel wallpaper options (1)
 

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.10",
+  "version": "1.0.0-dev.11",
   "patches": [
     {
       "name": "Accent color",
@@ -96,6 +96,53 @@
           "type": "kotlin.Boolean",
           "default": true,
           "values": null
+        }
+      ]
+    },
+    {
+      "name": "App language (English / Türkçe)",
+      "description": "Patch option English / Türkçe: translates Snapchat's entire native UI and ChapChap menus, feature titles, dialogs, rules and injected rows (saved in-app choice overrides it)",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APKM_REQUIRED",
+          "appIconColor": "#FFFC00",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "14.37.0.56",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "14.33.1.0",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "app_language",
+          "title": "App language (English / Türkçe)",
+          "description": "Patch option English / Türkçe: translates Snapchat's entire native UI and ChapChap menus, feature titles, dialogs, rules and injected rows (saved in-app choice overrides it)",
+          "required": false,
+          "type": "kotlin.String",
+          "default": "0",
+          "values": {
+            "English": "0",
+            "Türkçe": "1"
+          }
         }
       ]
     },
@@ -16827,53 +16874,6 @@
           "type": "kotlin.Boolean",
           "default": true,
           "values": null
-        }
-      ]
-    },
-    {
-      "name": "Panel language",
-      "description": "Language for ChapChap menus, feature titles, tool dialogs and messages (English / Türkçe)",
-      "default": true,
-      "category": null,
-      "compatiblePackages": [
-        {
-          "packageName": "com.snapchat.android",
-          "name": "Snapchat",
-          "description": null,
-          "apkFileType": "APKM_REQUIRED",
-          "appIconColor": "#FFFC00",
-          "signatures": null,
-          "formFactor": "MOBILE",
-          "targets": [
-            {
-              "version": "14.37.0.56",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            },
-            {
-              "version": "14.33.1.0",
-              "versionCodes": null,
-              "isExperimental": false,
-              "minSdk": null,
-              "description": null
-            }
-          ]
-        }
-      ],
-      "options": [
-        {
-          "key": "app_language",
-          "title": "Panel language",
-          "description": "Language for ChapChap menus, feature titles, tool dialogs and messages (English / Türkçe)",
-          "required": false,
-          "type": "kotlin.String",
-          "default": "0",
-          "values": {
-            "English": "0",
-            "Türkçe": "1"
-          }
         }
       ]
     },

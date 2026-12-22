@@ -1,3 +1,9 @@
+## [1.0.0-dev.11](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.10...v1.0.0-dev.11) (2026-12-22)
+
+### ✨ New Features
+
+* **i18n:** wire app language as patch option and run Auto Spotlight via background FGS ([9031871](https://github.com/AP-Dro1d/ChapChap/commit/9031871602f93e2ce5cb3c420b4cd383811f3d65))
+
 ## [1.0.0-dev.10](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.9...v1.0.0-dev.10) (2026-12-22)
 
 ### ✨ New Features
