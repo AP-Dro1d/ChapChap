@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-22T05:29:31",
-  "description": "## [1.0.0-dev.11](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.10...v1.0.0-dev.11) (2026-12-22)\n\n### ✨ New Features\n\n* **i18n:** wire app language as patch option and run Auto Spotlight via background FGS ([9031871](https://github.com/AP-Dro1d/ChapChap/commit/9031871602f93e2ce5cb3c420b4cd383811f3d65))",
-  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.0.0-dev.11/patches-1.0.0-dev.11.mpp",
+  "created_at": "2026-12-22T05:56:45",
+  "description": "## [1.0.0-dev.12](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.11...v1.0.0-dev.12) (2026-12-22)\n\n### ✨ New Features\n\n* **patches:** port 10 opt-in Lustx universal patches for Snapchat ([52a8618](https://github.com/AP-Dro1d/ChapChap/commit/52a861807ad1ce156193eb4847b2906148fb3eab))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.0.0-dev.12/patches-1.0.0-dev.12.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.11",
+  "version": "1.0.0-dev.12",
   "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }
