@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-22T02:36:40",
-  "description": "## [1.0.0-dev.9](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.8...v1.0.0-dev.9) (2026-12-22)\n\n### ✨ New Features\n\n* **tools:** add Bettercord batch 2 inspectors, exporter and search tools ([6c3d738](https://github.com/AP-Dro1d/ChapChap/commit/6c3d7387931c5d6f360f6ab261d6f3babef116bd))",
-  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.0.0-dev.9/patches-1.0.0-dev.9.mpp",
+  "created_at": "2026-12-22T03:59:00",
+  "description": "## [1.0.0-dev.10](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.9...v1.0.0-dev.10) (2026-12-22)\n\n### ✨ New Features\n\n* **i18n:** translate entire app to Turkish with per-app locale and dictionary ([41168d8](https://github.com/AP-Dro1d/ChapChap/commit/41168d8a5e75de1c4b0e6afc12eb41f5d612c0b1))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.0.0-dev.10/patches-1.0.0-dev.10.mpp",
   "signature_download_url": "",
-  "version": "1.0.0-dev.9",
+  "version": "1.0.0-dev.10",
   "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }
