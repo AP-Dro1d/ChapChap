@@ -1,6 +1,13 @@
 # ChapChap Device & Feature Test Report
 
-_Last updated: 2026-12-22 (bc15 build, LoginFragment hook repair + prior bc12 profile/Settings/Auto Spotlight fixes, working tree on `dev` after `v1.1.0-dev.2`)_
+_Last updated: 2026-12-22 (bc16 build, localized profile rows verified live in Turkish + prior LoginFragment hook repair, working tree on `dev` after `v1.1.0-dev.3`)_
+
+## Batch 5d (bc16 build — profile rows now follow Turkish/English app language)
+
+- **Bug:** `ProfileRowsProvider` passed raw `TITLES[index]` / `SUBS[index]` and `"Hidden while Friend notes is off"` / `"Open"` / `"Edit"` straight to TextViews and NativeUi buttons, so the injected Snapchat profile rows stayed English even after switching ChapChap to Türkçe (the translations already existed in `TrStrings.java`).
+- **Fix:** every profile-row title, subtitle, `Hidden while Friend notes is off`, `Open` and `Edit` label now goes through `Loc.t(...)` (`ProfileRowsProvider.java`).
+- **Verified live on SM-X910 14.33.1.0 (`chapchap-bc16-1433.apk`):** switched ChapChap Language to Türkçe → `cmd locale get-app-locales com.snapchat.android` = `[tr]`; profile rows rendered `Snapchat+ rozeti`, `Gizli mod`, `Hayalet: okuma, kaydetme, yazma ve çevrimiçi durum birlikte`, `Sahte Snap Skoru`, `Sahte Snapstreak`, `Tam ChapChap paneli aç` (`Aç`), `Özel arkadaş notu` (`Düzenle`), `Takma ad ve yerel saat` (screenshot `lang4_crop.jpg`). Switched back to English → `[en]` and rows confirmed `Snapchat+ badge`, `Stealth mode`, `Fake Snapscore`, `Private friend note`.
+- **bc16 artifacts:** `patches-1.1.0-dev.3.mpp` — 3,125,859 bytes — SHA-256 `19561914c8d25ccf031500cb945fe153b106cea21fec08e722cf6e2427cbb5d0`; `chapchap-bc16.apk` (14.37.0.56) — 277,341,919 bytes — SHA-256 `18f3793085fef24dbb1581cdf04548cd2fca3be209fb5b4951f8a73c07eab6c1` (23 applied / 0 failed); `chapchap-bc16-1433.apk` (14.33.1.0) — 269,372,258 bytes — SHA-256 `fbed738f97eca287715dab539f4aaef46e4b8977516c63f47b83324b2da5c434` (23 applied / 0 failed). Patch logs still show `Login branding hook installed (t1)/(r1)` and `Splash branding hook installed (t1)/(r1)`.
 
 ## Batch 5c (bc15 build — LoginFragment branding/opt-in hook actually installed)
 

@@ -53,9 +53,9 @@ public final class ProfileRowsProvider {
         root.setTag("snaptweaks_profile_row_" + index);
 
         if (index == 4) {
-            TextView title = BC.text(c, TITLES[index], 15.5f, BC.text(), true);
+            TextView title = BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true);
             root.addView(title, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            View open = NativeUi.button(c, "Open", false, true, () -> openPanel(c));
+            View open = NativeUi.button(c, Loc.t("Open"), false, true, () -> openPanel(c));
             root.addView(open, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), BC.dp(c, 8f), 0, 0, 0));
             root.setClickable(true);
             root.setBackground(BC.pressable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT), BC.alpha(0xFFFFFFFF, 0.08f)));
@@ -66,8 +66,8 @@ public final class ProfileRowsProvider {
         if (index == 5) {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+            col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
             sub.setTag(TAG_SUB);
             sub.setPadding(0, BC.dp(c, 2f), 0, 0);
             sub.setSingleLine(true);
@@ -77,7 +77,7 @@ public final class ProfileRowsProvider {
             root.setClickable(true);
             root.setFocusable(true);
             root.setBackground(BC.pressable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT), BC.alpha(0xFFFFFFFF, 0.08f)));
-            View edit = NativeUi.button(c, "Edit", false, true, () -> editNote(c));
+            View edit = NativeUi.button(c, Loc.t("Edit"), false, true, () -> editNote(c));
             root.addView(edit, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), BC.dp(c, 8f), 0, 0, 0));
             root.setOnClickListener(v -> editNote(c));
             return root;
@@ -86,8 +86,8 @@ public final class ProfileRowsProvider {
         if (index >= 8) {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+            col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
             sub.setTag(TAG_SUB);
             sub.setPadding(0, BC.dp(c, 2f), 0, 0);
             sub.setSingleLine(true);
@@ -106,8 +106,8 @@ public final class ProfileRowsProvider {
         if (index >= 6) {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+            col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
             sub.setTag(TAG_SUB);
             sub.setPadding(0, BC.dp(c, 2f), 0, 0);
             sub.setSingleLine(true);
@@ -123,8 +123,8 @@ public final class ProfileRowsProvider {
 
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+        col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
         sub.setPadding(0, BC.dp(c, 2f), 0, 0);
         col.addView(sub, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(col, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -223,7 +223,7 @@ public final class ProfileRowsProvider {
             if (index == 5) {
                 String note = FriendNotesDialog.noteFor(conv, name);
                 boolean enabled = Prefs.getBool(Prefs.FRIEND_NOTES, false);
-                sub.setText(!enabled ? (note.isEmpty() ? SUBS[index] : "Hidden while Friend notes is off") : (note.isEmpty() ? SUBS[index] : note));
+                sub.setText(!enabled ? (note.isEmpty() ? Loc.t(SUBS[index]) : Loc.t("Hidden while Friend notes is off")) : (note.isEmpty() ? Loc.t(SUBS[index]) : note));
                 return;
             }
             String nick = FriendExtras.nicknameFor(conv, name);
@@ -231,7 +231,7 @@ public final class ProfileRowsProvider {
             String tsum = FriendExtras.localTimeSummary(tz, System.currentTimeMillis());
             if (index == 6) {
                 String line = FriendExtras.compactCard(nick, "", tsum);
-                sub.setText(line.isEmpty() ? SUBS[index] : line);
+                sub.setText(line.isEmpty() ? Loc.t(SUBS[index]) : line);
                 setRowShown(root, true);
             } else {
                 boolean enabled = Prefs.getBool(Prefs.FRIEND_NOTES, false);
