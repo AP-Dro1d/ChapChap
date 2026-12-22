@@ -1,3 +1,9 @@
+## [1.0.0-dev.5](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.4...v1.0.0-dev.5) (2026-12-22)
+
+### ✨ New Features
+
+* **patches:** expose all 409 registry features as patch options ([c9fe925](https://github.com/AP-Dro1d/ChapChap/commit/c9fe925527a83ab077b28fbc8a30a7ee3cc7a213))
+
 ## [1.0.0-dev.4](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-12-21)
 
 ### 🐛 Bug Fixes
