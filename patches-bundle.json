@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-23T02:29:37",
-  "description": "## [1.1.0](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0...v1.1.0) (2026-12-23)\n\n### ✨ New Features\n\n* **patches:** Bettercord-style 206-patch set and Spotlight upload fixes ([6f2871a](https://github.com/AP-Dro1d/ChapChap/commit/6f2871ab3630d01ba822df32c6aaf70f945c36b8))\n* **ui:** consolidate patch packs and fix startup, menus, Auto Spotlight ([c2fc61c](https://github.com/AP-Dro1d/ChapChap/commit/c2fc61c234034fc0284a8b97320450ca609ea574))\n\n### 🐛 Bug Fixes\n\n* **docs:** clarify bc8 verification note and retrigger release ([d8d64fc](https://github.com/AP-Dro1d/ChapChap/commit/d8d64fc45b95ae1920c66af99e78571902952968))\n* **login:** install LoginFragment branding hook via range invoke ([8cd7e5c](https://github.com/AP-Dro1d/ChapChap/commit/8cd7e5cafe33c4ded467ca351b3f3db5f89d22fd))\n* **patches:** Auto Snap / Auto Snap Streak sending and scheduling on 14.37 ([0ddd74d](https://github.com/AP-Dro1d/ChapChap/commit/0ddd74d671691d10b1d3ec7a45ebf88181a1b9d6))\n* **profile:** localize profile rows for Turkish and English ([468df5e](https://github.com/AP-Dro1d/ChapChap/commit/468df5eb784144b74bca2270ae18c3907fd748e7))\n* **profile:** repair profile rows, Settings hooks and Auto Spotlight background ([590f5f0](https://github.com/AP-Dro1d/ChapChap/commit/590f5f0ff76de1fd44ae7a49a2fd8f2457b21b1c))\n* **ui:** brand boot alias icons, fix Story toggle detector and Auto Spotlight guards ([aca4544](https://github.com/AP-Dro1d/ChapChap/commit/aca45441e3fd5b41ad2f44e7c33c8fe021d8f395))",
-  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.0/patches-1.1.0.mpp",
+  "created_at": "2026-12-23T15:55:31",
+  "description": "## [1.1.1-dev.1](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0...v1.1.1-dev.1) (2026-12-23)\n\n### 🐛 Bug Fixes\n\n* **patches:** enable Show disclaimer by default and note cloned apps ([4691b7a](https://github.com/AP-Dro1d/ChapChap/commit/4691b7a9b7d6c6e1ad07b296a8d46c3b1ca171d5))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.1-dev.1/patches-1.1.1-dev.1.mpp",
   "signature_download_url": "",
-  "version": "1.1.0",
+  "version": "1.1.1-dev.1",
   "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }
