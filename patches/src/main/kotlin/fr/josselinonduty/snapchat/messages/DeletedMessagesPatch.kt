@@ -177,6 +177,31 @@ val deletedMessagesPatch = patch(
                     }
                 }
         }
+        // 14.37.0.56: native Session wrapper is y6f0 (Session a, AtomicBoolean b; same shape as
+        // 14.33 lee0). Force getConversationManager() so a cold alarm process builds the native
+        // messaging graph without opening the UI.
+        try {
+            val sessionWrapper1437 = try { mutableClassDefBy("Ly6f0;") } catch (t: Throwable) { null }
+            if (sessionWrapper1437 != null
+                && sessionWrapper1437.fields.any { it.name == "a" && it.type == "Lcom/snapchat/client/messaging/Session;" }
+                && sessionWrapper1437.fields.any { it.name == "b" }) {
+                sessionWrapper1437.methods
+                    .filter { it.name == "<init>" && it.implementation != null }
+                    .forEach { ctor ->
+                        val retIndex = ctor.implementation!!.instructions
+                            .indexOfFirst { it.opcode == com.android.tools.smali.dexlib2.Opcode.RETURN_VOID }
+                        if (retIndex >= 0) {
+                            ctor.addInstructions(
+                                retIndex,
+                                "invoke-static/range {p0 .. p0}, $HOOKS->onNativeSessionWrapperBuilt1437(Ljava/lang/Object;)V",
+                            )
+                        }
+                    }
+                println("ChapChapPatch: native Session wrapper 14.37 hook installed on y6f0")
+            }
+        } catch (t: Throwable) {
+            println("ChapChapPatch: native Session wrapper 14.37 hook skipped: " + t.message)
+        }
         addManifestMeta(META_PREFIX + "messages")
     }
 }

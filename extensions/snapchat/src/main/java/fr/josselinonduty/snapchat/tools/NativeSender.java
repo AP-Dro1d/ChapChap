@@ -36,7 +36,7 @@ public final class NativeSender {
     private static volatile boolean reflTried;
     private static volatile boolean reflOk;
     private static volatile String initError = "";
-    private static Constructor<?> ctorDest, ctorLocal, ctorAnalytics, ctorUuid, ctorMfr0;
+    private static Constructor<?> ctorDest, ctorLocal, ctorAnalytics, ctorUuid, ctorSendCb, ctorCallback;
     private static Method mSend;
     private static Object enumChat, enumLifetime, enumText, enumNoMedia, enumNoneSrc, enumNoneSend;
     private static Object enumSnap, enumMetricsSnap, enumMediaImage;
@@ -127,12 +127,13 @@ public final class NativeSender {
 
             cCompletableEmitter = Class.forName("io.reactivex.rxjava3.core.CompletableEmitter");
             cFunction1 = Class.forName("kotlin.jvm.functions.Function1");
-            // Default-package class in the DEX (jadx prints it under defpackage, descriptor is Lmfr0;).
-            Class<?> mfr = Class.forName("mfr0");
-            ctorMfr0 = mfr.getConstructor(cCompletableEmitter, cFunction1);
+            // SendMessageCallback wrapper: 14.33.1.0 = mfr0, 14.37.0.56 = cus0.
+            // Generic Callback wrapper: 14.33.1.0 = sbf, 14.37.0.56 = akg.
+            ctorSendCb = findWrapperCtor("com.snapchat.client.messaging.SendMessageCallback");
+            ctorCallback = findWrapperCtor("com.snapchat.client.messaging.Callback");
 
             reflOk = ctorUuid != null && ctorDest != null && ctorAnalytics != null && ctorLocal != null
-                    && mSend != null && ctorMfr0 != null && enumChat != null && enumLifetime != null
+                    && mSend != null && ctorSendCb != null && enumChat != null && enumLifetime != null
                     && enumText != null && enumNoMedia != null && enumNoneSrc != null && enumNoneSend != null
                     && enumSnap != null && enumMetricsSnap != null && enumMediaImage != null && ctorLocalMediaRef != null;
             if (!reflOk) Log.w(TAG, "native sender reflection incomplete");
@@ -142,6 +143,25 @@ public final class NativeSender {
             reflOk = false;
         }
         return reflOk;
+    }
+
+    /** Finds the obfuscated (CompletableEmitter, Function1) callback wrapper extending superName. */
+    private static Constructor<?> findWrapperCtor(String superName) {
+        String[] candidates = superName.endsWith("SendMessageCallback")
+                ? new String[]{"mfr0", "cus0"} : new String[]{"sbf", "akg"};
+        for (String name : candidates) {
+            try {
+                Class<?> c = Class.forName(name);
+                Class<?> sup = c.getSuperclass();
+                if (sup == null || !superName.equals(sup.getName())) continue;
+                Constructor<?> ctor = c.getConstructor(cCompletableEmitter, cFunction1);
+                Log.i(TAG, "callback wrapper " + superName + " -> " + name);
+                return ctor;
+            } catch (Throwable ignored) {
+            }
+        }
+        Log.w(TAG, "callback wrapper not found for " + superName);
+        return null;
     }
 
     private static byte[] hexToBytes(String hex) {
@@ -211,7 +231,7 @@ public final class NativeSender {
                     String n = method.getName();
                     if ("onComplete".equals(n)) {
                         notifyListener(listener, true, "Queued by Snapchat native messaging");
-                    } else if ("onError".equals(n) || "tryOnError".equals(n) || "f".equals(n)) {
+                    } else if ("onError".equals(n) || "tryOnError".equals(n) || "f".equals(n) || "g".equals(n)) {
                         String msg = (args != null && args.length > 0 && args[0] != null)
                                 ? String.valueOf(args[0]) : "native error";
                         notifyListener(listener, false, "Native send error: " + msg);
@@ -226,7 +246,7 @@ public final class NativeSender {
                     }
                     return defaultValue(method.getReturnType());
                 });
-        return ctorMfr0.newInstance(emitter, fn);
+        return ctorSendCb.newInstance(emitter, fn);
     }
 
     /**
@@ -311,8 +331,9 @@ public final class NativeSender {
                     }
                     return defaultValue(method.getReturnType());
                 });
-        Class<?> sbf = Class.forName("sbf");
-        return sbf.getConstructor(cCompletableEmitter, cFunction1).newInstance(emitter, fn);
+        if (ctorCallback == null) ctorCallback = findWrapperCtor("com.snapchat.client.messaging.Callback");
+        if (ctorCallback == null) throw new IllegalStateException("Callback wrapper not found");
+        return ctorCallback.newInstance(emitter, fn);
     }
 
     /**
@@ -448,7 +469,7 @@ public final class NativeSender {
                         String n = method.getName();
                         if ("onComplete".equals(n)) {
                             notifyListener(listener, true, "Conversation history cleared natively");
-                        } else if ("onError".equals(n) || "tryOnError".equals(n) || "f".equals(n)) {
+                        } else if ("onError".equals(n) || "tryOnError".equals(n) || "f".equals(n) || "g".equals(n)) {
                             String msg = (args != null && args.length > 0 && args[0] != null)
                                     ? String.valueOf(args[0]) : "native error";
                             notifyListener(listener, false, "Clear failed: " + msg);
@@ -463,8 +484,9 @@ public final class NativeSender {
                         }
                         return defaultValue(method.getReturnType());
                     });
-            Class<?> sbf = Class.forName("sbf");
-            Object cb = sbf.getConstructor(cCompletableEmitter, cFunction1).newInstance(emitter, fn);
+            if (ctorCallback == null) ctorCallback = findWrapperCtor("com.snapchat.client.messaging.Callback");
+            if (ctorCallback == null) throw new IllegalStateException("Callback wrapper not found");
+            Object cb = ctorCallback.newInstance(emitter, fn);
             Class<?> cm = Class.forName("com.snapchat.client.messaging.ConversationManager");
             Class<?> cbBase = Class.forName("com.snapchat.client.messaging.Callback");
             Method m = cm.getMethod("clearConversationHistory", ctorUuid.getDeclaringClass(), cbBase);

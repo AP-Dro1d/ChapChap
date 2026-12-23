@@ -107,6 +107,7 @@ public final class AutoSpotlightRunner {
     private static volatile Presentation stealthPresentation = null;
     private static volatile int stealthDisplayId = -1;
     private static volatile boolean stealthOnVirtual = false;
+    private static volatile boolean bootstrapMode = false;
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final Set<String> seenCache = new HashSet<>();
 
@@ -1056,9 +1057,9 @@ public final class AutoSpotlightRunner {
     // Window/invisible lifecycle + input synthesis
     // ---------------------------------------------------------------------------------------------
 
-    /** Hooked from ModOverlay.onActivityResumed while Auto Spotlight is running. */
+    /** Hooked from ModOverlay.onActivityResumed while Auto Spotlight or the Auto-Snap bootstrap is active. */
     public static void onActivityResumed(Activity activity) {
-        if (!running || activity == null) return;
+        if ((!running && !bootstrapMode) || activity == null) return;
         try {
             String cls = activity.getClass().getName();
             if (cls.startsWith("fr.josselinonduty.snapchat.")) return;
@@ -1098,6 +1099,85 @@ public final class AutoSpotlightRunner {
         Activity a = stealthActivity;
         if (a != null && !a.isFinishing() && !a.isDestroyed()) return a;
         return ModOverlay.getResumedActivity();
+    }
+
+    /**
+     * Auto Snap / Auto Snap Streak cold-start bootstrap: launches Snapchat's real main UI in an
+     * invisible (alpha 0) window on the default display while it is interactive and unlocked, so
+     * Snapchat's DI graph builds its native messaging session (ConversationManager + media package
+     * manager + MediaResolver) without the user seeing anything. Returns immediately; callers poll
+     * waitBootstrapReady() and always call finishBootstrapWindow().
+     */
+    public static boolean launchBootstrapWindow(Context context) {
+        if (context == null) return false;
+        final Context app = context.getApplicationContext();
+        if (running || bootstrapMode) return false;
+        try {
+            PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
+            if (pm == null || !pm.isInteractive()) {
+                Log.i(TAG, "bootstrap skipped: screen is off");
+                return false;
+            }
+            KeyguardManager km = (KeyguardManager) app.getSystemService(Context.KEYGUARD_SERVICE);
+            if (km != null && km.isKeyguardLocked()) {
+                Log.i(TAG, "bootstrap skipped: device locked");
+                return false;
+            }
+            bootstrapMode = true;
+            stealthActivity = null;
+            stealthOnVirtual = false;
+            try {
+                preLaunchActivity = ModOverlay.getResumedActivity();
+            } catch (Throwable ignored) {
+                preLaunchActivity = null;
+            }
+            final Intent launch = new Intent(Intent.ACTION_MAIN);
+            launch.setClassName(app.getPackageName(), STEALTH_ALIAS_CLASS);
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            Boolean started = (Boolean) ui(() -> {
+                app.startActivity(launch);
+                return Boolean.TRUE;
+            });
+            if (started == null || !started) {
+                Log.w(TAG, "bootstrap stealth launch failed");
+                bootstrapMode = false;
+                return false;
+            }
+            stealthLaunched = true;
+            Log.i(TAG, "bootstrap stealth launch fired (no wake)");
+            if (!waitForActivity(12000L)) {
+                Log.w(TAG, "bootstrap stealth window did not resume");
+                finishBootstrapWindow();
+                return false;
+            }
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "bootstrap stealth launch failed: " + t);
+            finishBootstrapWindow();
+            return false;
+        }
+    }
+
+    /** Waits until Snapchat's native session (and optionally the media package pipeline) is captured. */
+    public static boolean waitBootstrapReady(long timeoutMs, boolean needMedia) {
+        long deadline = SystemClock.uptimeMillis() + Math.max(1000L, timeoutMs);
+        while (SystemClock.uptimeMillis() < deadline) {
+            boolean ok = needMedia ? HeadlessSnapRunner.isMediaReady() : NativeSender.isReady();
+            if (ok) return true;
+            sleep(250L);
+        }
+        return needMedia ? HeadlessSnapRunner.isMediaReady() : NativeSender.isReady();
+    }
+
+    /** Removes the bootstrap stealth task and restores whatever was in front before it. */
+    public static void finishBootstrapWindow() {
+        if (!bootstrapMode) return;
+        bootstrapMode = false;
+        try {
+            finishStealthTask();
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Creates a private off-screen display and launches the invisible Snapchat upload window on it. */

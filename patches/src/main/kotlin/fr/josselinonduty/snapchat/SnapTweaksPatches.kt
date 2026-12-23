@@ -23,6 +23,7 @@ private const val STEALTH_ALIAS = "fr.josselinonduty.snapchat.ui.StealthMainAlia
 private const val HEADLESS_SNAP_SERVICE = "fr.josselinonduty.snapchat.tools.HeadlessSnapService"
 private const val AUTO_SPOTLIGHT_RECEIVER = "fr.josselinonduty.snapchat.tools.AutoSpotlightReceiver"
 private const val AUTO_SPOTLIGHT_SERVICE = "fr.josselinonduty.snapchat.tools.AutoSpotlightService"
+private const val AUTO_SNAP_SERVICE = "fr.josselinonduty.snapchat.tools.AutoSnapService"
 private const val MESSAGE_REMINDER_RECEIVER = "fr.josselinonduty.snapchat.tools.MessageReminderReceiver"
 private const val AUTO_SPOTLIGHT_ACTION = "fr.josselinonduty.snapchat.action.AUTO_SPOTLIGHT_RUN"
 private const val TRAVEL_SCHEDULE_RECEIVER = "fr.josselinonduty.snapchat.travel.TravelScheduleReceiver"
@@ -360,6 +361,31 @@ val snapTweaksCorePatch = patch(
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Media manager hook skipped: " + t.message)
         }
+        // 14.37.0.56: oaa0 = MediaPackageManagerImpl (same method shapes as 14.33 n1a0).
+        try {
+            val mediaManager1437 = safeClass("Loaa0;")
+            val looksRight = mediaManager1437?.methods?.any {
+                it.name == "A" && it.parameterTypes.size == 4 && it.implementation != null
+            } == true && mediaManager1437.methods.any {
+                it.name == "m" && it.parameterTypes.size == 1 && it.returnType == "Z" && it.implementation != null
+            }
+            if (mediaManager1437 != null && looksRight) {
+                mediaManager1437.methods
+                    .filter { it.name == "<init>" && it.implementation != null }
+                    .forEach { ctor ->
+                        val last = ctor.implementation!!.instructions.count() - 1
+                        ctor.addInstructions(
+                            last,
+                            "invoke-static/range {p0 .. p0}, Lfr/josselinonduty/snapchat/Hooks;->onMediaPackageManagerBuilt(Ljava/lang/Object;)V",
+                        )
+                    }
+                println("ChapChapPatch: media package manager 14.37 hook installed on oaa0")
+            } else {
+                println("ChapChapPatch: media package manager 14.37 hook skipped (shape mismatch)")
+            }
+        } catch (t: Throwable) {
+            println("ChapChapPatch: " + "Media manager 14.37 hook skipped: " + t.message)
+        }
         try {
             val callSiteClass = safeClass("Lak4;")
             val looksRight = callSiteClass?.methods?.any {
@@ -380,6 +406,31 @@ val snapTweaksCorePatch = patch(
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Call site hook skipped: " + t.message)
         }
+        // 14.37.0.56: c35 = callsite context (equiv. of 14.33 ak4). Capture any c35 instance.
+        try {
+            val callSite1437 = safeClass("Lc35;")
+            val looksRight = callSite1437?.methods?.any {
+                it.name == "e" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;" && it.implementation != null
+            } == true && callSite1437.methods.any {
+                it.name == "a" && it.parameterTypes.size == 1 && it.parameterTypes[0].toString() == "Ljava/lang/String;"
+            }
+            if (callSite1437 != null && looksRight) {
+                callSite1437.methods
+                    .filter { it.name == "<init>" && it.implementation != null }
+                    .forEach { ctor ->
+                        val last = ctor.implementation!!.instructions.count() - 1
+                        ctor.addInstructions(
+                            last,
+                            "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->onCallSiteBuilt1437(Ljava/lang/Object;)V",
+                        )
+                    }
+                println("ChapChapPatch: call site 14.37 hook installed on c35")
+            } else {
+                println("ChapChapPatch: call site 14.37 hook skipped (shape mismatch)")
+            }
+        } catch (t: Throwable) {
+            println("ChapChapPatch: " + "Call site 14.37 hook skipped: " + t.message)
+        }
         try {
             val resolverClass = safeClass("Lyba0;")
             val looksRight = resolverClass?.methods?.any {
@@ -399,6 +450,31 @@ val snapTweaksCorePatch = patch(
             }
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Media resolver hook skipped: " + t.message)
+        }
+        // 14.37.0.56: vla0 = UploadMediaManager:MediaResolver (equiv. of 14.33 yba0).
+        try {
+            val resolver1437 = safeClass("Lvla0;")
+            val looksRight = resolver1437?.methods?.any {
+                it.name == "c" && it.parameterTypes.size == 1
+                    && it.parameterTypes[0].toString() == "Ljava/lang/String;"
+                    && it.returnType == "Lio/reactivex/rxjava3/core/Single;" && it.implementation != null
+            } == true
+            if (resolver1437 != null && looksRight) {
+                resolver1437.methods
+                    .filter { it.name == "<init>" && it.implementation != null }
+                    .forEach { ctor ->
+                        val last = ctor.implementation!!.instructions.count() - 1
+                        ctor.addInstructions(
+                            last,
+                            "invoke-static/range {p0 .. p0}, Lfr/josselinonduty/snapchat/Hooks;->onMediaResolverBuilt(Ljava/lang/Object;)V",
+                        )
+                    }
+                println("ChapChapPatch: media resolver 14.37 hook installed on vla0")
+            } else {
+                println("ChapChapPatch: media resolver 14.37 hook skipped (shape mismatch)")
+            }
+        } catch (t: Throwable) {
+            println("ChapChapPatch: " + "Media resolver 14.37 hook skipped: " + t.message)
         }
 
         // Upload pipeline diagnostics on Snapchat's UploadDelegate (g051).
@@ -594,6 +670,19 @@ val snapTweaksCorePatch = patch(
                     appendChild("property") {
                         setAttribute("android:name", "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE")
                         setAttribute("android:value", "Scheduled Auto Spotlight upload while Snapchat is in the background")
+                    }
+                }
+            }
+            // Auto Snap deferred-unlock foreground service: holds the process while waiting for the
+            // device to be unlocked after a screen-off/locked alarm; no wake lock, no screen wake.
+            if (app.children("service").none { it.attribute("android:name") == AUTO_SNAP_SERVICE }) {
+                app.appendChild("service") {
+                    setAttribute("android:name", AUTO_SNAP_SERVICE)
+                    setAttribute("android:exported", "false")
+                    setAttribute("android:foregroundServiceType", "specialUse")
+                    appendChild("property") {
+                        setAttribute("android:name", "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE")
+                        setAttribute("android:value", "Waits for unlock to run the scheduled Auto Snap send")
                     }
                 }
             }

@@ -354,6 +354,24 @@ public final class Hooks {
         }
     }
 
+    /** Hooked at y6f0.&lt;init&gt;(Session) tail (14.37): forces ConversationManager creation. */
+    public static void onNativeSessionWrapperBuilt1437(Object wrapper) {
+        if (wrapper == null) return;
+        try {
+            android.util.Log.i("SnapTweaksNativeSend", "y6f0 session wrapper built (14.37)");
+            java.lang.reflect.Field f = wrapper.getClass().getDeclaredField("a");
+            f.setAccessible(true);
+            Object session = f.get(wrapper);
+            if (session == null) return;
+            Object cm = session.getClass().getMethod("getConversationManager").invoke(session);
+            if (cm != null) {
+                fr.josselinonduty.snapchat.tools.NativeSender.captureManager(cm);
+            }
+        } catch (Throwable t) {
+            android.util.Log.w("SnapTweaksNativeSend", "y6f0 bootstrap failed: " + t);
+        }
+    }
+
     // ---- Snapchat internal app appearance controller (mv2 + xu2 theme enum) ----
 
     private static volatile java.lang.ref.WeakReference<Object> appearanceController;
@@ -1377,6 +1395,14 @@ public final class Hooks {
     public static void onCallSiteBuilt(Object site, Object context) {
         try {
             fr.josselinonduty.snapchat.tools.HeadlessSnapRunner.captureCallSite(site, context);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /** Hooked at the end of c35.<init> (14.37 call-site context) for the headless media package builder. */
+    public static void onCallSiteBuilt1437(Object site) {
+        try {
+            fr.josselinonduty.snapchat.tools.HeadlessSnapRunner.captureCallSite(site, null);
         } catch (Throwable ignored) {
         }
     }

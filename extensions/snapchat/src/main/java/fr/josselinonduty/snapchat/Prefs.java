@@ -111,6 +111,9 @@ public final class Prefs {
     public static final String AUTO_PENDING_UI_RUN = "auto_pending_ui_run";
     public static final String AUTO_PENDING_UI_TIME = "auto_pending_ui_time";
     public static final String AUTO_COLD_RETRIES = "auto_cold_retries";
+    public static final String AUTO_DEFERRED_PENDING = "auto_deferred_pending";
+    public static final String AUTO_DEFERRED_RUN = "auto_deferred_run";
+    public static final String AUTO_TEST_PENDING = "auto_test_pending";
     public static final String AUTO_LAST_TIME = "auto_last_time";
     public static final String AUTO_LAST_STATUS = "auto_last_status";
 
