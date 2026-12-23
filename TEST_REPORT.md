@@ -1,6 +1,13 @@
 # ChapChap Device & Feature Test Report
 
-_Last updated: 2026-12-23 (bc36 build: Auto Snap / Auto Snap Streak 14.37 native media pipeline + cold-start bootstrap + deferred-unlock send + test alarms no longer shift the cadence, live-verified on SM-S948B; 206 patches / 76 options on `dev` after v1.1.0-dev.6)_
+_Last updated: 2026-12-23 (v1.1.0 stable + Batch 5i: Show disclaimer enabled by default with cloned-apps note, 62 default patches; Auto Snap 14.37 pipeline + cadence fix live-verified on SM-S948B; 206 patches / 76 options)_
+
+## Batch 5i (Show disclaimer patch enabled by default + cloned-apps note)
+
+- **Change:** `DisclaimerPatch` ("Show disclaimer", `patches/src/main/kotlin/fr/josselinonduty/snapchat/core/DisclaimerPatch.kt`) now sets `default = true` (was `false`, so default patch runs applied 61 patches and skipped the disclaimer). Description aligned with upstream josselinonduty/morphe-patches and extended: "Safe: Shows a one-time warning when the app first opens: Snapchat has historically been unfriendly to modified apps, so only use accounts you do not care about. This patch doesn't work with cloned apps." Runtime dialog code (`Disclaimer.java` + `SnapAppComponentFactory` registration + `Loc.t` EN/TR strings) unchanged.
+- **Build/patch checks:** signed `patches-1.1.0.mpp` built (`:patches:buildAndroid` BUILD SUCCESSFUL); patched Snapchat 14.37.0.56 and 14.33.1.0: **62 applied / 0 failed** each (was 61), applied list includes `Show disclaimer`; the patch adds manifest meta-data `fr.josselinonduty.snapchat.disclaimer=true`. Generator `--check` PASS (206 patches / 76 options / 403 managed keys); `check_registry.py` PASS (408 baseline).
+- **Live SM-S948B (Android 17, 14.37.0.56, `chapchap-disc1.apk` installed over bc36):** first launch showed the one-time `Modified app` AlertDialog with the warning text and `I understand` (screenshot `snapchat-research/disc1_s.jpg`); logcat `SnapDisclaimer: resumed com.snap.mushroom.MainActivity done=false dialog=false` -> `SnapDisclaimer: shown`. Tapping `I understand` dismissed it; after `am force-stop` + relaunch logcat shows `resumed ... done=false dialog=false` -> `already acknowledged` and no dialog appears.
+- **Device state after test:** `chapchap-disc1.apk` installed and signed in (@skifvdrhc), Snapchat foreground, warm `HeadlessSnapService` running again, next `AUTO_SNAP_RUN` alarm `2026-12-24 02:01:14.162` (the 14:01 slot ran and advanced by 12 h).
 
 ## Batch 5h (bc36 - Auto Snap / Auto Snap Streak fixed end-to-end on 14.37: native media pipeline, cold-start bootstrap, screen-off/unlock deferral, test alarms keep the cadence)
 
