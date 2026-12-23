@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-23T00:10:12",
-  "description": "## [1.1.0-dev.6](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-23)\n\n### ✨ New Features\n\n* **patches:** Bettercord-style 206-patch set and Spotlight upload fixes ([6f2871a](https://github.com/AP-Dro1d/ChapChap/commit/6f2871ab3630d01ba822df32c6aaf70f945c36b8))",
-  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.0-dev.6/patches-1.1.0-dev.6.mpp",
+  "created_at": "2026-12-23T02:17:22",
+  "description": "## [1.1.0-dev.7](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.6...v1.1.0-dev.7) (2026-12-23)\n\n### 🐛 Bug Fixes\n\n* **patches:** Auto Snap / Auto Snap Streak sending and scheduling on 14.37 ([0ddd74d](https://github.com/AP-Dro1d/ChapChap/commit/0ddd74d671691d10b1d3ec7a45ebf88181a1b9d6))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.0-dev.7/patches-1.1.0-dev.7.mpp",
   "signature_download_url": "",
-  "version": "1.1.0-dev.6",
+  "version": "1.1.0-dev.7",
   "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }
