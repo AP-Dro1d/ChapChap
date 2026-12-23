@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.0",
+  "version": "1.1.1-dev.1",
   "patches": [
     {
       "name": "Accent color",
@@ -6714,8 +6714,8 @@
     },
     {
       "name": "Show disclaimer",
-      "description": "Safe: Shows a one-time warning before the login screen: Snapchat has historically been unfriendly to modified apps, so only use accounts you do not care about.",
-      "default": false,
+      "description": "Safe: Shows a one-time warning when the app first opens: Snapchat has historically been unfriendly to modified apps, so only use accounts you do not care about. This patch doesn't work with cloned apps.",
+      "default": true,
       "category": null,
       "compatiblePackages": [
         {

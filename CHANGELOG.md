@@ -1,3 +1,9 @@
+## [1.1.1-dev.1](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0...v1.1.1-dev.1) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **patches:** enable Show disclaimer by default and note cloned apps ([4691b7a](https://github.com/AP-Dro1d/ChapChap/commit/4691b7a9b7d6c6e1ad07b296a8d46c3b1ca171d5))
+
 ## [1.1.0](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0...v1.1.0) (2026-12-23)
 
 ### ✨ New Features

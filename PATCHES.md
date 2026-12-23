@@ -1,4 +1,4 @@
-# ChapChap Patches (`v1.1.0`)
+# ChapChap Patches (`v1.1.1-dev.1`)
 
 Total patches: **206** — target app: `com.snapchat.android` (Snapchat Android `14.37.0.56`, `14.33.1.0`). Options: **76**.
 
@@ -183,7 +183,7 @@ Total patches: **206** — target app: `com.snapchat.android` (Snapchat Android 
 | `Screen Shield` | Safe | Off | Safe: FLAG_SECURE blocks capture and recents |
 | `Send override` | Account Risk | Off | Account risk: Apply emoji/text transforms to Snapchat's own outgoing chats |
 | `Shortcode emojis on send` | Account Risk | Off | Account risk: Replace common emojis with :codes: on send |
-| `Show disclaimer` | Safe | Off | Safe: Shows a one-time warning before the login screen: Snapchat has historically been unfriendly to modified apps, so only use accounts you do not care about. |
+| `Show disclaimer` | Safe | On | Safe: Shows a one-time warning when the app first opens: Snapchat has historically been unfriendly to modified apps, so only use accounts you do not care about. This patch doesn't work with cloned apps. |
 | `Skip STATUS in log` | Safe | Off | Safe: Don't log STATUS system entries |
 | `SnapTweaks Menu` | Safe | On | Safe: Adds the SnapTweaks glass control panel with runtime switches, appearance/SnapGlass settings, Fake Traveler, Ghost receipts, SnapVault browser, Auto-Snap scheduler hooks and web tools. Opens in-app from the gear injected next to Snapchat's header search icon (hollowify-style, no launcher icon, no floating overlay). |
 | `SnapVault auto-save` | Safe | Off | Safe: Copy newly cached Snapchat photos, videos and audio into SnapVault (Pictures/Movies/SnapVault via MediaStore). Save photos/videos/audio and toasts remain separate switches. |
