@@ -19,7 +19,7 @@ import java.util.Locale;
  */
 public final class Disclaimer implements Application.ActivityLifecycleCallbacks {
     private static final String PREFS = "fr.josselinonduty.snapchat";
-    private static final String KEY_ACK = "disclaimer_ack";
+    private static final String KEY_ACK = "disclaimer_ack_v2"; // bump when the warning text changes
     private static final String META_ENABLED = "fr.josselinonduty.snapchat.disclaimer";
 
     private static final String TAG = "SnapDisclaimer";
@@ -65,10 +65,14 @@ public final class Disclaimer implements Application.ActivityLifecycleCallbacks 
                             + Loc.t("Snapchat s'est historiquement montré hostile envers les applications modifiées : ")
                             + Loc.t("votre compte peut être verrouillé ou banni.\n\n")
                             + Loc.t("Il est conseillé de n'utiliser que des comptes auxquels vous ne tenez pas.")
+                            + "\n\n"
+                            + Loc.t("Cette application ne prend pas en charge les correctifs des applications clonées.")
                             : Loc.t("This Snapchat build is modified by very new patches. Snapchat has ")
                             + Loc.t("historically been unfriendly to modified apps, so your account may be ")
                             + Loc.t("locked or banned.\n\n")
-                            + Loc.t("Only use accounts you do not care about."))
+                            + Loc.t("Only use accounts you do not care about.")
+                            + "\n\n"
+                            + Loc.t("This app doesn't support cloned app patches."))
                     .setCancelable(false)
                     .setPositiveButton(fr ? Loc.t("J'ai compris") : Loc.t("I understand"), (d, which) -> {
                         prefs.edit().putBoolean(KEY_ACK, true).apply();

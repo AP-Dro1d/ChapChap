@@ -10,9 +10,10 @@ private const val FLAG = "fr.josselinonduty.snapchat.disclaimer"
 
 val disclaimerPatch = snapResourcePatch(
     name = "Show disclaimer",
-    description = "Safe: Shows a one-time warning before the login screen: Snapchat has historically been " +
-        "unfriendly to modified apps, so only use accounts you do not care about.",
-    default = false,
+    description = "Safe: Shows a one-time warning when the app first opens: Snapchat has historically been " +
+        "unfriendly to modified apps, so only use accounts you do not care about. " +
+        "This patch doesn't work with cloned apps.",
+    default = true,
 ) {
     execute {
         resourceXml("AndroidManifest.xml").use { manifest ->
