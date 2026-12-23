@@ -354,6 +354,24 @@ public final class Hooks {
         }
     }
 
+    /** Hooked at y6f0.&lt;init&gt;(Session) tail (14.37): forces ConversationManager creation. */
+    public static void onNativeSessionWrapperBuilt1437(Object wrapper) {
+        if (wrapper == null) return;
+        try {
+            android.util.Log.i("SnapTweaksNativeSend", "y6f0 session wrapper built (14.37)");
+            java.lang.reflect.Field f = wrapper.getClass().getDeclaredField("a");
+            f.setAccessible(true);
+            Object session = f.get(wrapper);
+            if (session == null) return;
+            Object cm = session.getClass().getMethod("getConversationManager").invoke(session);
+            if (cm != null) {
+                fr.josselinonduty.snapchat.tools.NativeSender.captureManager(cm);
+            }
+        } catch (Throwable t) {
+            android.util.Log.w("SnapTweaksNativeSend", "y6f0 bootstrap failed: " + t);
+        }
+    }
+
     // ---- Snapchat internal app appearance controller (mv2 + xu2 theme enum) ----
 
     private static volatile java.lang.ref.WeakReference<Object> appearanceController;
@@ -553,7 +571,7 @@ public final class Hooks {
             if (optionMatches < 2) return;
             Object patchItem = buildMenuItem(Loc.t("Patch menu"), () -> {
                 android.app.Activity a = ModOverlay.getCurrentActivity();
-                if (a != null) a.runOnUiThread(() -> fr.josselinonduty.snapchat.ui.ValdiHost.open(a, "home"));
+                if (a != null) a.runOnUiThread(() -> ModOverlay.openPanel(a, "home"));
             });
             Object travelItem = buildMenuItem(Loc.t("Fake Traveler"), () -> {
                 android.app.Activity a = ModOverlay.getCurrentActivity();
@@ -1381,6 +1399,14 @@ public final class Hooks {
         }
     }
 
+    /** Hooked at the end of c35.<init> (14.37 call-site context) for the headless media package builder. */
+    public static void onCallSiteBuilt1437(Object site) {
+        try {
+            fr.josselinonduty.snapchat.tools.HeadlessSnapRunner.captureCallSite(site, null);
+        } catch (Throwable ignored) {
+        }
+    }
+
     /** Hooked at the end of yba0.<init> (MediaResolver) for headless MessageMediaRef persistence. */
     public static void onMediaResolverBuilt(Object resolver) {
         try {
@@ -1613,10 +1639,6 @@ public final class Hooks {
         } catch (Throwable t) {
             return false;
         }
-    }
-
-    public static boolean forceMaxUploadQuality() {
-        return Prefs.getBool(Prefs.MEDIA_UPLOAD_QUALITY, false);
     }
 
     /** tw.j replacement: either request normally or auto-report all permissions granted. */
@@ -2323,60 +2345,16 @@ public final class Hooks {
         }
     }
 
-    // ---- ChapChap Section 2: native Settings section rows (Valdi NativeRowsFetcher -> rce0) ----
-
-    private static volatile String lastSettingsRowsSig = "";
+    // ---- ChapChap Section 2: Settings V3 footer hook ----
 
     /**
-     * Tail hook on rce0.&lt;init&gt;(List): Snapchat's Settings V3 screen asks NativeRowsFetcher for
-     * native qce0 rows. Appending our four verified destinations here renders them in the same
-     * native Settings list instead of an overlay or separate app bar. The section is appended once
-     * per fetch; reopening Settings rebuilds the list from scratch so no duplicate section appears.
+     * Settings V3 native rows are hydration hooks for rows already declared in Snapchat's Valdi
+     * settings hierarchy (NativeRowPopulator replaces matching navigation rows); appending a new
+     * RowID there is silently ignored by the JS layer, so no native rows are injected. The footer
+     * callback below is the only Settings hook; the old overlay injector was removed because its
+     * scroll-height rewriting caused the large blank gaps in Settings.
      */
-    public static void onNativeSettingsRowsBuilt(Object rce0) {
-        if (rce0 == null) return;
-        try {
-            java.lang.reflect.Field rowsField = rce0.getClass().getDeclaredField("_rows");
-            rowsField.setAccessible(true);
-            Object rowsObj = rowsField.get(rce0);
-            if (!(rowsObj instanceof java.util.List)) return;
-            @SuppressWarnings("unchecked")
-            java.util.List<Object> rows = (java.util.List<Object>) rowsObj;
-            for (Object o : rows) {
-                if (o == null) continue;
-                try {
-                    java.lang.reflect.Field tf = o.getClass().getDeclaredField("_title");
-                    tf.setAccessible(true);
-                    Object t = tf.get(o);
-                    if (t instanceof String && ((String) t).startsWith("ChapChap")) {
-                        lastSettingsRowsSig = "already-present";
-                        return;
-                    }
-                } catch (Throwable ignored) {
-                }
-            }
-            Class<?> rowIdCls = Class.forName("com.snap.modules.settings.RowID");
-            Class<?> styleCls = Class.forName("com.snap.modules.settings.SettingsRowStyle");
-            Class<?> qce0Cls = Class.forName("qce0");
-            Class<?> fn0Cls = Class.forName("kotlin.jvm.functions.Function0");
-            Object tweaksId = rowIdCls.getField("Tweaks").get(null);
-            Object styleDefault = styleCls.getField("Default").get(null);
-            java.lang.reflect.Constructor<?> ctor = qce0Cls.getConstructor(
-                    rowIdCls, String.class, String.class, fn0Cls, styleCls, String.class);
-            int[] counts = fr.josselinonduty.snapchat.ui.FeatureRegistry.counts();
-            String active = counts[0] + " of " + counts[1] + " active";
-            addSettingsRow(rows, ctor, tweaksId, "SnapTweaks Hub", "Version 3.36.0 \u00b7 " + active, styleDefault, fn0Cls, "home");
-            addSettingsRow(rows, ctor, tweaksId, "Features & Patches", active + " \u00b7 search, filters, categories", styleDefault, fn0Cls, "features");
-            addSettingsRow(rows, ctor, tweaksId, "Extensions & Styling", "Current theme, icon treatment and interface editor", styleDefault, fn0Cls, "style");
-            addSettingsRow(rows, ctor, tweaksId, "About & Troubleshooting", "Version, compatibility, redacted diagnostics, recovery and backup", styleDefault, fn0Cls, "about");
-            lastSettingsRowsSig = "appended=4 active=" + active;
-            android.util.Log.i("ChapChapSettings", "native Settings rows appended: " + lastSettingsRowsSig);
-        } catch (Throwable t) {
-            android.util.Log.w("ChapChapSettings", "native Settings rows hook failed: " + t);
-        }
-    }
-
-    /** Tail hook on xyo0.c(): provide the RootSettingsScreen footer's presentTweaks callback. */
+    /** Tail hook on xaq0.c(): provide the RootSettingsScreen footer's presentTweaks callback. */
     public static void onSettingsViewModelReady(Object vm) {
         if (vm == null) return;
         try {
@@ -2392,7 +2370,7 @@ public final class Hooks {
                             try {
                                 android.app.Activity a = ModOverlay.getCurrentActivity();
                                 if (a == null) a = ModOverlay.getResumedActivity();
-                                if (a != null) fr.josselinonduty.snapchat.ui.ValdiHost.open(a, "home");
+                                if (a != null) ModOverlay.openPanel(a, "home");
                             } catch (Throwable ignored) {
                             }
                             return unit;
@@ -2403,40 +2381,9 @@ public final class Hooks {
                     });
             f.set(vm, tap);
             android.util.Log.i("ChapChapSettings", "presentTweaks footer callback installed");
-            try {
-                android.app.Activity settingsActivity = ModOverlay.getCurrentActivity();
-                if (settingsActivity == null) settingsActivity = ModOverlay.getResumedActivity();
-                fr.josselinonduty.snapchat.ui.SettingsSectionInjector.onSettingsOpened(settingsActivity);
-            } catch (Throwable ignored) {
-            }
         } catch (Throwable t) {
             android.util.Log.w("ChapChapSettings", "presentTweaks hook failed: " + t);
         }
-    }
-
-    private static void addSettingsRow(java.util.List<Object> rows, java.lang.reflect.Constructor<?> ctor,
-                                       Object rowId, String title, String subtitle, Object style,
-                                       Class<?> fn0Cls, final String tab) throws Exception {
-        final Object unit = Class.forName("kotlin.Unit").getField("INSTANCE").get(null);
-        Object tap = java.lang.reflect.Proxy.newProxyInstance(
-                fn0Cls.getClassLoader(), new Class<?>[]{fn0Cls},
-                (proxy, method, args) -> {
-                    if ("invoke".equals(method.getName())) {
-                        try {
-                            android.app.Activity a = ModOverlay.getCurrentActivity();
-                            if (a == null) a = ModOverlay.getResumedActivity();
-                            if (a != null) fr.josselinonduty.snapchat.ui.ValdiHost.open(a, tab);
-                        } catch (Throwable ignored) {
-                        }
-                        return unit;
-                    }
-                    if ("toString".equals(method.getName())) return "ChapChapSettingsTap(" + tab + ")";
-                    if ("hashCode".equals(method.getName())) return System.identityHashCode(proxy);
-                    if ("equals".equals(method.getName())) return proxy == (args != null && args.length > 0 ? args[0] : null);
-                    return null;
-                });
-        Object row = ctor.newInstance(rowId, title, subtitle, tap, style, null);
-        if (row != null) rows.add(row);
     }
 
     // ---- ChapChap Section 2: Valdi host runtime capture for in-host Valdi subscreen routing ----
@@ -2562,28 +2509,43 @@ public final class Hooks {
     public static void forceDisableOneTapOptIn(final Object fragment) {
         if (fragment == null) return;
         try {
-            // Zero-delay post: runs right after LoginFragment.o1 returns, before the next UI draw.
+            // Zero-delay post: runs right after LoginFragment.t1/r1 returns, before the next UI draw.
             new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
-                tryUncheckOneTapOptIn(fragment);
-                customiseLoginFragment(fragment);
-                fr.josselinonduty.snapchat.tools.AccountSwitcher.onLoginFragmentReady(fragment);
+                try {
+                    tryUncheckOneTapOptIn(fragment);
+                } catch (Throwable t) {
+                    android.util.Log.w("ChapChapAcctSwitch", "one-tap step failed: " + t);
+                }
+                try {
+                    customiseLoginFragment(fragment);
+                } catch (Throwable t) {
+                    android.util.Log.w("ChapChapAcctSwitch", "login cleanup step failed: " + t);
+                }
+                try {
+                    fr.josselinonduty.snapchat.tools.AccountSwitcher.onLoginFragmentReady(fragment);
+                } catch (Throwable t) {
+                    android.util.Log.w("ChapChapAcctSwitch", "login vault step failed: " + t);
+                }
             });
         } catch (Throwable ignored) {
         }
     }
 
-    /** ChapChap landing screen branding hook (SplashFragmentV2.r1). */
+    /** ChapChap landing screen branding hook (SplashFragmentV2.t1/r1). */
     public static void customiseSplashScreen(final Object fragment) {
         if (fragment == null) return;
         try {
             // Zero-delay post: runs right after SplashFragmentV2.r1 returns, before the next UI draw.
-            new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            Runnable apply = () -> {
                 try {
                     customiseSplashNow(fragment);
                 } catch (Throwable t) {
                     android.util.Log.w("ChapChapAcctSwitch", "splash customise failed: " + t);
                 }
-            });
+            };
+            h.post(apply);
+            h.postDelayed(apply, 220L);
         } catch (Throwable ignored) {
         }
     }
@@ -2683,6 +2645,61 @@ public final class Hooks {
         return layer;
     }
 
+    private static void styleLoginTextView(android.content.Context ctx, android.widget.TextView tv) {
+        float d = ctx.getResources().getDisplayMetrics().density;
+        tv.setText(Loc.t("Log in"));
+        tv.setTextColor(0xFF111111);
+        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f);
+        tv.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        tv.setGravity(android.view.Gravity.CENTER);
+        tv.setIncludeFontPadding(false);
+        tv.setMinHeight(Math.round(56f * d));
+        tv.setPadding(Math.round(16f * d), 0, Math.round(16f * d), 0);
+        tv.setBackground(buildLoginButtonBackground(ctx, loadBrandAsset(ctx, "chapchap_login_mark.png")));
+        try {
+            android.view.ViewGroup.LayoutParams lp = tv.getLayoutParams();
+            if (lp != null) {
+                lp.height = Math.round(56f * d);
+                if (lp instanceof android.widget.LinearLayout.LayoutParams) {
+                    ((android.widget.LinearLayout.LayoutParams) lp).weight = 0f;
+                }
+                tv.setLayoutParams(lp);
+            }
+        } catch (Throwable ignored) {
+        }
+        tv.setClickable(true);
+        tv.setFocusable(true);
+        tv.setVisibility(android.view.View.VISIBLE);
+    }
+
+    private static void styleLoginButtonView(android.content.Context ctx, android.view.View login) {
+        if (login instanceof android.widget.TextView) {
+            styleLoginTextView(ctx, (android.widget.TextView) login);
+            return;
+        }
+        if (login instanceof android.view.ViewGroup) {
+            java.util.ArrayList<android.widget.TextView> texts = new java.util.ArrayList<>();
+            collectTextViews(login, texts, 0);
+            for (android.widget.TextView tv : texts) {
+                styleLoginTextView(ctx, tv);
+                break;
+            }
+        }
+    }
+
+    private static void hideFragmentFieldIfType(Object fragment, String fieldName, Class<?> type) {
+        try {
+            if (fragment == null) return;
+            java.lang.reflect.Field f = fragment.getClass().getDeclaredField(fieldName);
+            f.setAccessible(true);
+            Object v = f.get(fragment);
+            if (v instanceof android.view.View && (type == null || type.isInstance(v))) {
+                ((android.view.View) v).setVisibility(android.view.View.GONE);
+            }
+        } catch (Throwable ignored) {
+        }
+    }
+
     private static void customiseSplashNow(Object fragment) {
         android.view.View root = hookFragmentView(fragment);
         if (root == null) return;
@@ -2690,8 +2707,10 @@ public final class Hooks {
         // Remove official Google sign-in and Sign Up buttons; leave only the login button.
         hideResId(ctx, root, "bottom_button");
         hideResId(ctx, root, "id_0x7f0b0c53");
-        hideFragmentField(fragment, "W0");
-        hideFragmentField(fragment, "X0");
+        hideResId(ctx, root, "id_0x7f0b0c77");
+        // 14.37: X0 is the Sign Up button, Y0 is the Google button; W0 is the login button.
+        hideFragmentFieldIfType(fragment, "X0", android.view.View.class);
+        hideFragmentFieldIfType(fragment, "Y0", android.view.View.class);
 
         // Replace Snapchat ghost logo with the ChapChap logo image.
         android.view.View logoView = findLargestImageView(root, 0);
@@ -2703,7 +2722,6 @@ public final class Hooks {
                 iv.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
                 iv.setBackgroundColor(android.graphics.Color.TRANSPARENT);
                 iv.setAdjustViewBounds(false);
-                // Render the centred ChapChap logo larger while keeping the existing layout slot/centre.
                 iv.setScaleX(1.65f);
                 iv.setScaleY(1.65f);
                 if (iv.getParent() instanceof android.view.ViewGroup) {
@@ -2714,7 +2732,7 @@ public final class Hooks {
             }
         }
 
-        // Style the remaining login link as the single Log in button with the ChapChap mark behind its text.
+        // Style the remaining login button as the single ChapChap Log in button.
         android.view.View login = null;
         try {
             int id = ctx.getResources().getIdentifier("login_text", "id", ctx.getPackageName());
@@ -2723,40 +2741,14 @@ public final class Hooks {
         }
         if (login == null) {
             try {
-                java.lang.reflect.Field f = fragment.getClass().getDeclaredField("V0");
+                java.lang.reflect.Field f = fragment.getClass().getDeclaredField("W0");
                 f.setAccessible(true);
                 Object v = f.get(fragment);
                 if (v instanceof android.view.View) login = (android.view.View) v;
             } catch (Throwable ignored) {
             }
         }
-        if (login instanceof android.widget.TextView) {
-            android.widget.TextView tv = (android.widget.TextView) login;
-            float d = ctx.getResources().getDisplayMetrics().density;
-            tv.setText(Loc.t("Log in"));
-            tv.setTextColor(0xFF111111);
-            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 18f);
-            tv.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
-            tv.setGravity(android.view.Gravity.CENTER);
-            tv.setIncludeFontPadding(false);
-            tv.setMinHeight(Math.round(56f * d));
-            tv.setPadding(Math.round(16f * d), 0, Math.round(16f * d), 0);
-            tv.setBackground(buildLoginButtonBackground(ctx, loadBrandAsset(ctx, "chapchap_login_mark.png")));
-            try {
-                android.view.ViewGroup.LayoutParams lp = tv.getLayoutParams();
-                if (lp != null) {
-                    lp.height = Math.round(56f * d);
-                    if (lp instanceof android.widget.LinearLayout.LayoutParams) {
-                        ((android.widget.LinearLayout.LayoutParams) lp).weight = 0f;
-                    }
-                    tv.setLayoutParams(lp);
-                }
-            } catch (Throwable ignored) {
-            }
-            tv.setClickable(true);
-            tv.setFocusable(true);
-            tv.setVisibility(android.view.View.VISIBLE);
-        }
+        if (login != null) styleLoginButtonView(ctx, login);
         android.util.Log.i("ChapChapAcctSwitch", "customised landing page: Google/Sign Up hidden, logo replaced, Log in button styled");
     }
 
@@ -2766,12 +2758,16 @@ public final class Hooks {
         android.content.Context ctx = root.getContext();
         // Remove non-working Google and passkey buttons on patched builds; keep password + Log in only.
         hideResId(ctx, root, "id_0x7f0b0c52");
+        hideResId(ctx, root, "id_0x7f0b0c76");
         hideResId(ctx, root, "id_0x7f0b1365");
-        hideFragmentField(fragment, "g1");
-        hideFragmentField(fragment, "h1");
+        // 14.37: h1 = Google SnapButtonView, i1 = passkey SnapButtonView. Older builds: g1/h1 buttons.
+        hideFragmentFieldIfType(fragment, "g1", android.widget.Button.class);
+        hideFragmentFieldIfType(fragment, "h1", android.view.View.class);
+        hideFragmentFieldIfType(fragment, "i1", android.view.View.class);
         // Official Snapchat save-login opt-in is replaced by the encrypted local vault; hide its checkbox/row.
         hideResId(ctx, root, "one_tap_login_opt_in_checkmark");
-        hideFragmentField(fragment, "a1");
+        hideFragmentFieldIfType(fragment, "a1", android.view.View.class);
+        hideFragmentFieldIfType(fragment, "b1", android.view.View.class);
         try {
             java.util.ArrayList<android.widget.TextView> allTexts = new java.util.ArrayList<>();
             collectTextViews(root, allTexts, 0);
@@ -2825,14 +2821,21 @@ public final class Hooks {
     private static void tryUncheckOneTapOptIn(Object fragment) {
         try {
             if (fragment == null) return;
-            java.lang.reflect.Field f = fragment.getClass().getDeclaredField("a1");
-            f.setAccessible(true);
-            Object box = f.get(fragment);
-            if (box instanceof android.widget.CheckBox) {
-                android.widget.CheckBox cb = (android.widget.CheckBox) box;
-                if (cb.isChecked()) {
-                    cb.setChecked(false);
-                    android.util.Log.i("ChapChapAcctSwitch", "official one-tap opt-in checkbox forced off");
+            // 14.37.0.56: b1 is the CheckBox, a1 is the hide-password icon; 14.33 used b1 too, older builds a1.
+            for (String fieldName : new String[]{"b1", "a1"}) {
+                try {
+                    java.lang.reflect.Field f = fragment.getClass().getDeclaredField(fieldName);
+                    f.setAccessible(true);
+                    Object box = f.get(fragment);
+                    if (box instanceof android.widget.CheckBox) {
+                        android.widget.CheckBox cb = (android.widget.CheckBox) box;
+                        if (cb.isChecked()) {
+                            cb.setChecked(false);
+                            android.util.Log.i("ChapChapAcctSwitch", "official one-tap opt-in checkbox forced off (" + fieldName + ")");
+                        }
+                        return;
+                    }
+                } catch (NoSuchFieldException ignored) {
                 }
             }
         } catch (Throwable t) {

@@ -1,8 +1,10 @@
 package fr.josselinonduty.snapchat
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourcePatch
 import app.morphe.patcher.patch.resourceXml
@@ -21,6 +23,7 @@ private const val STEALTH_ALIAS = "fr.josselinonduty.snapchat.ui.StealthMainAlia
 private const val HEADLESS_SNAP_SERVICE = "fr.josselinonduty.snapchat.tools.HeadlessSnapService"
 private const val AUTO_SPOTLIGHT_RECEIVER = "fr.josselinonduty.snapchat.tools.AutoSpotlightReceiver"
 private const val AUTO_SPOTLIGHT_SERVICE = "fr.josselinonduty.snapchat.tools.AutoSpotlightService"
+private const val AUTO_SNAP_SERVICE = "fr.josselinonduty.snapchat.tools.AutoSnapService"
 private const val MESSAGE_REMINDER_RECEIVER = "fr.josselinonduty.snapchat.tools.MessageReminderReceiver"
 private const val AUTO_SPOTLIGHT_ACTION = "fr.josselinonduty.snapchat.action.AUTO_SPOTLIGHT_RUN"
 private const val TRAVEL_SCHEDULE_RECEIVER = "fr.josselinonduty.snapchat.travel.TravelScheduleReceiver"
@@ -28,7 +31,7 @@ private const val TRAVEL_SCHEDULE_ACTION = "fr.josselinonduty.snapchat.action.TR
 
 val snapTweaksCorePatch = patch(
     name = "SnapTweaks Menu",
-    description = "Adds the SnapTweaks glass control panel with runtime switches, appearance/SnapGlass " +
+    description = "Safe: Adds the SnapTweaks glass control panel with runtime switches, appearance/SnapGlass " +
         "settings, Fake Traveler, Ghost receipts, SnapVault browser, Auto-Snap scheduler hooks and web " +
         "tools. Opens in-app from the gear injected next to Snapchat's header search icon (hollowify-style, " +
         "no launcher icon, no floating overlay).",
@@ -76,15 +79,36 @@ val snapTweaksCorePatch = patch(
         }
 
         // ChapChap custom account switcher: force the official one-tap "Save Login Info on your device"
-        // checkbox off when LoginFragment wires its listeners, so manual sign-in never re-saves linked accounts.
+        // checkbox off and apply ChapChap login cleanup as soon as LoginFragment binds its view.
+        // 14.37.0.56 binds in t1(View, Bundle); 14.33.1.0 used r1(View, Bundle). Legacy o1() is a fallback.
         try {
-            val loginFragment = safeClass("Lcom/snap/identity/loginsignup/ui/pages/login/LoginFragment;")
-            val loginBind = loginFragment?.methods?.firstOrNull { it.name == "o1" && it.parameterTypes.isEmpty() && it.implementation != null }
+            val loginDesc = "Lcom/snap/identity/loginsignup/ui/pages/login/LoginFragment;"
+            val loginRo = classDefByOrNull(loginDesc)
+            val loginFragment = mutableClassDefByOrNull(loginDesc)
+            val loginRoBind = loginRo?.methods?.firstOrNull { m ->
+                m.implementation != null && (m.name == "t1" || m.name == "r1") && m.returnType == "V"
+                    && m.parameterTypes.size == 2
+                    && m.parameterTypes[0].toString() == "Landroid/view/View;"
+                    && m.parameterTypes[1].toString() == "Landroid/os/Bundle;"
+            }
+            val loginBind = if (loginFragment == null) null else if (loginRoBind != null) {
+                loginFragment.methods.firstOrNull { m ->
+                    m.name == loginRoBind.name && m.parameterTypes.size == 2
+                        && m.parameterTypes[0].toString() == "Landroid/view/View;"
+                        && m.parameterTypes[1].toString() == "Landroid/os/Bundle;"
+                }
+            } else {
+                loginFragment.methods.firstOrNull { it.name == "o1" && it.parameterTypes.isEmpty() }
+            }
             if (loginBind != null) {
+                // t1 in 14.37 has 37 registers, so p0 is above v15: /range is required for inline smali.
                 loginBind.addInstructions(
                     0,
-                    "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->forceDisableOneTapOptIn(Ljava/lang/Object;)V",
+                    "invoke-static/range {p0 .. p0}, Lfr/josselinonduty/snapchat/Hooks;->forceDisableOneTapOptIn(Ljava/lang/Object;)V",
                 )
+                println("ChapChapPatch: Login branding hook installed (" + loginBind.name + ")")
+            } else {
+                println("ChapChapPatch: Login branding hook skipped (no bind method)")
             }
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Login opt-in hook skipped: " + t.message)
@@ -93,14 +117,20 @@ val snapTweaksCorePatch = patch(
         // ChapChap branding/login cleanup: customise SplashFragmentV2 landing page after its view binds.
         try {
             val splashFragment = safeClass("Lcom/snap/identity/loginsignup/ui/pages/splash/SplashFragmentV2;")
-            val splashBind = splashFragment?.methods?.firstOrNull {
-                it.name == "r1" && it.parameterTypes.size == 2 && it.implementation != null
+            // 14.37.0.56 binds the landing page in t1(View, Bundle); older 14.33 builds used r1.
+            val splashBind = splashFragment?.methods?.firstOrNull { m ->
+                (m.name == "t1" || m.name == "r1") && m.returnType == "V" && m.parameterTypes.size == 2 &&
+                    m.parameterTypes[0].toString() == "Landroid/view/View;" &&
+                    m.parameterTypes[1].toString() == "Landroid/os/Bundle;" && m.implementation != null
             }
             if (splashBind != null) {
                 splashBind.addInstructions(
                     0,
                     "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->customiseSplashScreen(Ljava/lang/Object;)V",
                 )
+                println("ChapChapPatch: Splash branding hook installed (" + splashBind.name + ")")
+            } else {
+                println("ChapChapPatch: Splash branding hook skipped (no View/Bundle bind method)")
             }
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Splash hook skipped: " + t.message)
@@ -125,26 +155,6 @@ val snapTweaksCorePatch = patch(
             }
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Settings logout proxy skipped: " + t.message)
-        }
-
-        // Settings V3 native rows model (rows list): append the single ChapChap destination section.
-        try {
-            val settingsRowsClass = safeClass("Lrce0;")
-            if (settingsRowsClass != null && settingsRowsClass.fields.any { it.name == "_rows" }) {
-                settingsRowsClass.methods
-                    .filter { it.name == "<init>" && it.parameterTypes.size == 1 && it.implementation != null }
-                    .forEach { ctor ->
-                        val last = ctor.implementation!!.instructions.count() - 1
-                        ctor.addInstructions(
-                            last,
-                            "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->onNativeSettingsRowsBuilt(Ljava/lang/Object;)V",
-                        )
-                    }
-            } else {
-                println("ChapChapPatch: " + "Settings rows model not found on this Snapchat build; native Settings rows skipped")
-            }
-        } catch (t: Throwable) {
-            println("ChapChapPatch: " + "Settings rows hook skipped: " + t.message)
         }
 
         // Native action-sheet models:
@@ -351,6 +361,31 @@ val snapTweaksCorePatch = patch(
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Media manager hook skipped: " + t.message)
         }
+        // 14.37.0.56: oaa0 = MediaPackageManagerImpl (same method shapes as 14.33 n1a0).
+        try {
+            val mediaManager1437 = safeClass("Loaa0;")
+            val looksRight = mediaManager1437?.methods?.any {
+                it.name == "A" && it.parameterTypes.size == 4 && it.implementation != null
+            } == true && mediaManager1437.methods.any {
+                it.name == "m" && it.parameterTypes.size == 1 && it.returnType == "Z" && it.implementation != null
+            }
+            if (mediaManager1437 != null && looksRight) {
+                mediaManager1437.methods
+                    .filter { it.name == "<init>" && it.implementation != null }
+                    .forEach { ctor ->
+                        val last = ctor.implementation!!.instructions.count() - 1
+                        ctor.addInstructions(
+                            last,
+                            "invoke-static/range {p0 .. p0}, Lfr/josselinonduty/snapchat/Hooks;->onMediaPackageManagerBuilt(Ljava/lang/Object;)V",
+                        )
+                    }
+                println("ChapChapPatch: media package manager 14.37 hook installed on oaa0")
+            } else {
+                println("ChapChapPatch: media package manager 14.37 hook skipped (shape mismatch)")
+            }
+        } catch (t: Throwable) {
+            println("ChapChapPatch: " + "Media manager 14.37 hook skipped: " + t.message)
+        }
         try {
             val callSiteClass = safeClass("Lak4;")
             val looksRight = callSiteClass?.methods?.any {
@@ -371,6 +406,31 @@ val snapTweaksCorePatch = patch(
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Call site hook skipped: " + t.message)
         }
+        // 14.37.0.56: c35 = callsite context (equiv. of 14.33 ak4). Capture any c35 instance.
+        try {
+            val callSite1437 = safeClass("Lc35;")
+            val looksRight = callSite1437?.methods?.any {
+                it.name == "e" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;" && it.implementation != null
+            } == true && callSite1437.methods.any {
+                it.name == "a" && it.parameterTypes.size == 1 && it.parameterTypes[0].toString() == "Ljava/lang/String;"
+            }
+            if (callSite1437 != null && looksRight) {
+                callSite1437.methods
+                    .filter { it.name == "<init>" && it.implementation != null }
+                    .forEach { ctor ->
+                        val last = ctor.implementation!!.instructions.count() - 1
+                        ctor.addInstructions(
+                            last,
+                            "invoke-static {p0}, Lfr/josselinonduty/snapchat/Hooks;->onCallSiteBuilt1437(Ljava/lang/Object;)V",
+                        )
+                    }
+                println("ChapChapPatch: call site 14.37 hook installed on c35")
+            } else {
+                println("ChapChapPatch: call site 14.37 hook skipped (shape mismatch)")
+            }
+        } catch (t: Throwable) {
+            println("ChapChapPatch: " + "Call site 14.37 hook skipped: " + t.message)
+        }
         try {
             val resolverClass = safeClass("Lyba0;")
             val looksRight = resolverClass?.methods?.any {
@@ -390,6 +450,31 @@ val snapTweaksCorePatch = patch(
             }
         } catch (t: Throwable) {
             println("ChapChapPatch: " + "Media resolver hook skipped: " + t.message)
+        }
+        // 14.37.0.56: vla0 = UploadMediaManager:MediaResolver (equiv. of 14.33 yba0).
+        try {
+            val resolver1437 = safeClass("Lvla0;")
+            val looksRight = resolver1437?.methods?.any {
+                it.name == "c" && it.parameterTypes.size == 1
+                    && it.parameterTypes[0].toString() == "Ljava/lang/String;"
+                    && it.returnType == "Lio/reactivex/rxjava3/core/Single;" && it.implementation != null
+            } == true
+            if (resolver1437 != null && looksRight) {
+                resolver1437.methods
+                    .filter { it.name == "<init>" && it.implementation != null }
+                    .forEach { ctor ->
+                        val last = ctor.implementation!!.instructions.count() - 1
+                        ctor.addInstructions(
+                            last,
+                            "invoke-static/range {p0 .. p0}, Lfr/josselinonduty/snapchat/Hooks;->onMediaResolverBuilt(Ljava/lang/Object;)V",
+                        )
+                    }
+                println("ChapChapPatch: media resolver 14.37 hook installed on vla0")
+            } else {
+                println("ChapChapPatch: media resolver 14.37 hook skipped (shape mismatch)")
+            }
+        } catch (t: Throwable) {
+            println("ChapChapPatch: " + "Media resolver 14.37 hook skipped: " + t.message)
         }
 
         // Upload pipeline diagnostics on Snapchat's UploadDelegate (g051).
@@ -482,8 +567,7 @@ val snapTweaksCorePatch = patch(
                     setAttribute("android:launchMode", "singleTop")
                     setAttribute("android:excludeFromRecents", "true")
                     setAttribute("android:taskAffinity", "fr.josselinonduty.snapchat.stealth")
-                    setAttribute("android:showWhenLocked", "true")
-                    setAttribute("android:turnScreenOn", "true")
+                    setAttribute("android:resizeableActivity", "true")
                 }
             }
 
@@ -589,6 +673,19 @@ val snapTweaksCorePatch = patch(
                     }
                 }
             }
+            // Auto Snap deferred-unlock foreground service: holds the process while waiting for the
+            // device to be unlocked after a screen-off/locked alarm; no wake lock, no screen wake.
+            if (app.children("service").none { it.attribute("android:name") == AUTO_SNAP_SERVICE }) {
+                app.appendChild("service") {
+                    setAttribute("android:name", AUTO_SNAP_SERVICE)
+                    setAttribute("android:exported", "false")
+                    setAttribute("android:foregroundServiceType", "specialUse")
+                    appendChild("property") {
+                        setAttribute("android:name", "android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE")
+                        setAttribute("android:value", "Waits for unlock to run the scheduled Auto Snap send")
+                    }
+                }
+            }
             val fgsPermission = "android.permission.FOREGROUND_SERVICE"
             if (root.children("uses-permission").none { it.attribute("android:name") == fgsPermission }) {
                 root.insertChild(app.index, "uses-permission") {
@@ -655,8 +752,8 @@ val snapTweaksCorePatch = patch(
  * user still has to flip "Auto-save received media" in the menu.
  */
 val mediaVaultPatch = resourcePatch(
-    name = "SnapVault auto-save",
-    description = "Enables SnapVault: watches Snapchat's cache for newly written photos/videos and copies " +
+    name = "SnapVault auto-save hooks",
+    description = "Safe: Enables SnapVault: watches Snapchat's cache for newly written photos/videos and copies " +
         "them to Pictures/Movies â†’ SnapVault through MediaStore (toggle in SnapTweaks â†’ Home).",
     default = true,
 ) {
@@ -673,7 +770,7 @@ val mediaVaultPatch = resourcePatch(
  */
 val fakeTravelerPatch = resourcePatch(
     name = "Fake Traveler",
-    description = "Non-root mock GPS with a Snap Map globe button (Teleport, Routes, Schedules, Instant reset), " +
+    description = "Account risk: Non-root mock GPS with a Snap Map globe button (Teleport, Routes, Schedules, Instant reset), " +
         "place/coordinate search, saved places, OSRM road routes, accuracy control and auto-resume after reboot. " +
         "Adds ACCESS_MOCK_LOCATION; select Snapchat (or Snapchat Clone) under Developer options â†’ Select " +
         "mock location app, then open SnapTweaks â†’ Travel. Conflicts with Disable location.",
@@ -702,7 +799,7 @@ val fakeTravelerPatch = resourcePatch(
  */
 val gmsSupportPatch = resourcePatch(
     name = "GMS support",
-    description = "Keeps Google Play services intact and adds the com.google.android.gms package query " +
+    description = "Safe: Keeps Google Play services intact and adds the com.google.android.gms package query " +
         "(Android 11+ visibility). Works together with the signature spoof for GMS-backed login and APIs.",
     default = true,
 ) {

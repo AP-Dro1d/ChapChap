@@ -1,3 +1,49 @@
+## [1.1.0-dev.7](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.6...v1.1.0-dev.7) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **patches:** Auto Snap / Auto Snap Streak sending and scheduling on 14.37 ([0ddd74d](https://github.com/AP-Dro1d/ChapChap/commit/0ddd74d671691d10b1d3ec7a45ebf88181a1b9d6))
+
+## [1.1.0-dev.6](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-23)
+
+### ✨ New Features
+
+* **patches:** Bettercord-style 206-patch set and Spotlight upload fixes ([6f2871a](https://github.com/AP-Dro1d/ChapChap/commit/6f2871ab3630d01ba822df32c6aaf70f945c36b8))
+
+## [1.1.0-dev.5](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **ui:** brand boot alias icons, fix Story toggle detector and Auto Spotlight guards ([aca4544](https://github.com/AP-Dro1d/ChapChap/commit/aca45441e3fd5b41ad2f44e7c33c8fe021d8f395))
+
+## [1.1.0-dev.4](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.3...v1.1.0-dev.4) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **profile:** localize profile rows for Turkish and English ([468df5e](https://github.com/AP-Dro1d/ChapChap/commit/468df5eb784144b74bca2270ae18c3907fd748e7))
+
+## [1.1.0-dev.3](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.2...v1.1.0-dev.3) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **login:** install LoginFragment branding hook via range invoke ([8cd7e5c](https://github.com/AP-Dro1d/ChapChap/commit/8cd7e5cafe33c4ded467ca351b3f3db5f89d22fd))
+
+## [1.1.0-dev.2](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.1...v1.1.0-dev.2) (2026-12-22)
+
+### 🐛 Bug Fixes
+
+* **profile:** repair profile rows, Settings hooks and Auto Spotlight background ([590f5f0](https://github.com/AP-Dro1d/ChapChap/commit/590f5f0ff76de1fd44ae7a49a2fd8f2457b21b1c))
+
+## [1.1.0-dev.1](https://github.com/AP-Dro1d/ChapChap/compare/v1.0.0...v1.1.0-dev.1) (2026-12-22)
+
+### ✨ New Features
+
+* **ui:** consolidate patch packs and fix startup, menus, Auto Spotlight ([c2fc61c](https://github.com/AP-Dro1d/ChapChap/commit/c2fc61c234034fc0284a8b97320450ca609ea574))
+
+### 🐛 Bug Fixes
+
+* **docs:** clarify bc8 verification note and retrigger release ([d8d64fc](https://github.com/AP-Dro1d/ChapChap/commit/d8d64fc45b95ae1920c66af99e78571902952968))
+
 ## 1.0.0 (2026-12-22)
 
 ### ✨ New Features

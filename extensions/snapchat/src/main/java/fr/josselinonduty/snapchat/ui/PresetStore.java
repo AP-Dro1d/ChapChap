@@ -88,8 +88,8 @@ public final class PresetStore {
                 new String[][]{{"reduce_motion", "1"}, {"anim_speed", "0"}, {"anim_toggle_bounce", "0"}});
         builtin("compact_layout", "Compact Layout", "Tighter rows, concise cards and a condensed menu font.",
                 new String[][]{{"compact_rows", "1"}, {"show_cat_blurb", "0"}, {"show_tool_desc", "0"}, {"font_choice", "3"}});
-        builtin("camera_quality", "Camera Quality", "Prefer maximum upload quality and camera config optimisation.",
-                new String[][]{{"media_quality", "1"}, {"config_override", "1"}});
+        builtin("camera_quality", "Camera Quality", "Camera config optimisation: JPEG quality 100 and camera session/HD flags.",
+                new String[][]{{"config_override", "1"}});
         builtin("streak_reminders", "Streak Reminders", "Local streak expiry alert and custom streak expiration.",
                 new String[][]{{"streak_alert", "1"}, {"streak_format", "1"}});
         builtin("minimal_feed", "Minimal Feed", "Hide AI, team and promoted rows from the feed.",

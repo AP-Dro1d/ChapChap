@@ -52,7 +52,7 @@ private val removeLocationPermissionsPatch = resourcePatch {
 
 val disableLocationPatch = snapBytecodePatch(
     name = "Disable location",
-    description = "Removes location permissions and reports no usable location provider. Conflicts with Fake Traveler — leave off to use the map or location spoofer.",
+    description = "Safe: Removes location permissions and reports no usable location provider. Conflicts with Fake Traveler — leave off to use the map or location spoofer.",
     default = false,
 ) {
     dependsOn(removeLocationPermissionsPatch)

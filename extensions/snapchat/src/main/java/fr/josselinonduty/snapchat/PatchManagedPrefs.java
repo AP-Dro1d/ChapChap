@@ -127,7 +127,6 @@ public final class PatchManagedPrefs {
             "vault_save_images",
             "vault_save_videos",
             "vault_save_audio",
-            "media_upload_quality",
             "snap_preview",
             "call_recorder",
             "chat_wallpaper_download",

@@ -40,7 +40,7 @@ object PlusStateCtorFingerprint : Fingerprint(
 
 val plusSpoofPatch = patch(
     name = "Snapchat+ state spoof",
-    description = "Client-side Snapchat+ subscription state hook: forces the subscribed flag on " +
+    description = "Account risk: Client-side Snapchat+ subscription state hook: forces the subscribed flag on " +
         "PlusSubscriptionState (x7j0.<init>, the source of Valdi isSnapchatPlusObservable via " +
         "eux0.q0/dx01.a) and on Valdi SubscriptionInfo records (nmg0.<init>) when the runtime " +
         "switch is on. Local UI state only; server-gated Plus features stay server-side. " +

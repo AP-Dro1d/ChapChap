@@ -77,25 +77,41 @@ public final class HeadlessSnapRunner {
         return running;
     }
 
+    /** True once Snapchat's native session, media package manager, callsite and resolver are captured. */
+    public static boolean isMediaReady() {
+        return NativeSender.isReady() && mediaPackageManager != null && callSite != null && mediaResolver != null;
+    }
+
     public static void captureMediaPackageManager(Object mgr) {
         if (mgr == null || mediaPackageManager != null) return;
-        if (mgr.getClass().getName().equals("n1a0")) {
+        String cn = mgr.getClass().getName();
+        if (cn.equals("n1a0") || cn.equals("oaa0")) {
             mediaPackageManager = mgr;
-            Log.i(TAG, "media package manager captured");
+            Log.i(TAG, "media package manager captured (" + cn + ")");
         }
     }
 
     public static void captureMediaResolver(Object resolver) {
         if (resolver == null || mediaResolver != null) return;
-        if (resolver.getClass().getName().equals("yba0")) {
+        String cn = resolver.getClass().getName();
+        if (cn.equals("yba0") || cn.equals("vla0")) {
             mediaResolver = resolver;
-            Log.i(TAG, "media resolver captured");
+            Log.i(TAG, "media resolver captured (" + cn + ")");
         }
     }
 
     public static void captureCallSite(Object site, Object ek4) {
-        if (site == null || ek4 == null || callSite != null) return;
+        if (site == null || callSite != null) return;
         try {
+            String scn = site.getClass().getName();
+            if ("c35".equals(scn)) {
+                // 14.37.0.56 callsite context (equivalent of 14.33 ak4); no separate ek4 needed.
+                callSite = site;
+                callSiteContext = site;
+                Log.i(TAG, "callsite captured (14.37) site=" + scn);
+                return;
+            }
+            if (ek4 == null) return;
             boolean isEk4 = false;
             for (Class<?> c = ek4.getClass(); c != null; c = c.getSuperclass()) {
                 if ("ek4".equals(c.getName())) {
@@ -104,9 +120,9 @@ public final class HeadlessSnapRunner {
                 }
             }
             if (!isEk4) return;
-            if (callSite == null) callSite = site;
-            if (callSiteContext == null) callSiteContext = ek4;
-            Log.i(TAG, "callsite captured site=" + site.getClass().getName() + " ek4=" + ek4.getClass().getName());
+            callSite = site;
+            callSiteContext = ek4;
+            Log.i(TAG, "callsite captured site=" + scn + " ek4=" + ek4.getClass().getName());
         } catch (Throwable ignored) {
         }
     }
@@ -664,34 +680,67 @@ public final class HeadlessSnapRunner {
         }
     }
 
-    /** Builds + persists a Snapchat media package for the JPEG via Snapchat's own e0a0 builder. */
+    /**
+     * Builds + persists a Snapchat media package for the JPEG via Snapchat's own builder:
+     *   14.33.1.0: k7b1.f(manager, callsite) -> e0a0 (methods j/h/l/o/c)
+     *   14.37.0.56: kjd1.e(callsite, manager) -> a9a0 (methods l/j/n/p/c)
+     */
     private static Object createMediaPackage(Context app, File jpeg, int width, int height) {
         Object mgr = mediaPackageManager;
         Object site = callSite;
-        Log.i(TAG, "media builder: manager=" + (mgr != null) + " callsite=" + (site != null));
+        Log.i(TAG, "media builder: manager=" + (mgr != null) + " callsite=" + (site != null)
+                + " managerClass=" + (mgr == null ? "null" : mgr.getClass().getName())
+                + " callsiteClass=" + (site == null ? "null" : site.getClass().getName()));
         if (mgr == null || site == null) return null;
+        boolean v1437 = "oaa0".equals(mgr.getClass().getName()) || "c35".equals(site.getClass().getName());
         Object builder = null;
         try {
-            Class<?> k7b1 = Class.forName("k7b1");
-            Method f = null;
-            for (Method m : k7b1.getDeclaredMethods()) {
-                if (m.getName().equals("f") && m.getParameterCount() == 2 && !m.isSynthetic()) {
-                    f = m;
-                    break;
+            Object builderObj;
+            if (v1437) {
+                Class<?> util = Class.forName("kjd1");
+                Method e = null;
+                for (Method m : util.getDeclaredMethods()) {
+                    if (m.getName().equals("e") && m.getParameterCount() == 2 && !m.isSynthetic()) {
+                        e = m;
+                        break;
+                    }
                 }
+                if (e == null) {
+                    Log.w(TAG, "media builder: kjd1.e not found");
+                    return null;
+                }
+                e.setAccessible(true);
+                builderObj = e.invoke(null, site, mgr);
+            } else {
+                Class<?> k7b1 = Class.forName("k7b1");
+                Method f = null;
+                for (Method m : k7b1.getDeclaredMethods()) {
+                    if (m.getName().equals("f") && m.getParameterCount() == 2 && !m.isSynthetic()) {
+                        f = m;
+                        break;
+                    }
+                }
+                if (f == null) {
+                    Log.w(TAG, "media builder: k7b1.f not found");
+                    return null;
+                }
+                f.setAccessible(true);
+                builderObj = f.invoke(null, mgr, site);
             }
-            if (f == null) {
-                Log.w(TAG, "media builder: k7b1.f not found");
-                return null;
-            }
-            f.setAccessible(true);
-            builder = f.invoke(null, mgr, site);
-            if (builder == null) {
+            if (builderObj == null) {
                 Log.w(TAG, "media builder: builder null");
                 return null;
             }
-            builder.getClass().getMethod("j").invoke(builder);
-            File dest = (File) builder.getClass().getMethod("h").invoke(builder);
+            builder = builderObj;
+            String builderName = builder.getClass().getName();
+            boolean is1437Builder = "a9a0".equals(builderName);
+            Log.i(TAG, "media builder: builder class=" + builderName);
+            if (is1437Builder) {
+                builder.getClass().getMethod("l").invoke(builder); // open
+            } else {
+                builder.getClass().getMethod("j").invoke(builder); // open
+            }
+            File dest = (File) builder.getClass().getMethod(is1437Builder ? "j" : "h").invoke(builder);
             if (dest != null) {
                 if (dest.getParentFile() != null) dest.getParentFile().mkdirs();
                 try (FileInputStream in = new FileInputStream(jpeg); FileOutputStream out = new FileOutputStream(dest)) {
@@ -702,9 +751,11 @@ public final class HeadlessSnapRunner {
                 Log.i(TAG, "media builder: wrote jpeg bytes=" + dest.length());
             }
             try {
-                Object overlay = Class.forName("t4o").getField("a").get(null);
+                // Default overlay document: 14.33 t4o.a (e0s), 14.37 s0n.a (fdr).
+                Object overlay = Class.forName(is1437Builder ? "s0n" : "t4o").getField("a").get(null);
+                String setter = is1437Builder ? "n" : "l";
                 for (Method lm : builder.getClass().getMethods()) {
-                    if (lm.getName().equals("l") && lm.getParameterCount() == 1) {
+                    if (lm.getName().equals(setter) && lm.getParameterCount() == 1) {
                         lm.invoke(builder, overlay);
                         break;
                     }
@@ -712,8 +763,8 @@ public final class HeadlessSnapRunner {
             } catch (Throwable t) {
                 Log.w(TAG, "media builder: overlay default skipped: " + t);
             }
-            Class<?> r9bc = Class.forName("r9b");
-            Object info = r9bc.newInstance();
+            Class<?> infoCls = Class.forName(is1437Builder ? "f6c" : "r9b");
+            Object info = infoCls.newInstance();
             setField(info, "a", Integer.valueOf(0));
             setField(info, "q", Integer.valueOf(width));
             setField(info, "p", Integer.valueOf(height));
@@ -723,7 +774,7 @@ public final class HeadlessSnapRunner {
             setField(info, "o", Long.valueOf(jpeg.length()));
             setField(info, "T", "image/jpeg");
             setField(info, "k", Boolean.TRUE);
-            builder.getClass().getMethod("o", Class.forName("r9b")).invoke(builder, info);
+            builder.getClass().getMethod(is1437Builder ? "p" : "o", infoCls).invoke(builder, info);
             Object pkg = builder.getClass().getMethod("c").invoke(builder);
             Log.i(TAG, "media builder: package=" + (pkg == null ? "null" : pkg.getClass().getName()));
             try {
@@ -831,6 +882,10 @@ public final class HeadlessSnapRunner {
             Object resolver = mediaResolver;
             if (resolver == null) {
                 Log.w(TAG, "persistMediaReference: media resolver not captured");
+                return;
+            }
+            if ("vla0".equals(resolver.getClass().getName())) {
+                persistMediaReference1437(resolver, uri);
                 return;
             }
             Class<?> rfa0c = Class.forName("rfa0");
@@ -1061,11 +1116,158 @@ public final class HeadlessSnapRunner {
         return "";
     }
 
+    /**
+     * 14.37.0.56 MessageMediaRef persistence: bja0(dqa0.IMAGE, uri) is written by vla0's database
+     * scheduler (xtk.t("MediaResolver:createMediaReference", new ola0(vla0, row, 0))), the same
+     * call UploadMediaManager makes before resolving the media-session URI.
+     */
+    private static void persistMediaReference1437(Object resolver, String uri) {
+        try {
+            Class<?> dqa0c = Class.forName("dqa0");
+            Object imageType = null;
+            for (Object en : dqa0c.getEnumConstants()) {
+                if ("IMAGE".equals(String.valueOf(en))) {
+                    imageType = en;
+                    break;
+                }
+            }
+            if (imageType == null) {
+                Log.w(TAG, "persistMediaReference: dqa0.IMAGE not found");
+                return;
+            }
+            Class<?> bja0c = Class.forName("bja0");
+            Object row = bja0c.getConstructor(dqa0c, android.net.Uri.class)
+                    .newInstance(imageType, android.net.Uri.parse(uri));
+            Class<?> ola0c = Class.forName("ola0");
+            java.lang.reflect.Constructor<?> ctor = null;
+            for (java.lang.reflect.Constructor<?> c : ola0c.getDeclaredConstructors()) {
+                Class<?>[] pt = c.getParameterTypes();
+                if (pt.length == 3 && pt[0].isInstance(resolver) && pt[1].isInstance(row) && pt[2] == byte.class) {
+                    ctor = c;
+                    break;
+                }
+            }
+            if (ctor == null) {
+                Log.w(TAG, "persistMediaReference: ola0 constructor not found");
+                return;
+            }
+            ctor.setAccessible(true);
+            Object fn = ctor.newInstance(resolver, row, (byte) 0);
+            java.lang.reflect.Field fi = null;
+            for (Class<?> c = resolver.getClass(); c != null && fi == null; c = c.getSuperclass()) {
+                try {
+                    fi = c.getDeclaredField("i");
+                } catch (NoSuchFieldException ignored) {
+                }
+            }
+            if (fi == null) {
+                Log.w(TAG, "persistMediaReference: vla0.i not found");
+                return;
+            }
+            fi.setAccessible(true);
+            Object lazyDb = fi.get(resolver);
+            Method getValue = null;
+            for (Method m : lazyDb.getClass().getMethods()) {
+                if (m.getName().equals("getValue") && m.getParameterCount() == 0) {
+                    getValue = m;
+                    break;
+                }
+            }
+            if (getValue == null) {
+                Log.w(TAG, "persistMediaReference: lazy getValue not found on " + lazyDb.getClass().getName());
+                return;
+            }
+            Object db = getValue.invoke(lazyDb);
+            Method schedule = null;
+            for (Method m : db.getClass().getMethods()) {
+                if (m.getName().equals("t") && m.getParameterCount() == 2
+                        && m.getParameterTypes()[0] == String.class) {
+                    schedule = m;
+                    break;
+                }
+            }
+            if (schedule == null) {
+                Log.w(TAG, "persistMediaReference: xtk.t not found on " + db.getClass().getName());
+                return;
+            }
+            Object completable = schedule.invoke(db, "MediaResolver:createMediaReference", fn);
+            if (!subscribeAndWait(completable)) {
+                Log.w(TAG, "persistMediaReference: DB write failed or timed out");
+                return;
+            }
+            Log.i(TAG, "persistMediaReference: MessageMediaRef row written (14.37) for " + uri);
+        } catch (Throwable t) {
+            Log.w(TAG, "persistMediaReference1437 failed: " + flatten(t));
+        }
+    }
+
+    /** Subscribes to a Completable via a dynamic observer proxy and waits for completion/error. */
+    private static boolean subscribeAndWait(Object completable) {
+        try {
+            Class<?> obsClass = Class.forName("io.reactivex.rxjava3.core.CompletableObserver");
+            final CountDownLatch done = new CountDownLatch(1);
+            final Throwable[] errRef = new Throwable[1];
+            Object observer = java.lang.reflect.Proxy.newProxyInstance(obsClass.getClassLoader(),
+                    new Class<?>[]{obsClass}, (proxy, method, args) -> {
+                        String mn = method.getName();
+                        Log.i(TAG, "persistMediaReference observer call: " + mn);
+                        if (mn != null && (mn.equals("onComplete") || mn.startsWith("onComplete"))) {
+                            done.countDown();
+                        } else if (mn != null && mn.startsWith("onError")) {
+                            if (args != null && args.length > 0 && args[0] instanceof Throwable) {
+                                errRef[0] = (Throwable) args[0];
+                            }
+                            done.countDown();
+                        }
+                        Class<?> rt = method.getReturnType();
+                        if (rt == boolean.class) return Boolean.FALSE;
+                        if (rt.isPrimitive()) return 0;
+                        return null;
+                    });
+            Method subscribe = null;
+            for (Method m : completable.getClass().getMethods()) {
+                if (m.getParameterCount() == 1 && m.getParameterTypes()[0] == obsClass) {
+                    subscribe = m;
+                    break;
+                }
+            }
+            if (subscribe == null) {
+                for (Method m : completable.getClass().getMethods()) {
+                    if (m.getParameterCount() == 1 && m.getName().startsWith("subscribe")
+                            && m.getParameterTypes()[0].isAssignableFrom(obsClass)) {
+                        subscribe = m;
+                        break;
+                    }
+                }
+            }
+            if (subscribe == null) {
+                Log.w(TAG, "subscribeAndWait: subscribe(observer) not found on " + completable.getClass().getName());
+                return false;
+            }
+            Log.i(TAG, "subscribeAndWait: subscribing via " + subscribe + " class=" + completable.getClass().getName());
+            subscribe.invoke(completable, observer);
+            boolean finished = done.await(8L, TimeUnit.SECONDS);
+            if (!finished) {
+                Log.w(TAG, "subscribeAndWait: DB write timed out (latch=" + done.getCount() + ")");
+                return false;
+            }
+            if (errRef[0] != null) {
+                Log.w(TAG, "subscribeAndWait: DB write error: " + flatten(errRef[0]));
+                return false;
+            }
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "subscribeAndWait failed: " + flatten(t));
+            return false;
+        }
+    }
+
     /** Diagnostics: is the freshly built media package session visible to n1a0 lookups? */
     private static void probeSession(String sessionId) {
         try {
             Object mgr = mediaPackageManager;
             if (mgr == null || sessionId == null) return;
+            if (!mgr.getClass().getName().equals("n1a0")) return;
             java.lang.reflect.Field fo = null;
             for (Class<?> c = mgr.getClass(); c != null && fo == null; c = c.getSuperclass()) {
                 try { fo = c.getDeclaredField("o"); } catch (NoSuchFieldException ignored) {}

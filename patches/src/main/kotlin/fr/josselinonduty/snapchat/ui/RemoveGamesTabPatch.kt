@@ -32,7 +32,7 @@ object TabLabelFingerprint : Fingerprint(
 
 val removeGamesTabPatch = snapBytecodePatch(
     name = "Remove Games tab",
-    description = "Shows the plain Camera icon and label in the center tab instead of Games.",
+    description = "Safe: Shows the plain Camera icon and label in the center tab instead of Games.",
     default = false,
 ) {
     execute {

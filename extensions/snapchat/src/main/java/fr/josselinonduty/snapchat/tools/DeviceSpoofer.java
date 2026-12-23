@@ -110,7 +110,7 @@ public final class DeviceSpoofer {
     private static Map<String, String> parse(String cfg) {
         Map<String, String> out = new LinkedHashMap<>();
         if (cfg == null) return out;
-        for (String line : cfg.split("[\\r\\n]+")) {
+        for (String line : cfg.split("[\\r\\n;]+")) {
             int eq = line.indexOf('=');
             if (eq <= 0) continue;
             String key = line.substring(0, eq).trim().toUpperCase(Locale.ROOT);

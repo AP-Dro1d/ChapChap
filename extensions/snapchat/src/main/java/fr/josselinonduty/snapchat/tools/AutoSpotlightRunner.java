@@ -1,6 +1,16 @@
 package fr.josselinonduty.snapchat.tools;
 
 import android.app.Activity;
+import android.app.ActivityOptions;
+import android.app.Presentation;
+import android.graphics.PixelFormat;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.MediaMetadataRetriever;
+import android.media.MediaScannerConnection;
+import android.os.HandlerThread;
 import android.app.KeyguardManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -23,6 +33,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.service.notification.StatusBarNotification;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.InputDevice;
@@ -30,6 +41,10 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.PixelCopy;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.Checkable;
+import android.widget.CompoundButton;
+import android.widget.TextView;
 import android.view.Window;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
@@ -59,6 +74,7 @@ import java.util.concurrent.TimeUnit;
 
 import fr.josselinonduty.snapchat.ModOverlay;
 import fr.josselinonduty.snapchat.Prefs;
+import fr.josselinonduty.snapchat.vault.MediaVault;
 
 /**
  * Auto Spotlight: background-only loop that reads the public /spotlight trending rail, downloads
@@ -84,7 +100,14 @@ public final class AutoSpotlightRunner {
     private static volatile boolean keptOpenForReview = false;
     private static volatile boolean stealthLaunched = false;
     private static volatile Activity preLaunchActivity = null;
-    private static volatile PowerManager.WakeLock pendingScreenWake = null;
+    private static volatile Activity stealthActivity = null;
+    private static volatile VirtualDisplay stealthVd = null;
+    private static volatile ImageReader stealthReader = null;
+    private static volatile HandlerThread stealthThread = null;
+    private static volatile Presentation stealthPresentation = null;
+    private static volatile int stealthDisplayId = -1;
+    private static volatile boolean stealthOnVirtual = false;
+    private static volatile boolean bootstrapMode = false;
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final Set<String> seenCache = new HashSet<>();
 
@@ -101,9 +124,10 @@ public final class AutoSpotlightRunner {
 
     /**
      * backgroundOnly=true (alarm loop): skip when Snapchat is actively in the foreground so the
-     * loop never launches its invisible window over (or finishes) the user's session. The screen
-     * wake lock is only taken right before the StealthMainAlias upload window is launched, and
-     * the stealth task is only finished when this run actually launched it.
+     * loop never launches its invisible window over (or finishes) the user's session. Only a
+     * PARTIAL_WAKE_LOCK is held so the CPU finishes the job; the physical display is never woken
+     * (the upload runs on a private off-screen VirtualDisplay). The stealth task is only finished
+     * when this run actually launched it.
      */
     public static void run(Context context, AutoSnapRunner.Callback callback, boolean backgroundOnly) {
         if (context == null) return;
@@ -121,6 +145,7 @@ public final class AutoSpotlightRunner {
             boolean success = false;
             String status;
             PowerManager.WakeLock wake = null;
+            MediaVault.setAutoSaveSuspended(true);
             try {
                 wake = acquireWake(app, PowerManager.PARTIAL_WAKE_LOCK, "SnapTweaks:AutoSpotlight");
                 status = runOnce(app, backgroundOnly);
@@ -129,11 +154,10 @@ public final class AutoSpotlightRunner {
                 status = "Error: " + t.getClass().getSimpleName() + " " + (t.getMessage() == null ? "" : t.getMessage());
                 Log.w(TAG, "run failed", t);
             } finally {
+                MediaVault.setAutoSaveSuspended(false);
                 if (stealthLaunched && !keptOpenForReview) finishStealthTask();
                 stealthLaunched = false;
                 preLaunchActivity = null;
-                releaseQuietly(pendingScreenWake);
-                pendingScreenWake = null;
                 releaseQuietly(wake);
             }
             record(app, status);
@@ -158,10 +182,26 @@ public final class AutoSpotlightRunner {
             try {
                 PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
                 boolean interactive = pm != null && pm.isInteractive();
-                if (interactive) {
+                if (!interactive) {
+                    if (Build.VERSION.SDK_INT >= 36) {
+                        // Android 16+ blocks activity launches onto app-owned VirtualDisplays and
+                        // pauses default-display activities while the screen is off; return Idle
+                        // so the loop never wakes the screen or shows a black window.
+                        return "Idle: screen is off; waiting for next cycle";
+                    }
+                } else {
+                    KeyguardManager km = (KeyguardManager) app.getSystemService(Context.KEYGUARD_SERVICE);
+                    if (km != null && km.isKeyguardLocked()) {
+                        return "Idle: device locked; waiting for next cycle";
+                    }
                     Activity cur = ModOverlay.getResumedActivity();
-                    if (cur != null && !cur.getClass().getName().startsWith("fr.josselinonduty.snapchat.")) {
+                    if (cur == null || !cur.getClass().getName().startsWith("fr.josselinonduty.snapchat.")) {
                         return "Idle: Snapchat is in the foreground; waiting for next cycle";
+                    }
+                    if (Build.VERSION.SDK_INT >= 36) {
+                        // Physical fallback would replace the user's display with a blank task;
+                        // never do that from the background loop on Android 16+.
+                        return "Idle: display in use; background loop skipped on Android 16+";
                     }
                 }
             } catch (Throwable ignored) {
@@ -285,7 +325,6 @@ public final class AutoSpotlightRunner {
                 // overlay permission when Android actually blocks the background activity.
                 Log.w(TAG, "overlay permission missing; attempting stealth launch anyway");
             }
-            pendingScreenWake = acquireScreenWake(app);
             String err = uploadViaUi(app, description, !backgroundOnly);
             if ("CANCELLED_AUDIENCE".equals(err)) {
                 cancelled = true;
@@ -409,6 +448,31 @@ public final class AutoSpotlightRunner {
         ContentResolver resolver = app.getContentResolver();
         long now = System.currentTimeMillis();
         String displayName = "SnapTweaks_Spot_" + now + ".mp4";
+        // Read container metadata up front: Snapchat's picker/uploader classifies a Camera Roll
+        // item as video only when WIDTH/HEIGHT/DURATION are populated. Inserting raw bytes with
+        // MediaStore.IS_PENDING leaves those columns NULL until a scan, so the upload was treated
+        // as a still photo (or skipped in favour of an existing photo tile).
+        int width = 0, height = 0, rotation = 0;
+        long durationMs = 0L;
+        boolean hasAudio = false;
+        MediaMetadataRetriever mmr = new MediaMetadataRetriever();
+        try {
+            mmr.setDataSource(source.getAbsolutePath());
+            width = intMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+            height = intMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+            rotation = intMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION));
+            durationMs = longMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+            hasAudio = "yes".equalsIgnoreCase(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO));
+        } catch (Throwable t) {
+            Log.w(TAG, "metadata retriever failed: " + flatten(t));
+        } finally {
+            try {
+                mmr.release();
+            } catch (Throwable ignored) {
+            }
+        }
+        Log.i(TAG, "video metadata " + width + "x" + height + " durationMs=" + durationMs
+                + " rotation=" + rotation + " audio=" + hasAudio);
         ContentValues cv = new ContentValues();
         cv.put(MediaStore.Video.Media.DISPLAY_NAME, displayName);
         cv.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
@@ -416,6 +480,10 @@ public final class AutoSpotlightRunner {
         cv.put(MediaStore.Video.Media.DATE_ADDED, now / 1000L);
         cv.put(MediaStore.Video.Media.DATE_MODIFIED, now / 1000L);
         cv.put(MediaStore.Video.Media.DATE_TAKEN, now);
+        if (durationMs > 0L) cv.put(MediaStore.Video.Media.DURATION, durationMs);
+        if (width > 0) cv.put(MediaStore.Video.Media.WIDTH, width);
+        if (height > 0) cv.put(MediaStore.Video.Media.HEIGHT, height);
+        if (rotation != 0) cv.put(MediaStore.Video.Media.ORIENTATION, rotation);
         if (Build.VERSION.SDK_INT >= 29) {
             cv.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Camera");
             cv.put(MediaStore.Video.Media.IS_PENDING, 1);
@@ -433,8 +501,69 @@ public final class AutoSpotlightRunner {
             done.put(MediaStore.Video.Media.IS_PENDING, 0);
             resolver.update(uri, done, null, null);
         }
-        Log.i(TAG, "Camera Roll insert " + uri + " bytes=" + source.length());
+        // Ask the media scanner to index the published file (extracts full video columns), then
+        // re-assert the retriever values in case the provider dropped them on insert.
+        String publicPath = null;
+        try {
+            File dcim = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM);
+            publicPath = new File(new File(dcim, "Camera"), displayName).getAbsolutePath();
+        } catch (Throwable ignored) {
+        }
+        if (publicPath != null) {
+            final CountDownLatch scanned = new CountDownLatch(1);
+            try {
+                MediaScannerConnection.scanFile(app, new String[]{publicPath}, new String[]{"video/mp4"},
+                        (p, u) -> scanned.countDown());
+                if (!scanned.await(6L, TimeUnit.SECONDS)) {
+                    Log.w(TAG, "media scan timed out for " + publicPath);
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "media scan failed: " + flatten(t));
+            }
+        }
+        try {
+            ContentValues fix = new ContentValues();
+            if (width > 0) fix.put(MediaStore.Video.Media.WIDTH, width);
+            if (height > 0) fix.put(MediaStore.Video.Media.HEIGHT, height);
+            if (durationMs > 0L) fix.put(MediaStore.Video.Media.DURATION, durationMs);
+            if (rotation != 0) fix.put(MediaStore.Video.Media.ORIENTATION, rotation);
+            if (fix.size() > 0) resolver.update(uri, fix, null, null);
+        } catch (Throwable ignored) {
+        }
+        logCameraRollRow(resolver, uri);
+        Log.i(TAG, "Camera Roll insert " + uri + " bytes=" + source.length() + " name=" + displayName);
         return uri;
+    }
+
+    private static int intMeta(String v) {
+        try {
+            return v == null ? 0 : Integer.parseInt(v.trim());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static long longMeta(String v) {
+        try {
+            return v == null ? 0L : Long.parseLong(v.trim());
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    private static void logCameraRollRow(ContentResolver resolver, Uri uri) {
+        try (android.database.Cursor c = resolver.query(uri, new String[]{
+                MediaStore.Video.Media.WIDTH, MediaStore.Video.Media.HEIGHT,
+                MediaStore.Video.Media.DURATION, MediaStore.Video.Media.MIME_TYPE,
+                MediaStore.Video.Media.RELATIVE_PATH}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                Log.i(TAG, "Camera Roll row width=" + c.getInt(0) + " height=" + c.getInt(1)
+                        + " durationMs=" + c.getLong(2) + " mime=" + c.getString(3)
+                        + " path=" + c.getString(4));
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "query media row failed: " + flatten(t));
+        }
     }
 
     private static void deleteMedia(Context app, Uri uri) {
@@ -452,21 +581,41 @@ public final class AutoSpotlightRunner {
 
     private static String uploadViaUi(Context app, String description, boolean interactive) {
         setClipboard(app, description);
+        stealthActivity = null;
+        stealthOnVirtual = false;
         try {
             cleanupVirtual();
             Intent launch = new Intent(Intent.ACTION_MAIN);
             launch.setClassName(app.getPackageName(), STEALTH_ALIAS_CLASS);
-            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
-                    | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
             try {
                 preLaunchActivity = ModOverlay.getResumedActivity();
             } catch (Throwable ignored) {
                 preLaunchActivity = null;
             }
-            app.startActivity(launch);
-            stealthLaunched = true;
-            Log.i(TAG, "stealth alias launch fired");
+            boolean virtualOk = launchVirtualStealth(app, launch);
+            if (virtualOk) {
+                stealthOnVirtual = true;
+                stealthLaunched = true;
+                Log.i(TAG, "stealth virtual launch fired display=" + stealthDisplayId);
+            } else {
+                cleanupVirtual();
+                PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
+                if (pm == null || !pm.isInteractive()) {
+                    return "Idle: screen is off; waiting for next cycle";
+                }
+                // Invisible-window upload on the default display while it is already interactive
+                // (including the lock screen via showWhenLocked). Window alpha=0, no turnScreenOn,
+                // no full wake lock: the display is never woken by this path.
+                launch.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                app.startActivity(launch);
+                stealthOnVirtual = false;
+                stealthLaunched = true;
+                Log.i(TAG, "stealth physical fallback launch fired (no wake)");
+            }
         } catch (Throwable t) {
+            cleanupVirtual();
             return "could not launch invisible Snapchat window: " + flatten(t);
         }
         if (!waitForActivity(16000L)) {
@@ -488,7 +637,8 @@ public final class AutoSpotlightRunner {
         tapBase(1324f, 248f);
         sleep(3000L);
 
-        // Newest Camera Roll tile (our just-inserted MediaStore item is first/top-left).
+        // Newest Camera Roll tile: SnapVault auto-save is suspended during the run and our
+        // indexed video carries the newest timestamp, so this selects the downloaded video.
         tapBase(180f, 630f);
         sleep(1800L);
 
@@ -523,7 +673,7 @@ public final class AutoSpotlightRunner {
             if (!approved) {
                 try {
                     ui(() -> {
-                        Activity a = ModOverlay.getResumedActivity();
+                        Activity a = activeStealthActivity();
                         if (a != null) {
                             a.runOnUiThread(() -> {
                                 try { a.onBackPressed(); } catch (Throwable ignored) {}
@@ -540,7 +690,7 @@ public final class AutoSpotlightRunner {
 
         // Post.
         tapBase(720f, 2833f);
-        sleep(15000L);
+        waitForSpotlightUpload(app, 10000L, 45000L);
 
         // Snapchat shows its "Share your Spotlight post" sheet after a successful post: dismiss X.
         tapBase(1264f, 297f);
@@ -548,9 +698,57 @@ public final class AutoSpotlightRunner {
         return "";
     }
 
+    /**
+     * Keeps the invisible Snapchat window alive until Snapchat's own "Your Spotlight is uploading?"
+     * notification clears (or maxWaitMs elapses). Finishing the stealth task right after tapping
+     * Post can abort the upload and leave the post stuck at 0% on the Public Profile grid.
+     */
+    private static void waitForSpotlightUpload(Context app, long minWaitMs, long maxWaitMs) {
+        sleep(minWaitMs);
+        try {
+            NotificationManager nm = (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                sleep(4000L);
+                return;
+            }
+            long start = System.currentTimeMillis();
+            while (System.currentTimeMillis() - start < maxWaitMs) {
+                if (!hasUploadingNotification(nm)) {
+                    Log.i(TAG, "Spotlight upload notification cleared after " + (minWaitMs + System.currentTimeMillis() - start) + "ms");
+                    sleep(1500L);
+                    return;
+                }
+                sleep(1500L);
+            }
+            Log.w(TAG, "Spotlight upload still pending after " + (minWaitMs + maxWaitMs) + "ms");
+        } catch (Throwable t) {
+            Log.w(TAG, "upload wait failed: " + t);
+            sleep(4000L);
+        }
+    }
+
+    private static boolean hasUploadingNotification(NotificationManager nm) {
+        try {
+            StatusBarNotification[] active = nm.getActiveNotifications();
+            if (active == null) return false;
+            for (StatusBarNotification sbn : active) {
+                if (sbn == null) continue;
+                Notification n = sbn.getNotification();
+                if (n == null || n.extras == null) continue;
+                CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
+                CharSequence text = n.extras.getCharSequence(Notification.EXTRA_TEXT);
+                String all = (title == null ? "" : title.toString()) + " " + (text == null ? "" : text.toString());
+                String lower = all.toLowerCase(java.util.Locale.US);
+                if (lower.contains("uploading") || lower.contains("y?klen") || lower.contains("yuklen")) return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
     private static boolean pastedTextViaInputConnection(Context app, String text) {
         Object res = ui(() -> {
-            Activity a = ModOverlay.getResumedActivity();
+            Activity a = activeStealthActivity();
             if (a == null || a.getWindow() == null) return Boolean.FALSE;
             View decor = a.getWindow().getDecorView();
             View focus = a.getCurrentFocus();
@@ -577,7 +775,7 @@ public final class AutoSpotlightRunner {
         if (pastedTextViaInputConnection(app, description)) return true;
         // Fallback: clipboard paste key events to the focused field.
         Object res = ui(() -> {
-            Activity a = ModOverlay.getResumedActivity();
+            Activity a = activeStealthActivity();
             if (a == null || a.getWindow() == null) return Boolean.FALSE;
             View decor = a.getWindow().getDecorView();
             long now = SystemClock.uptimeMillis();
@@ -589,31 +787,185 @@ public final class AutoSpotlightRunner {
         return Boolean.TRUE.equals(res);
     }
 
-    /** Reads the toggle's check circle via PixelCopy; taps once (again if still blue). */
+    /** Turns OFF the upload sheet's Share to Story toggle and verifies its state. */
     private static boolean ensureShareToStoryOff(Context app) {
+        Boolean state = readShareStoryChecked(app);
+        Log.i(TAG, "share-to-story hierarchy initial=" + state);
+        for (int attempt = 0; attempt < 3; attempt++) {
+            if (Boolean.FALSE.equals(state)) return true;
+            if (!Boolean.TRUE.equals(state) && attempt > 0) break;
+            if (Boolean.TRUE.equals(state) || attempt == 0) {
+                boolean clicked = clickShareStoryToggle(app);
+                Log.i(TAG, "share-to-story hierarchy click=" + clicked + " attempt=" + attempt);
+                if (!clicked) tapBase(1312f, 2308f);
+                sleep(1100L);
+                state = readShareStoryChecked(app);
+                Log.i(TAG, "share-to-story hierarchy after=" + state + " attempt=" + attempt);
+                if (Boolean.FALSE.equals(state)) return true;
+            }
+        }
+        // Pixel-probe fallback for builds where the toggle is not exposed as Checkable.
         int[] px = new int[]{(int) (1312f * scaleX(app)), (int) (2308f * scaleY(app))};
-        Boolean checked = readToggleChecked(app, px[0], px[1]);
-        Log.i(TAG, "toggle initial checked=" + checked);
-        if (Boolean.FALSE.equals(checked)) return true;
-        // Default is checked; tap to uncheck.
-        tapBase(1312f, 2308f);
-        sleep(1200L);
-        Boolean after = readToggleChecked(app, px[0], px[1]);
-        Log.i(TAG, "toggle after tap checked=" + after);
-        if (Boolean.FALSE.equals(after)) return true;
-        if (after == null) return true; // PixelCopy unavailable/alpha-hidden: single tap is the default-off action
-        // Still checked -> one more tap.
-        tapBase(1312f, 2308f);
-        sleep(1200L);
-        Boolean after2 = readToggleChecked(app, px[0], px[1]);
-        Log.i(TAG, "toggle after second tap checked=" + after2);
-        return !Boolean.TRUE.equals(after2);
+        Boolean pixel = readToggleChecked(app, px[0], px[1]);
+        Log.i(TAG, "share-to-story pixel initial=" + pixel);
+        if (Boolean.FALSE.equals(pixel)) return true;
+        for (int i = 0; i < 2; i++) {
+            tapBase(1312f, 2308f);
+            sleep(1200L);
+            pixel = readToggleChecked(app, px[0], px[1]);
+            state = readShareStoryChecked(app);
+            Log.i(TAG, "share-to-story pixel after tap" + (i + 1) + " pixel=" + pixel + " hierarchy=" + state);
+            if (Boolean.FALSE.equals(pixel) || Boolean.FALSE.equals(state)) return true;
+        }
+        Log.w(TAG, "share-to-story could not be confirmed OFF; refusing to post");
+        return false;
+    }
+
+    private static boolean isToggleLike(View v) {
+        if (v == null) return false;
+        if (v instanceof CompoundButton || v instanceof Checkable) return true;
+        String cn = v.getClass().getName().toLowerCase(Locale.US);
+        if (!(cn.contains("switch") || cn.contains("toggle") || cn.contains("checkbox"))) return false;
+        try {
+            v.getClass().getMethod("isChecked");
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    /** True when a label text/description names the localized "Share to Story" row. */
+    private static boolean isShareStoryLabel(View v) {
+        StringBuilder sb = new StringBuilder();
+        if (v instanceof TextView) {
+            CharSequence cs = ((TextView) v).getText();
+            if (cs != null) sb.append(cs).append('\n');
+        }
+        CharSequence cd = v.getContentDescription();
+        if (cd != null) sb.append(cd);
+        String raw = sb.toString().trim().toLowerCase(Locale.US);
+        if (raw.isEmpty()) return false;
+        if (raw.contains("share to story") || raw.contains("share to your story")
+                || raw.contains("also share to story") || raw.contains("share to my story")) {
+            return true;
+        }
+        // Localized label: resolve Snapchat's own string resource so Turkish and other locales match.
+        try {
+            Context ctx = v.getContext();
+            if (ctx != null) {
+                int id = ctx.getResources().getIdentifier("create_post_share_to_story", "string", ctx.getPackageName());
+                if (id != 0) {
+                    String base = ctx.getString(id).trim().toLowerCase(Locale.US);
+                    if (base.length() >= 3 && !base.contains("%") && raw.contains(base)) return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    /** Finds the unique toggle inside this row/subtree; refuses ambiguous matches (>1 toggle). */
+    private static View findUniqueToggle(View v, int depth, int[] count) {
+        if (v == null || depth > 16 || count[0] > 1) return null;
+        if (isToggleLike(v)) {
+            count[0]++;
+            return count[0] == 1 ? v : null;
+        }
+        View found = null;
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            int n = Math.min(g.getChildCount(), 100);
+            for (int i = 0; i < n; i++) {
+                View hit = findUniqueToggle(g.getChildAt(i), depth + 1, count);
+                if (count[0] > 1) return null;
+                if (hit != null) found = hit;
+            }
+        }
+        return found;
+    }
+
+    private static View findStoryToggleInTree(View v, int depth) {
+        if (v == null || depth > 60) return null;
+        if (isShareStoryLabel(v)) {
+            View cur = v;
+            for (int up = 0; up < 8 && cur != null; up++) {
+                int[] count = new int[]{0};
+                View hit = findUniqueToggle(cur, 0, count);
+                if (count[0] == 1 && hit != null) return hit;
+                if (count[0] > 1) return null;
+                android.view.ViewParent vp = cur.getParent();
+                cur = vp instanceof View ? (View) vp : null;
+            }
+            return null;
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            int n = Math.min(g.getChildCount(), 120);
+            for (int i = 0; i < n; i++) {
+                View hit = findStoryToggleInTree(g.getChildAt(i), depth + 1);
+                if (hit != null) return hit;
+            }
+        }
+        return null;
+    }
+
+    private static Boolean readShareStoryChecked(Context app) {
+        Object res = ui(() -> {
+            Activity a = activeStealthActivity();
+            if (a == null || a.getWindow() == null) return null;
+            View decor = a.getWindow().getDecorView();
+            View toggle = findStoryToggleInTree(decor, 0);
+            if (toggle == null) return null;
+            if (toggle instanceof Checkable) return ((Checkable) toggle).isChecked();
+            try {
+                Object v = toggle.getClass().getMethod("isChecked").invoke(toggle);
+                if (v instanceof Boolean) return v;
+            } catch (Throwable ignored) {
+            }
+            return null;
+        });
+        return res instanceof Boolean ? (Boolean) res : null;
+    }
+
+    private static boolean clickShareStoryToggle(Context app) {
+        Object res = ui(() -> {
+            Activity a = activeStealthActivity();
+            if (a == null || a.getWindow() == null) return Boolean.FALSE;
+            View decor = a.getWindow().getDecorView();
+            View toggle = findStoryToggleInTree(decor, 0);
+            if (toggle == null) return Boolean.FALSE;
+            if (toggle.isClickable() && toggle.performClick()) return Boolean.TRUE;
+            View root = toggle;
+            for (int up = 0; up < 5 && root != null && !root.isClickable(); up++) {
+                android.view.ViewParent vp = root.getParent();
+                root = vp instanceof View ? (View) vp : null;
+            }
+            if (root != null && root.isClickable() && root.performClick()) return Boolean.TRUE;
+            int[] loc = new int[2];
+            int[] dec = new int[2];
+            toggle.getLocationOnScreen(loc);
+            decor.getLocationOnScreen(dec);
+            float x = loc[0] - dec[0] + toggle.getWidth() / 2f;
+            float y = loc[1] - dec[1] + toggle.getHeight() / 2f;
+            long now = SystemClock.uptimeMillis();
+            MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, x, y, 0);
+            down.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            decor.dispatchTouchEvent(down);
+            down.recycle();
+            SystemClock.sleep(65);
+            MotionEvent up = MotionEvent.obtain(now, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y, 0);
+            up.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+            boolean ok = decor.dispatchTouchEvent(up);
+            up.recycle();
+            return ok;
+        });
+        return Boolean.TRUE.equals(res);
     }
 
     private static Boolean readToggleChecked(Context app, int cx, int cy) {
         if (Build.VERSION.SDK_INT < 26) return null;
         try {
-            Activity a = ModOverlay.getResumedActivity();
+            Activity a = activeStealthActivity();
             if (a == null || a.getWindow() == null) return null;
             DisplayMetrics dm = a.getResources().getDisplayMetrics();
             int w = dm.widthPixels, h = dm.heightPixels;
@@ -631,7 +983,7 @@ public final class AutoSpotlightRunner {
                 Log.w(TAG, "pixel probe no data result=" + result[0]);
                 return null;
             }
-            int blue = 0, tested = 0;
+            int colored = 0, tested = 0;
             int[] dx = {0, 22, -22, 0, 0};
             int[] dy = {-22, 0, 0, 22, -14};
             for (int i = 0; i < dx.length; i++) {
@@ -642,12 +994,17 @@ public final class AutoSpotlightRunner {
                 if (alpha < 10) continue;
                 tested++;
                 int r = Color.red(c), g = Color.green(c), b = Color.blue(c);
-                if (b >= 170 && b > r + 35 && g >= 110) blue++;
+                int max = Math.max(r, Math.max(g, b));
+                int min = Math.min(r, Math.min(g, b));
+                // Enabled Snapchat switches use the accent colour (pink in the 14.37 dark sheet,
+                // blue/green in other themes); disabled switches are dark/neutral grey. A blue-only
+                // test missed the pink switch and caused Auto Spotlight to post to Story.
+                if (max >= 140 && (max - min) >= 55) colored++;
             }
             bmp.recycle();
             if (tested == 0) return null;
-            Log.i(TAG, "toggle pixel probe blue=" + blue + "/" + tested);
-            return blue >= 2;
+            Log.i(TAG, "toggle pixel probe colored=" + colored + "/" + tested);
+            return colored >= 2;
         } catch (Throwable t) {
             Log.w(TAG, "pixel probe failed: " + t);
             return null;
@@ -700,17 +1057,31 @@ public final class AutoSpotlightRunner {
     // Window/invisible lifecycle + input synthesis
     // ---------------------------------------------------------------------------------------------
 
-    /** Hooked from ModOverlay.onActivityResumed while Auto Spotlight is running. */
+    /** Hooked from ModOverlay.onActivityResumed while Auto Spotlight or the Auto-Snap bootstrap is active. */
     public static void onActivityResumed(Activity activity) {
-        if (!running || activity == null) return;
+        if ((!running && !bootstrapMode) || activity == null) return;
         try {
-            if (Build.VERSION.SDK_INT >= 27) {
-                activity.setShowWhenLocked(true);
-                activity.setTurnScreenOn(true);
+            String cls = activity.getClass().getName();
+            if (cls.startsWith("fr.josselinonduty.snapchat.")) return;
+            boolean ours = false;
+            if (stealthOnVirtual && stealthDisplayId >= 0) {
+                try {
+                    android.view.Display d = activity.getDisplay();
+                    ours = d != null && d.getDisplayId() == stealthDisplayId;
+                } catch (Throwable ignored) {
+                }
+            } else if (!stealthOnVirtual && stealthLaunched) {
+                ours = activity != preLaunchActivity;
             }
-        } catch (Throwable ignored) {
-        }
-        try {
+            if (!ours) return;
+            stealthActivity = activity;
+            try {
+                if (Build.VERSION.SDK_INT >= 27) {
+                    activity.setShowWhenLocked(false);
+                    activity.setTurnScreenOn(false);
+                }
+            } catch (Throwable ignored) {
+            }
             Window w = activity.getWindow();
             if (w != null) {
                 android.view.WindowManager.LayoutParams lp = w.getAttributes();
@@ -722,49 +1093,231 @@ public final class AutoSpotlightRunner {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    private static Activity activeStealthActivity() {
+        Activity a = stealthActivity;
+        if (a != null && !a.isFinishing() && !a.isDestroyed()) return a;
+        return ModOverlay.getResumedActivity();
+    }
+
+    /**
+     * Auto Snap / Auto Snap Streak cold-start bootstrap: launches Snapchat's real main UI in an
+     * invisible (alpha 0) window on the default display while it is interactive and unlocked, so
+     * Snapchat's DI graph builds its native messaging session (ConversationManager + media package
+     * manager + MediaResolver) without the user seeing anything. Returns immediately; callers poll
+     * waitBootstrapReady() and always call finishBootstrapWindow().
+     */
+    public static boolean launchBootstrapWindow(Context context) {
+        if (context == null) return false;
+        final Context app = context.getApplicationContext();
+        if (running || bootstrapMode) return false;
         try {
-            KeyguardManager km = (KeyguardManager) activity.getSystemService(Context.KEYGUARD_SERVICE);
-            if (km != null && km.isKeyguardLocked()) activity.setShowWhenLocked(true);
+            PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
+            if (pm == null || !pm.isInteractive()) {
+                Log.i(TAG, "bootstrap skipped: screen is off");
+                return false;
+            }
+            KeyguardManager km = (KeyguardManager) app.getSystemService(Context.KEYGUARD_SERVICE);
+            if (km != null && km.isKeyguardLocked()) {
+                Log.i(TAG, "bootstrap skipped: device locked");
+                return false;
+            }
+            bootstrapMode = true;
+            stealthActivity = null;
+            stealthOnVirtual = false;
+            try {
+                preLaunchActivity = ModOverlay.getResumedActivity();
+            } catch (Throwable ignored) {
+                preLaunchActivity = null;
+            }
+            final Intent launch = new Intent(Intent.ACTION_MAIN);
+            launch.setClassName(app.getPackageName(), STEALTH_ALIAS_CLASS);
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    | Intent.FLAG_ACTIVITY_MULTIPLE_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            Boolean started = (Boolean) ui(() -> {
+                app.startActivity(launch);
+                return Boolean.TRUE;
+            });
+            if (started == null || !started) {
+                Log.w(TAG, "bootstrap stealth launch failed");
+                bootstrapMode = false;
+                return false;
+            }
+            stealthLaunched = true;
+            Log.i(TAG, "bootstrap stealth launch fired (no wake)");
+            if (!waitForActivity(12000L)) {
+                Log.w(TAG, "bootstrap stealth window did not resume");
+                finishBootstrapWindow();
+                return false;
+            }
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "bootstrap stealth launch failed: " + t);
+            finishBootstrapWindow();
+            return false;
+        }
+    }
+
+    /** Waits until Snapchat's native session (and optionally the media package pipeline) is captured. */
+    public static boolean waitBootstrapReady(long timeoutMs, boolean needMedia) {
+        long deadline = SystemClock.uptimeMillis() + Math.max(1000L, timeoutMs);
+        while (SystemClock.uptimeMillis() < deadline) {
+            boolean ok = needMedia ? HeadlessSnapRunner.isMediaReady() : NativeSender.isReady();
+            if (ok) return true;
+            sleep(250L);
+        }
+        return needMedia ? HeadlessSnapRunner.isMediaReady() : NativeSender.isReady();
+    }
+
+    /** Removes the bootstrap stealth task and restores whatever was in front before it. */
+    public static void finishBootstrapWindow() {
+        if (!bootstrapMode) return;
+        bootstrapMode = false;
+        try {
+            finishStealthTask();
         } catch (Throwable ignored) {
         }
     }
 
+    /** Creates a private off-screen display and launches the invisible Snapchat upload window on it. */
+    private static boolean launchVirtualStealth(Context app, Intent launch) {
+        try {
+            DisplayManager dm = (DisplayManager) app.getSystemService(Context.DISPLAY_SERVICE);
+            if (dm == null) return false;
+            DisplayMetrics dmets = app.getResources().getDisplayMetrics();
+            int w = Math.max(720, dmets.widthPixels);
+            int h = Math.max(1280, dmets.heightPixels);
+            int dpi = Math.max(320, dmets.densityDpi);
+            HandlerThread ht = new HandlerThread("SnapTweaksSpotlightDisplay");
+            ht.start();
+            Handler vh = new Handler(ht.getLooper());
+            ImageReader reader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 3);
+            reader.setOnImageAvailableListener(r -> {
+                try {
+                    Image img = r.acquireLatestImage();
+                    if (img != null) img.close();
+                } catch (Throwable ignored) {
+                }
+            }, vh);
+            VirtualDisplay vd = dm.createVirtualDisplay("SnapTweaksSpotlight", w, h, dpi, reader.getSurface(),
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY, null, vh);
+            if (vd == null) {
+                Log.w(TAG, "virtual display: createVirtualDisplay returned null");
+                try { reader.close(); } catch (Throwable ignored) {}
+                ht.quitSafely();
+                return false;
+            }
+            final int displayId = vd.getDisplay().getDisplayId();
+            Presentation pres = (Presentation) ui(() -> {
+                try {
+                    Presentation p = new Presentation(app, vd.getDisplay(), android.R.style.Theme_DeviceDefault_NoActionBar);
+                    android.view.View pv = new android.view.View(app);
+                    pv.setBackgroundColor(Color.BLACK);
+                    p.setContentView(pv);
+                    p.show();
+                    return p;
+                } catch (Throwable t) {
+                    Log.w(TAG, "virtual presentation failed: " + t);
+                    return null;
+                }
+            });
+            stealthVd = vd;
+            stealthReader = reader;
+            stealthThread = ht;
+            stealthPresentation = pres;
+            stealthDisplayId = displayId;
+            // Android 16+/17 denies activity launches from ordinary apps onto private
+            // VirtualDisplays (ACTIVITY_EMBEDDING / INTERNAL_SYSTEM_WINDOW required), even when
+            // the target has allowEmbedded; check first and skip the exception cleanly.
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.app.ActivityManager am = (android.app.ActivityManager) app.getSystemService(Context.ACTIVITY_SERVICE);
+                    if (am != null && !am.isActivityStartAllowedOnDisplay(app, displayId, launch)) {
+                        Log.i(TAG, "virtual display launch blocked by Android policy; using invisible fallback");
+                        cleanupVirtual();
+                        return false;
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+            ActivityOptions opts = ActivityOptions.makeBasic();
+            opts.setLaunchDisplayId(displayId);
+            app.startActivity(launch, opts.toBundle());
+            Log.i(TAG, "virtual stealth display id=" + displayId + " " + w + "x" + h + "@" + dpi);
+            return true;
+        } catch (Throwable t) {
+            Log.w(TAG, "virtual stealth launch failed: " + t);
+            cleanupVirtual();
+            return false;
+        }
+    }
+
     private static void cleanupVirtual() {
-        // no-op placeholder for symmetry with PhotoSnapRunner
+        try {
+            Presentation pres = stealthPresentation;
+            stealthPresentation = null;
+            if (pres != null) {
+                ui(() -> {
+                    try { pres.dismiss(); } catch (Throwable ignored) {}
+                    return null;
+                });
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            VirtualDisplay vd = stealthVd;
+            stealthVd = null;
+            if (vd != null) vd.release();
+        } catch (Throwable ignored) {
+        }
+        try {
+            ImageReader r = stealthReader;
+            stealthReader = null;
+            if (r != null) r.close();
+        } catch (Throwable ignored) {
+        }
+        try {
+            HandlerThread t = stealthThread;
+            stealthThread = null;
+            if (t != null) t.quitSafely();
+        } catch (Throwable ignored) {
+        }
+        stealthDisplayId = -1;
+        stealthOnVirtual = false;
     }
 
     private static boolean waitForActivity(long timeoutMs) {
         long deadline = SystemClock.uptimeMillis() + timeoutMs;
         while (SystemClock.uptimeMillis() < deadline) {
-            Activity a = ModOverlay.getResumedActivity();
-            if (a != null && !a.getClass().getName().startsWith("fr.josselinonduty.snapchat.")) return true;
+            Activity a = stealthActivity;
+            if (a != null && !a.isFinishing() && !a.isDestroyed()) return true;
             sleep(200L);
         }
         return false;
     }
 
     private static void finishStealthTask() {
-        final Activity before = preLaunchActivity;
+        final Activity a = stealthActivity;
         try {
-            ui(() -> {
-                Activity a = ModOverlay.getResumedActivity();
-                if (a != null && a != before && !a.getClass().getName().startsWith("fr.josselinonduty.snapchat.")) {
+            if (a != null) {
+                ui(() -> {
                     try {
                         a.finishAndRemoveTask();
                     } catch (Throwable t) {
-                        try {
-                            a.finish();
-                        } catch (Throwable ignored) {
+                        try { a.finish(); } catch (Throwable ignored) {
                         }
                     }
-                }
-                return null;
-            });
+                    return null;
+                });
+            }
         } catch (Throwable ignored) {
-        } finally {
-            stealthLaunched = false;
-            preLaunchActivity = null;
         }
+        stealthActivity = null;
+        try { sleep(250L); } catch (Throwable ignored) {}
+        cleanupVirtual();
+        stealthLaunched = false;
+        preLaunchActivity = null;
     }
 
     private static float scaleX(Context app) {
@@ -785,7 +1338,7 @@ public final class AutoSpotlightRunner {
 
     private static boolean tapBase(final float baseX, final float baseY) {
         Object r = ui(() -> {
-            Activity a = ModOverlay.getResumedActivity();
+            Activity a = activeStealthActivity();
             if (a == null || a.getWindow() == null) return Boolean.FALSE;
             DisplayMetrics dm = a.getResources().getDisplayMetrics();
             float x = baseX * (dm.widthPixels / BASE_W);
@@ -995,22 +1548,6 @@ public final class AutoSpotlightRunner {
             PowerManager.WakeLock lock = pm.newWakeLock(flags, tag);
             lock.setReferenceCounted(false);
             lock.acquire(8L * 60L * 1000L);
-            return lock;
-        } catch (Throwable t) {
-            return null;
-        }
-    }
-
-    @SuppressWarnings("deprecation")
-    private static PowerManager.WakeLock acquireScreenWake(Context app) {
-        try {
-            PowerManager pm = (PowerManager) app.getSystemService(Context.POWER_SERVICE);
-            if (pm == null || pm.isInteractive()) return null;
-            PowerManager.WakeLock lock = pm.newWakeLock(
-                    PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP | PowerManager.ON_AFTER_RELEASE,
-                    "SnapTweaks:AutoSpotlightScreen");
-            lock.setReferenceCounted(false);
-            lock.acquire(5L * 60L * 1000L);
             return lock;
         } catch (Throwable t) {
             return null;

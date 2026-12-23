@@ -206,6 +206,7 @@ public final class AutoSnapScheduler {
         Context app = context.getApplicationContext();
         cachedContext = app;
         Prefs.init(app);
+        Prefs.setBool(Prefs.AUTO_TEST_PENDING, false);
         if (!isEnabled()) {
             cancelNow(app);
             return;
@@ -257,6 +258,43 @@ public final class AutoSnapScheduler {
         arm(app, next);
     }
 
+    /**
+     * Called when an alarm run finishes. A real alarm advances the cadence; a test alarm or a
+     * deferred (unlock-replayed) run re-arms the stored future slot unchanged.
+     */
+    public static void finishRun(Context context) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        Prefs.init(app);
+        boolean deferred = Prefs.getBool(Prefs.AUTO_DEFERRED_RUN, false);
+        boolean testAlarm = Prefs.getBool(Prefs.AUTO_TEST_PENDING, false);
+        if (deferred) Prefs.setBool(Prefs.AUTO_DEFERRED_RUN, false);
+        if (deferred || testAlarm) {
+            Prefs.setBool(Prefs.AUTO_TEST_PENDING, false);
+            rearmStored(app);
+        } else {
+            scheduleAfterRun(app);
+        }
+    }
+
+    /** Re-arm the stored future slot (used after a deferred run so the cadence is not advanced twice). */
+    public static void rearmStored(Context context) {
+        if (context == null) return;
+        Context app = context.getApplicationContext();
+        cachedContext = app;
+        Prefs.init(app);
+        if (!isEnabled()) {
+            cancelNow(app);
+            return;
+        }
+        long stored = Prefs.getLong(Prefs.AUTO_NEXT_TRIGGER, 0L);
+        if (stored <= System.currentTimeMillis()) {
+            schedule(app);
+            return;
+        }
+        arm(app, stored);
+    }
+
     /** Re-arm the same broadcast alarm after a short cold-start wait (no cadence change). */
     public static void scheduleRetryIn(Context context, long delayMs) {
         if (context == null) return;
@@ -266,12 +304,13 @@ public final class AutoSnapScheduler {
         arm(app, System.currentTimeMillis() + Math.max(2000L, delayMs));
     }
 
-    /** Test helper: arm the real alarm receiver a few seconds from now (same PendingIntent). */
+    /** Test helper: arm the real alarm receiver a few seconds from now (same PendingIntent) without moving the cadence. */
     public static void scheduleTestIn(Context context, long delayMs) {
         if (context == null) return;
         Context app = context.getApplicationContext();
         cachedContext = app;
         Prefs.init(app);
+        Prefs.setBool(Prefs.AUTO_TEST_PENDING, true);
         arm(app, System.currentTimeMillis() + Math.max(1000L, delayMs));
     }
 
@@ -280,6 +319,8 @@ public final class AutoSnapScheduler {
     }
 
     private static void cancelNow(Context app) {
+        try { Prefs.setBool(Prefs.AUTO_TEST_PENDING, false); } catch (Throwable ignored) {
+        }
         try {
             AlarmManager am = (AlarmManager) app.getSystemService(Context.ALARM_SERVICE);
             if (am != null) am.cancel(pendingIntent(app));

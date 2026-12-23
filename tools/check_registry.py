@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """ChapChap registry inventory check.
 
-Reads registry-baseline.json (409 original keys parsed from the supplied appendix) and verifies
-the live Java registry sources:
-  - 409 unique keys: 153 switches (152 FeatureRegistry toggles + 1 stealth), 244 HiderRules,
+Reads registry-baseline.json (408 keys after dropping the upload-stalling media_quality switch)
+and verifies the live Java registry sources:
+  - 408 unique keys: 152 switches (151 FeatureRegistry toggles + 1 stealth), 244 HiderRules,
     12 choices with 65 option values.
   - No missing, duplicate, extra or invalid keys/choices.
   - Legacy keys keep_deleted / restore_deleted / deleted_marker / restore_db remain present.
-  - ChapChap BC proposal keys are reported separately and never added to the 409 total.
+  - ChapChap BC proposal keys are reported separately and never added to the 408 total.
 
 Exit code 1 on any failure. Writes REGISTRY_COVERAGE.md unless --no-report is given.
 """
@@ -139,8 +139,8 @@ def main():
     print(f"BASELINE entries={len(entries)} switches={counts['switch'] + counts['rule']} "
           f"(regular={counts['switch']}, rules={counts['rule']}) "
           f"choices={counts['choice']} options={option_count}")
-    if len(entries) != 409: fail(f"expected 409 entries, got {len(entries)}", errors)
-    if counts["switch"] != 153: fail(f"expected 153 regular switches (152 toggles + stealth), got {counts['switch']}", errors)
+    if len(entries) != 408: fail(f"expected 408 entries, got {len(entries)}", errors)
+    if counts["switch"] != 152: fail(f"expected 152 regular switches (151 toggles + stealth), got {counts['switch']}", errors)
     if counts["rule"] != 244: fail(f"expected 244 rules, got {counts['rule']}", errors)
     if counts["choice"] != 12: fail(f"expected 12 choices, got {counts['choice']}", errors)
     if option_count != 65: fail(f"expected 65 choice option values, got {option_count}", errors)
@@ -241,7 +241,7 @@ def main():
 
 
 def load_device_evidence():
-    """Merge recorded on-device UI sweep data for the 409 baseline keys.
+    """Merge recorded on-device UI sweep data for the 408 baseline keys.
 
     Fresh pass: snapchat-research/sweep_missing_progress.json (54 switches + 12 choices on dev86).
     Earlier recorded pass: snapchat-research/sweep_progress.json with sweep_features.json (343 keys,
@@ -306,7 +306,7 @@ def write_report(data, evidence=None):
         f"- Original baseline entries: **{len(entries)}** (authoritative for the total).",
         f"- Switches: **{sum(1 for e in entries if e['type'] != 'choice')}** = 153 regular (152 explicit `FeatureRegistry` toggles + 1 `stealth`) + 244 label rules (`HiderRules`).",
         f"- Choice settings: **{sum(1 for e in entries if e['type'] == 'choice')}** with **{sum(len(e.get('options') or []) for e in entries if e['type'] == 'choice')}** option values.",
-        "- Section 1 and Section 6A proposals are tracked separately in `CHAPCHAP_LEDGER.md` and are **not** added to the 409 total.",
+        "- Section 1 and Section 6A proposals are tracked separately in `CHAPCHAP_LEDGER.md` and are **not** added to the 408 total.",
         "- New ChapChap presentation preferences (separate from the 409): " + ", ".join(f"`{k}`" for k in BC_KEYS) + ".",
         "",
         "## Modes",
@@ -348,11 +348,11 @@ def write_report(data, evidence=None):
     ]
     for e in entries:
         if e["key"] in LEGACY_KEYS:
-            lines.append(f"| `{e['key']}` | {e['type']} | {e['default']} | {e['label']} | kept in 409 audit; BC01 inline presentation uses `bc_deleted_inline` and never revives withdrawn content through a legacy path |")
+            lines.append(f"| `{e['key']}` | {e['type']} | {e['default']} | {e['label']} | kept in 408 audit; BC01 inline presentation uses `bc_deleted_inline` and never revives withdrawn content through a legacy path |")
 
     lines += [
         "",
-        "## Full inventory (409 entries)",
+        "## Full inventory (408 entries)",
         "",
         "Status records registration plus recorded device UI coverage; `AUDIT` entries remain inventory-only and `PROTECT` entries remain reachable. "
         "The Evidence column distinguishes fresh dev86 sweeps from the earlier recorded 2026-12-16 device sweep; no summary claim is substituted for a row result.",

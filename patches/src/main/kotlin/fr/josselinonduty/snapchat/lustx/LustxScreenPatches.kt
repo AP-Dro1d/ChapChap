@@ -54,7 +54,7 @@ private fun clearSecureBit(method: MutableMethod, invokeIndex: Int, reg: Int) {
  */
 val lustxAllowScreenshotsPatch = snapBytecodePatch(
     name = "Allow screenshots",
-    description = "Lustx port: clears FLAG_SECURE from Window.addFlags/setFlags calls so Snapchat windows allow screenshots.",
+    description = "Safe: Lustx port: clears FLAG_SECURE from Window.addFlags/setFlags calls so Snapchat windows allow screenshots.",
     default = false,
 ) {
     execute {
@@ -109,7 +109,7 @@ private fun forceFalse(method: MutableMethod, invokeIndex: Int, reg: Int) {
 /** Lustx "Allow screen recording": clears SurfaceView.setSecure(true). */
 val lustxAllowScreenRecordingPatch = snapBytecodePatch(
     name = "Allow screen recording",
-    description = "Lustx port: clears SurfaceView.setSecure so Snapchat surfaces can be captured by screen recorders.",
+    description = "Safe: Lustx port: clears SurfaceView.setSecure so Snapchat surfaces can be captured by screen recorders.",
     default = false,
 ) {
     dependsOn(lustxAllowScreenshotsPatch)
@@ -158,7 +158,7 @@ private val TEXT_SELECTION_METHODS = setOf("setTextIsSelectable", "setLongClicka
 /** Lustx "Allow text selection": forces setTextIsSelectable(true) / setLongClickable(true). */
 val lustxAllowTextSelectionPatch = snapBytecodePatch(
     name = "Allow text selection",
-    description = "Lustx port: forces setTextIsSelectable/setLongClickable true so more text can be selected and copied.",
+    description = "Safe: Lustx port: forces setTextIsSelectable/setLongClickable true so more text can be selected and copied.",
     default = false,
 ) {
     execute {
@@ -200,7 +200,7 @@ val lustxAllowTextSelectionPatch = snapBytecodePatch(
 /** Lustx "Bypass screenshot detection": early-returns ContentObserver/FileObserver callbacks. */
 val lustxBypassScreenshotDetectionPatch = snapBytecodePatch(
     name = "Bypass screenshot detection",
-    description = "Lustx port: blocks MediaStore ContentObserver and FileObserver screenshot detection callbacks.",
+    description = "Safe: Lustx port: blocks MediaStore ContentObserver and FileObserver screenshot detection callbacks.",
     default = false,
 ) {
     val blockContentObservers by booleanOption(

@@ -44,14 +44,18 @@ public final class ProfileRowsProvider {
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setGravity(Gravity.CENTER_VERTICAL);
         root.setPadding(BC.dp(c, 20f), BC.dp(c, 12f), BC.dp(c, 20f), BC.dp(c, 12f));
-        root.setBackgroundColor(BC.bg());
+        // RecyclerView defaults unmeasured items to WRAP_CONTENT; pin MATCH_PARENT so the row spans
+        // the full profile width on phones and tablets alike.
+        root.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         root.setMinimumHeight(BC.dp(c, 64f));
-        root.setTag(index);
+        // Prefix-tagged so BioTools and other text scanners ignore injected ChapChap rows.
+        root.setTag("snaptweaks_profile_row_" + index);
 
         if (index == 4) {
-            TextView title = BC.text(c, TITLES[index], 15.5f, BC.text(), true);
+            TextView title = BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true);
             root.addView(title, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            View open = NativeUi.button(c, "Open", false, true, () -> openPanel(c));
+            View open = NativeUi.button(c, Loc.t("Open"), false, true, () -> openPanel(c));
             root.addView(open, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), BC.dp(c, 8f), 0, 0, 0));
             root.setClickable(true);
             root.setBackground(BC.pressable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT), BC.alpha(0xFFFFFFFF, 0.08f)));
@@ -62,8 +66,8 @@ public final class ProfileRowsProvider {
         if (index == 5) {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+            col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
             sub.setTag(TAG_SUB);
             sub.setPadding(0, BC.dp(c, 2f), 0, 0);
             sub.setSingleLine(true);
@@ -73,7 +77,7 @@ public final class ProfileRowsProvider {
             root.setClickable(true);
             root.setFocusable(true);
             root.setBackground(BC.pressable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT), BC.alpha(0xFFFFFFFF, 0.08f)));
-            View edit = NativeUi.button(c, "Edit", false, true, () -> editNote(c));
+            View edit = NativeUi.button(c, Loc.t("Edit"), false, true, () -> editNote(c));
             root.addView(edit, BC.margins(BC.lp(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT), BC.dp(c, 8f), 0, 0, 0));
             root.setOnClickListener(v -> editNote(c));
             return root;
@@ -82,8 +86,8 @@ public final class ProfileRowsProvider {
         if (index >= 8) {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+            col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
             sub.setTag(TAG_SUB);
             sub.setPadding(0, BC.dp(c, 2f), 0, 0);
             sub.setSingleLine(true);
@@ -95,15 +99,15 @@ public final class ProfileRowsProvider {
             root.setBackground(BC.pressable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT), BC.alpha(0xFFFFFFFF, 0.08f)));
             final boolean selectable = index == 9;
             root.setOnClickListener(v -> openBio(c, selectable));
-            root.setVisibility(View.GONE);
+            setRowShown(root, false);
             return root;
         }
 
         if (index >= 6) {
             LinearLayout col = new LinearLayout(c);
             col.setOrientation(LinearLayout.VERTICAL);
-            col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-            TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+            col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
             sub.setTag(TAG_SUB);
             sub.setPadding(0, BC.dp(c, 2f), 0, 0);
             sub.setSingleLine(true);
@@ -119,8 +123,8 @@ public final class ProfileRowsProvider {
 
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(BC.text(c, TITLES[index], 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        TextView sub = BC.text(c, SUBS[index], 12.5f, BC.dim(), false);
+        col.addView(BC.text(c, Loc.t(TITLES[index]), 15.5f, BC.text(), true), BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView sub = BC.text(c, Loc.t(SUBS[index]), 12.5f, BC.dim(), false);
         sub.setPadding(0, BC.dp(c, 2f), 0, 0);
         col.addView(sub, BC.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         root.addView(col, BC.lp(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -172,6 +176,19 @@ public final class ProfileRowsProvider {
         } catch (Throwable ignored) {}
     }
 
+    /** Shows/hides a fixed adapter item; a GONE view still reserves measured height in some RecyclerViews. */
+    private static void setRowShown(View root, boolean shown) {
+        if (root == null) return;
+        root.setVisibility(shown ? View.VISIBLE : View.GONE);
+        ViewGroup.LayoutParams lp = root.getLayoutParams();
+        if (lp == null) {
+            lp = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+        lp.height = shown ? ViewGroup.LayoutParams.WRAP_CONTENT : 0;
+        root.setLayoutParams(lp);
+    }
+
     public static void bindRowView(View root, int index) {
         if (root == null || index < 0 || index >= ROW_COUNT) return;
         if (index == 4) return;
@@ -185,9 +202,9 @@ public final class ProfileRowsProvider {
                 if (a != null) bio = fr.josselinonduty.snapchat.tools.BioTools.findBioText(a);
             } catch (Throwable ignored) {}
             if (bio.isEmpty()) {
-                root.setVisibility(View.GONE);
+                setRowShown(root, false);
             } else {
-                root.setVisibility(View.VISIBLE);
+                setRowShown(root, true);
                 String preview = bio.replace('\n', ' ');
                 sub.setText(preview.length() > 90 ? preview.substring(0, 90) + Loc.t("\u2026") : preview);
             }
@@ -206,7 +223,7 @@ public final class ProfileRowsProvider {
             if (index == 5) {
                 String note = FriendNotesDialog.noteFor(conv, name);
                 boolean enabled = Prefs.getBool(Prefs.FRIEND_NOTES, false);
-                sub.setText(!enabled ? (note.isEmpty() ? SUBS[index] : "Hidden while Friend notes is off") : (note.isEmpty() ? SUBS[index] : note));
+                sub.setText(!enabled ? (note.isEmpty() ? Loc.t(SUBS[index]) : Loc.t("Hidden while Friend notes is off")) : (note.isEmpty() ? Loc.t(SUBS[index]) : note));
                 return;
             }
             String nick = FriendExtras.nicknameFor(conv, name);
@@ -214,14 +231,18 @@ public final class ProfileRowsProvider {
             String tsum = FriendExtras.localTimeSummary(tz, System.currentTimeMillis());
             if (index == 6) {
                 String line = FriendExtras.compactCard(nick, "", tsum);
-                sub.setText(line.isEmpty() ? SUBS[index] : line);
-                root.setVisibility(View.VISIBLE);
+                sub.setText(line.isEmpty() ? Loc.t(SUBS[index]) : line);
+                setRowShown(root, true);
             } else {
                 boolean enabled = Prefs.getBool(Prefs.FRIEND_NOTES, false);
                 String note = enabled ? FriendNotesDialog.noteFor(conv, name) : "";
                 String card = FriendExtras.compactCard(nick, note, tsum);
-                if (card.isEmpty()) root.setVisibility(View.GONE);
-                else { root.setVisibility(View.VISIBLE); sub.setText(card); }
+                if (card.isEmpty()) {
+                    setRowShown(root, false);
+                } else {
+                    setRowShown(root, true);
+                    sub.setText(card);
+                }
             }
             return;
         }

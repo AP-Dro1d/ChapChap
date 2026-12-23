@@ -63,8 +63,8 @@ private fun hookCtorEnd(classDescriptor: String, invokeInstruction: String) {
 }
 
 val fakeSnapScorePatch = patch(
-    name = "Fake Snapscore",
-    description = "hollowify port: visually replaces the Snapscore number shown on your own profile and " +
+    name = "Fake Snapscore hooks",
+    description = "Client-only: hollowify port: visually replaces the Snapscore number shown on your own profile and " +
         "in the 'Your Snapscore' pill dialog with a custom value (Tools → Snapscore → Fake Snapscore). " +
         "Display-only and local to this device: your real Snapscore is stored server-side and is not " +
         "changed, other people still see your real score. Runtime switch: Fake Snapscore.",

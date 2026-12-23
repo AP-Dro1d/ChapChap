@@ -13,8 +13,9 @@ import fr.josselinonduty.snapchat.snapTweaksCorePatch
 //  * Native Cronet: libclient.so reads the Djinni record fields "mCertPins" and
 //    "mDisableSslCertValidationForTesting" through JNI (field-name strings are present in the
 //    .so). CronetConfig.<init>(String, CertPins, String, long, boolean, boolean, boolean, Double)
-//    stores p2 -> mCertPins and p7 -> mDisableSslCertValidationForTesting. Nulling the pins and
-//    flipping the built-in test flag disables pinning and CA verification in the native stack.
+//    stores p2 -> mCertPins and p7 -> mDisableSslCertValidationForTesting. Nulling p2 removes the
+//    pins while system-CA validation keeps running. Do NOT force p7=true: on 14.37.0.56 that
+//    makes every Spotlight/media upload stall at 0% (posts never finish uploading).
 //  * Java OkHttp: Lfub is OkHttp's CertificatePinner; a(String, Function0) checks the peer chain
 //    against the pins parsed by Lox11 from the pin map. Making it a no-op disables Java pinning.
 //  * Platform TLS: the manifest's network-security-config (resource 0x7f16008e -> res/8GD.xml)
@@ -57,23 +58,24 @@ private val NETWORK_SECURITY_CONFIGS = listOf(
 
 val disableSslPinningPatch = patch(
     name = "Disable SSL pinning",
-    description = "Disables Snapchat's certificate pinning so a user-installed proxy CA (mitmproxy, " +
-        "Burp, HTTP Toolkit) can decrypt traffic: native Cronet gets no CertPins and the built-in " +
-        "'disable SSL cert validation for testing' flag, OkHttp CertificatePinner.check becomes a " +
-        "no-op, and network_security_config trusts user certificates in base-config.",
+    description = "Safe: Disables Snapchat's certificate pinning so a user-installed proxy CA (mitmproxy, " +
+        "Burp, HTTP Toolkit) can decrypt traffic: native Cronet gets no CertPins while certificate " +
+        "validation stays enabled (forcing Cronet's 'disable SSL cert validation for testing' flag " +
+        "stalls Spotlight/media uploads), OkHttp CertificatePinner.check becomes a no-op, and " +
+        "network_security_config trusts user certificates in base-config.",
     default = true,
 ) {
     compatibleWith(SNAPCHAT)
     dependsOn(snapTweaksCorePatch)
 
     execute {
-        // 1. Native Cronet config: mCertPins = null, mDisableSslCertValidationForTesting = true.
-        //    The constructor has no local registers (p0..p9); p2/p7 are parameter registers.
+        // 1. Native Cronet config: mCertPins = null only. Leave p7 (mDisableSslCertValidationForTesting)
+        //    as shipped; forcing it true stalls Spotlight/media uploads at 0% on 14.37.0.56.
+        //    The constructor has no local registers; p2 is a parameter register.
         CronetConfigCtorFingerprint.method.addInstructions(
             0,
             """
                 const/4 p2, 0x0
-                const/4 p7, 0x1
             """,
         )
 

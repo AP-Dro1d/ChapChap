@@ -116,7 +116,7 @@ object ExitConversationFingerprint : Fingerprint(
  */
 val privacyControlsPatch = patch(
     name = "Privacy controls",
-    description = "Ghost receipts, ghost typing, ghost capture and ghost presence: runtime switches " +
+    description = "Account risk: Ghost receipts, ghost typing, ghost capture and ghost presence: runtime switches " +
         "(default off) that drop outgoing opened/read/viewed receipts, save/unsave/screenshot/" +
         "screen-record/replay alerts, typing indicators, chat enter/exit presence signals and " +
         "Android screenshot/screen-recording detection callbacks before Snapchat sends them.",

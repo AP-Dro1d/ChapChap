@@ -111,6 +111,9 @@ public final class Prefs {
     public static final String AUTO_PENDING_UI_RUN = "auto_pending_ui_run";
     public static final String AUTO_PENDING_UI_TIME = "auto_pending_ui_time";
     public static final String AUTO_COLD_RETRIES = "auto_cold_retries";
+    public static final String AUTO_DEFERRED_PENDING = "auto_deferred_pending";
+    public static final String AUTO_DEFERRED_RUN = "auto_deferred_run";
+    public static final String AUTO_TEST_PENDING = "auto_test_pending";
     public static final String AUTO_LAST_TIME = "auto_last_time";
     public static final String AUTO_LAST_STATUS = "auto_last_status";
 
@@ -218,7 +221,6 @@ public final class Prefs {
     public static final String PLUS_FEATURES = "plus_features";
     public static final String STREAK_ALERT = "streak_alert";
     public static final String SEND_OVERRIDE = "send_override";
-    public static final String MEDIA_UPLOAD_QUALITY = "media_upload_quality";
     public static final String PREVENT_SCROLL = "prevent_message_list_scroll";
     public static final String SUGGESTIONS_REFRESH = "refresh_friend_suggestions";
     public static final String DISABLE_CONFIRM_DIALOGS = "disable_confirmation_dialogs";
@@ -380,6 +382,7 @@ public final class Prefs {
 
     private static final String OPTION_META_PREFIX = "fr.josselinonduty.snapchat.opt.";
     private static final Map<String, Object> PATCH_DEFAULTS = new HashMap<>();
+    private static final Map<String, String> PATCH_TEXT_DEFAULTS = new HashMap<>();
     private static SharedPreferences prefs;
     private static final List<Listener> listeners = new CopyOnWriteArrayList<>();
 
@@ -404,6 +407,7 @@ public final class Prefs {
                 if (key == null || !key.startsWith(OPTION_META_PREFIX)) continue;
                 Object raw = meta.get(key);
                 String prefKey = key.substring(OPTION_META_PREFIX.length());
+                if (raw != null) PATCH_TEXT_DEFAULTS.put(prefKey, String.valueOf(raw));
                 if (raw instanceof Boolean) {
                     PATCH_DEFAULTS.put(prefKey, raw);
                 } else if (raw instanceof Number) {
@@ -416,6 +420,10 @@ public final class Prefs {
                         try {
                             PATCH_DEFAULTS.put(prefKey, Integer.parseInt(s));
                         } catch (NumberFormatException ignored) {
+                            try {
+                                PATCH_DEFAULTS.put(prefKey, Float.parseFloat(s));
+                            } catch (NumberFormatException ignoredFloat) {
+                            }
                             // Choice labels can be written verbatim by some patch runners.
                             if (APP_LANGUAGE.equals(prefKey)) {
                                 if ("Türkçe".equalsIgnoreCase(s) || "Turkish".equalsIgnoreCase(s) || "tr".equalsIgnoreCase(s)) {
@@ -595,7 +603,9 @@ public final class Prefs {
 
     public static float getFloat(String key, float def) {
         try {
-            return p().getFloat(key, def);
+            if (p().contains(key)) return p().getFloat(key, def);
+            Object patchDefault = PATCH_DEFAULTS.get(key);
+            return patchDefault instanceof Number ? ((Number) patchDefault).floatValue() : def;
         } catch (Throwable t) {
             return def;
         }
@@ -608,8 +618,12 @@ public final class Prefs {
 
     public static String getString(String key, String def) {
         try {
-            String value = p().getString(key, def);
-            return value == null ? def : value;
+            if (p().contains(key)) {
+                String value = p().getString(key, def);
+                return value == null ? def : value;
+            }
+            String patchDefault = PATCH_TEXT_DEFAULTS.get(key);
+            return patchDefault != null ? patchDefault : def;
         } catch (Throwable t) {
             return def;
         }
@@ -811,7 +825,7 @@ public final class Prefs {
                 AUTO_SPOTLIGHT_LAST_TITLE, AUTO_SPOTLIGHT_LAST_DESC, AUTO_SPOTLIGHT_LAST_ID, AUTO_SPOTLIGHT_COUNT,
                 AUTO_SPOTLIGHT_TOPICS, AUTO_SPOTLIGHT_INCLUDE_KEYWORDS, AUTO_SPOTLIGHT_EXCLUDE_KEYWORDS,
                 AUTO_SPOTLIGHT_AVOID_THIRST_TRAPS,
-                PLUS_FEATURES, STREAK_ALERT, SEND_OVERRIDE, MEDIA_UPLOAD_QUALITY, PREVENT_SCROLL,
+                PLUS_FEATURES, STREAK_ALERT, SEND_OVERRIDE, PREVENT_SCROLL,
                 SUGGESTIONS_REFRESH, DISABLE_CONFIRM_DIALOGS, HIDE_FRIEND_FEED, HIDDEN_CHAT_NAMES,
                 HIDE_STRUCTURAL_UI, AUTO_REPLY, AUTO_REPLY_TEXT, AUTO_REPLY_COOLDOWN, AUTO_READ, AUTO_OPEN_SNAPS,
                 AUTO_DELETE_SENT, AUTO_DELETE_DELAY_SEC, BETTER_TRANSCRIPT, TRANSCRIPT_LANGUAGE,

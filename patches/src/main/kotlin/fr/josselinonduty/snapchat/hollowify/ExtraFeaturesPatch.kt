@@ -32,7 +32,7 @@ private const val HOOKS = "Lfr/josselinonduty/snapchat/Hooks;"
  */
 val extraFeaturesPatch = patch(
     name = "Extra features",
-    description = "Extra runtime-gated tweaks: disable Custom Tabs, GMS dialogs, Memories Snap feed, " +
+    description = "Safe: Extra runtime-gated tweaks: disable Custom Tabs, GMS dialogs, Memories Snap feed, " +
         "Telecom registration, forced keyboard, replay-in-feed and forced volume controls; hide active music; " +
         "Meo passcode bypass; video length bypass; infinite story boost; no friend score delay; block outgoing sends.",
     default = true,
@@ -455,31 +455,6 @@ val extraFeaturesPatch = patch(
                 """.trimIndent(),
             )
         }
-
-        // ---------------------------------------------------------------------------------------
-        // Media upload quality override: force LEVEL_MAX on the quality clamp method.
-        // 14.33.1.0: m8a0.c(zi31,i8a0)i8a0; 14.37.0.56: qha0.c / tw70.c(ti51,mha0)mha0.
-        // ---------------------------------------------------------------------------------------
-        fun hookQualityClamp(type: String, enumType: String) {
-            val cls = mutableClassDefBy(type)
-            val target = cls.methods.firstOrNull {
-                it.name == "c" && it.parameterTypes.size == 2 && it.returnType == enumType && it.implementation != null
-            } ?: return
-            target.addInstructions(
-                0,
-                """
-                    invoke-static {}, $HOOKS->forceMaxUploadQuality()Z
-                    move-result v0
-                    if-eqz v0, :snaptweaks_quality_cont
-                    sget-object p2, $enumType->LEVEL_MAX:$enumType
-                    :snaptweaks_quality_cont
-                    nop
-                """.trimIndent(),
-            )
-        }
-        step("upload_quality_14.33") { hookQualityClamp("Lm8a0;", "Li8a0;") }
-        step("upload_quality_14.37_a") { hookQualityClamp("Lqha0;", "Lmha0;") }
-        step("upload_quality_14.37_b") { hookQualityClamp("Ltw70;", "Lmha0;") }
 
         // ---------------------------------------------------------------------------------------
         // Prevent message list auto-scroll: clear FoldingLayoutManager.L before scroll block.

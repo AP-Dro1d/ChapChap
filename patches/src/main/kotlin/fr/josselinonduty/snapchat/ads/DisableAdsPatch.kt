@@ -57,7 +57,7 @@ object ChatFeedAdRequestFingerprint : Fingerprint(
 
 val disableAdsPatch = patch(
     name = "Disable ads",
-    description = "Blocks Stories/Spotlight/Chat feed ad insertion and removes the advertising ID " +
+    description = "Safe: Blocks Stories/Spotlight/Chat feed ad insertion and removes the advertising ID " +
         "permissions (runtime switch: SnapTweaks → Home → Remove ads). Also hosts the Blizzard " +
         "upload short-circuit, which is driven by its own 'Block analytics uploads' switch.",
     default = true,
