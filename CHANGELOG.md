@@ -1,3 +1,9 @@
+## [1.1.1-dev.2](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.1-dev.1...v1.1.1-dev.2) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **patches:** add cloned-apps note to disclaimer dialog message ([6a8ed0b](https://github.com/AP-Dro1d/ChapChap/commit/6a8ed0b949e5f68bc6c26d75330f3328c80b4d25))
+
 ## [1.1.1-dev.1](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0...v1.1.1-dev.1) (2026-12-23)
 
 ### 🐛 Bug Fixes
