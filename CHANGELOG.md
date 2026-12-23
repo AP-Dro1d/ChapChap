@@ -1,3 +1,9 @@
+## [1.1.0-dev.6](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-23)
+
+### ✨ New Features
+
+* **patches:** Bettercord-style 206-patch set and Spotlight upload fixes ([6f2871a](https://github.com/AP-Dro1d/ChapChap/commit/6f2871ab3630d01ba822df32c6aaf70f945c36b8))
+
 ## [1.1.0-dev.5](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-22)
 
 ### 🐛 Bug Fixes
