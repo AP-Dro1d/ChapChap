@@ -1,3 +1,9 @@
+## [1.1.0-dev.7](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.6...v1.1.0-dev.7) (2026-12-23)
+
+### 🐛 Bug Fixes
+
+* **patches:** Auto Snap / Auto Snap Streak sending and scheduling on 14.37 ([0ddd74d](https://github.com/AP-Dro1d/ChapChap/commit/0ddd74d671691d10b1d3ec7a45ebf88181a1b9d6))
+
 ## [1.1.0-dev.6](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-23)
 
 ### ✨ New Features
