@@ -1,8 +1,8 @@
 {
-  "created_at": "2026-12-22T20:15:58",
-  "description": "## [1.1.0-dev.5](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.4...v1.1.0-dev.5) (2026-12-22)\n\n### 🐛 Bug Fixes\n\n* **ui:** brand boot alias icons, fix Story toggle detector and Auto Spotlight guards ([aca4544](https://github.com/AP-Dro1d/ChapChap/commit/aca45441e3fd5b41ad2f44e7c33c8fe021d8f395))",
-  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.0-dev.5/patches-1.1.0-dev.5.mpp",
+  "created_at": "2026-12-23T00:10:12",
+  "description": "## [1.1.0-dev.6](https://github.com/AP-Dro1d/ChapChap/compare/v1.1.0-dev.5...v1.1.0-dev.6) (2026-12-23)\n\n### ✨ New Features\n\n* **patches:** Bettercord-style 206-patch set and Spotlight upload fixes ([6f2871a](https://github.com/AP-Dro1d/ChapChap/commit/6f2871ab3630d01ba822df32c6aaf70f945c36b8))",
+  "download_url": "https://github.com/AP-Dro1d/ChapChap/releases/download/v1.1.0-dev.6/patches-1.1.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "1.1.0-dev.5",
+  "version": "1.1.0-dev.6",
   "public_key": "BijiKrJ9LgDXwuQ+5WtnG8BFgmU2h2uYVhV3si5mrJg="
 }
