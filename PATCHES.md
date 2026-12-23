@@ -1,4 +1,4 @@
-# ChapChap Patches (`v1.1.1-dev.2`)
+# ChapChap Patches (`v1.1.1`)
 
 Total patches: **206** — target app: `com.snapchat.android` (Snapchat Android `14.37.0.56`, `14.33.1.0`). Options: **76**.
 
