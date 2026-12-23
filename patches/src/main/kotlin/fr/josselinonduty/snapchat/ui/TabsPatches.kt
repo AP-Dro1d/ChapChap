@@ -139,7 +139,7 @@ private fun hideTabs(mask: Int) = TabListFingerprint.method.prepend(
 
 val removeMapTabPatch = snapBytecodePatch(
     name = "Remove Map tab",
-    description = "Always removes the Map tab (static variant; the SnapTweaks menu toggle is runtime).",
+    description = "Safe: Always removes the Map tab (static variant; the SnapTweaks menu toggle is runtime).",
     default = false,
 ) {
     dependsOn(tabListHookPatch)
@@ -148,7 +148,7 @@ val removeMapTabPatch = snapBytecodePatch(
 
 val removeStoriesTabPatch = snapBytecodePatch(
     name = "Remove Stories tab",
-    description = "Always removes the Stories tab (static variant; the SnapTweaks menu toggle is runtime).",
+    description = "Safe: Always removes the Stories tab (static variant; the SnapTweaks menu toggle is runtime).",
     default = false,
 ) {
     dependsOn(tabListHookPatch)
@@ -157,7 +157,7 @@ val removeStoriesTabPatch = snapBytecodePatch(
 
 val removeSpotlightTabPatch = snapBytecodePatch(
     name = "Remove Spotlight tab",
-    description = "Always removes the Spotlight tab (static variant; the SnapTweaks menu toggle is runtime).",
+    description = "Safe: Always removes the Spotlight tab (static variant; the SnapTweaks menu toggle is runtime).",
     default = false,
 ) {
     dependsOn(tabListHookPatch)

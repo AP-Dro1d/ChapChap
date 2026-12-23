@@ -3,9 +3,9 @@
 Generates the patches section of README.md from patches-list.json
 and injects it between <!-- PATCHES_START --> / <!-- PATCHES_END --> markers.
 
-The README section is a compact one-row-per-app index table. The full
-per-patch details are written to PATCHES.md, where each app gets its own
-`## App (package)` heading so anchors are unique and deep links work.
+The README section is a compact one-row-per-app index table. PATCHES.md is
+a Bettercord-style single table: version + totals, risk legend and one row
+per patch with Risk, Default and Description (option summaries inline).
 
 python3 generate_patches_readme.py <owner/repo> <branch> [patches-list.json] [README.md] [PATCHES.md]
 """
@@ -428,56 +428,70 @@ def icon_lines(package_name):
     return [icon, ""] if icon else []
 
 
-def build_patches_doc():
-    """Build the full PATCHES.md reference with one section per app."""
-    sections = [
-        "# Patches",
-        "",
-        f"> Generated from `patches-list.json` — **v{ver}** (`{branch}`) · "
-        f"{totals_label()} · "
-        f"back to [README](README.md)",
-        "",
-        "---",
-        "",
-    ]
+def option_summary(option):
+    """One concise per-option fragment for the Bettercord-style PATCHES.md table."""
+    title = clean_description(str(option.get("title") or option.get("key") or ""))
+    values = option.get("values")
+    default = option.get("default")
+    if isinstance(values, dict) and values:
+        choices = [clean_description(str(v)) for v in values.keys()]
+        return f"{title}: " + " / ".join(choices)
+    if isinstance(default, bool):
+        return f"{title} (on/off)"
+    return f"{title} (text)"
 
+
+def options_summary(options):
+    parts = [option_summary(o) for o in options or [] if (o.get("title") or o.get("key"))]
+    return ("Options: " + "; ".join(parts) + ".") if parts else ""
+
+
+def build_patches_doc():
+    """Build a Bettercord-style PATCHES.md: version, totals, risk legend and one 4-column table."""
+    patches = data["patches"]
+    package_name = ""
+    versions = []
     for entry in sorted_packages:
         package_name = entry["package"]
-        patches = list(entry["patches"].values())
-        sections.append(f"## {entry['name']} ({package_name})")
-        sections.append("")
-        sections.extend(icon_lines(package_name))
-
-        versions = versions_line(entry["targets"])
-        if versions:
-            sections.append(versions)
-            sections.append("")
-
-        sections.append(patches_table(patches))
-        sections.append("")
-        reference = options_reference(patches)
-        if reference:
-            sections.append("### Patch options")
-            sections.append("")
-            sections.append(reference)
-            sections.append("")
-        sections.append("---")
-        sections.append("")
-
-    if universal:
-        sections.append("## Universal")
-        sections.append("")
-        sections.extend(icon_lines(""))
-        sections.append(patches_table(list(universal.values())))
-        sections.append("")
-        reference = options_reference(list(universal.values()))
-        if reference:
-            sections.append("### Patch options")
-            sections.append("")
-            sections.append(reference)
-            sections.append("")
-
-    return "\n".join(sections).rstrip() + "\n"
+        for t in entry["targets"]:
+            v = t.get("version")
+            if v and v not in versions:
+                versions.append(v)
+        if package_name:
+            break
+    target_versions = ", ".join(f"`{v}`" for v in versions)
+    target = f"`{package_name}`" + (f" (Snapchat Android {target_versions})" if target_versions else "")
+    lines = [
+        f"# ChapChap Patches (`v{ver}`)",
+        "",
+        f"Total patches: **{len(patches)}** \u2014 target app: {target}. Options: **{total_options}**.",
+        "",
+        "> Risk legend: **Safe** (local UI/QoL/privacy/tools), **Client-Only** (visible only on "
+        "your device or local unlock), **Account Risk** (spoofs client state, changes outgoing "
+        "requests, or touches sensitive API actions; review before enabling).",
+        "",
+        "| Patch | Risk | Default | Description |",
+        "| --- | --- | --- | --- |",
+    ]
+    for patch in patches:
+        name = str(patch.get("name", "")).replace("|", "\\|")
+        desc = clean_description(patch.get("description") or "")
+        low = desc.lower()
+        if low.startswith("account risk:"):
+            risk = "Account Risk"
+        elif low.startswith("client-only:"):
+            risk = "Client-Only"
+        else:
+            risk = "Safe"
+        default = "On" if patch.get("default", True) else "Off"
+        summary = options_summary(patch.get("options") or [])
+        if summary:
+            if desc and desc[-1] not in ".!?":
+                desc += "."
+            desc = (desc + " " + summary).strip()
+        lines.append(f"| `{name}` | {risk} | {default} | {desc.replace('|', chr(92) + '|')} |")
+    lines.append("")
+    return "\n".join(lines)
 
 
 # Build and inject.

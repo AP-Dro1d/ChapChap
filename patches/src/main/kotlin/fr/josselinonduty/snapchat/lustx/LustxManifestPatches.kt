@@ -27,7 +27,7 @@ private fun hasLauncherCategory(activity: Element): Boolean = childrenOf(activit
 /** Lustx "Rename app label": sets a literal launcher name for Snapchat. */
 val lustxRenameAppLabelPatch = snapResourcePatch(
     name = "Rename app label",
-    description = "Lustx port: sets a literal launcher name for Snapchat instead of the default app label.",
+    description = "Safe: Lustx port: sets a literal launcher name for Snapchat instead of the default app label.",
     default = false,
 ) {
     val labelOption by stringOption(
@@ -58,7 +58,7 @@ val lustxRenameAppLabelPatch = snapResourcePatch(
 /** Lustx "Hide app icon": removes LAUNCHER category from all activities/aliases. */
 val lustxHideAppIconPatch = snapResourcePatch(
     name = "Hide app icon",
-    description = "Lustx port: hides Snapchat from the launcher by replacing LAUNCHER categories with DEFAULT.",
+    description = "Safe: Lustx port: hides Snapchat from the launcher by replacing LAUNCHER categories with DEFAULT.",
     default = false,
 ) {
     execute {
@@ -81,7 +81,7 @@ private fun permissionNames(vararg names: String): List<String> = names.map { "a
 /** Lustx "Strip sensitive permissions": removes selected permission classes from AndroidManifest. */
 val lustxStripSensitivePermissionsPatch = snapResourcePatch(
     name = "Strip sensitive permissions",
-    description = "Lustx port: removes selected sensitive permissions from Snapchat's manifest (opt-in categories).",
+    description = "Safe: Lustx port: removes selected sensitive permissions from Snapchat's manifest (opt-in categories).",
     default = false,
 ) {
     val location by booleanOption("location", true, title = "Location")

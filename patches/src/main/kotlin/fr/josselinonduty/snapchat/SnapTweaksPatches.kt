@@ -30,7 +30,7 @@ private const val TRAVEL_SCHEDULE_ACTION = "fr.josselinonduty.snapchat.action.TR
 
 val snapTweaksCorePatch = patch(
     name = "SnapTweaks Menu",
-    description = "Adds the SnapTweaks glass control panel with runtime switches, appearance/SnapGlass " +
+    description = "Safe: Adds the SnapTweaks glass control panel with runtime switches, appearance/SnapGlass " +
         "settings, Fake Traveler, Ghost receipts, SnapVault browser, Auto-Snap scheduler hooks and web " +
         "tools. Opens in-app from the gear injected next to Snapchat's header search icon (hollowify-style, " +
         "no launcher icon, no floating overlay).",
@@ -663,8 +663,8 @@ val snapTweaksCorePatch = patch(
  * user still has to flip "Auto-save received media" in the menu.
  */
 val mediaVaultPatch = resourcePatch(
-    name = "SnapVault auto-save",
-    description = "Enables SnapVault: watches Snapchat's cache for newly written photos/videos and copies " +
+    name = "SnapVault auto-save hooks",
+    description = "Safe: Enables SnapVault: watches Snapchat's cache for newly written photos/videos and copies " +
         "them to Pictures/Movies â†’ SnapVault through MediaStore (toggle in SnapTweaks â†’ Home).",
     default = true,
 ) {
@@ -681,7 +681,7 @@ val mediaVaultPatch = resourcePatch(
  */
 val fakeTravelerPatch = resourcePatch(
     name = "Fake Traveler",
-    description = "Non-root mock GPS with a Snap Map globe button (Teleport, Routes, Schedules, Instant reset), " +
+    description = "Account risk: Non-root mock GPS with a Snap Map globe button (Teleport, Routes, Schedules, Instant reset), " +
         "place/coordinate search, saved places, OSRM road routes, accuracy control and auto-resume after reboot. " +
         "Adds ACCESS_MOCK_LOCATION; select Snapchat (or Snapchat Clone) under Developer options â†’ Select " +
         "mock location app, then open SnapTweaks â†’ Travel. Conflicts with Disable location.",
@@ -710,7 +710,7 @@ val fakeTravelerPatch = resourcePatch(
  */
 val gmsSupportPatch = resourcePatch(
     name = "GMS support",
-    description = "Keeps Google Play services intact and adds the com.google.android.gms package query " +
+    description = "Safe: Keeps Google Play services intact and adds the com.google.android.gms package query " +
         "(Android 11+ visibility). Works together with the signature spoof for GMS-backed login and APIs.",
     default = true,
 ) {

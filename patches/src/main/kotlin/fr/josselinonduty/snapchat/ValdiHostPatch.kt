@@ -13,7 +13,7 @@ import java.util.Base64
  */
 val chapchapValdiHostPatch = resourcePatch(
     "ChapChap Valdi host routing",
-    "Adds the compiled ChapChap Valdi module asset for in-host Valdi subscreen navigation",
+    "Safe: Adds the compiled ChapChap Valdi module asset for in-host Valdi subscreen navigation",
     true,
 ) {
     compatibleWith(SNAPCHAT)

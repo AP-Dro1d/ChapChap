@@ -58,6 +58,7 @@ public final class MediaVault {
 
     private static ScheduledExecutorService executor;
     private static volatile boolean running;
+    private static volatile boolean autoSaveSuspended;
     private static Context appContext;
     private static final Map<String, Long> seen = new HashMap<>();
     private static final Set<String> handled = new HashSet<>();
@@ -77,6 +78,13 @@ public final class MediaVault {
             if (Prefs.AUTO_SAVE_MEDIA.equals(key)) sync();
         });
         sync();
+    }
+
+    /** While true, SnapVault skips copying newly cached media (used during Auto Spotlight runs so
+     * the Camera Roll picker only sees the video Auto Spotlight just inserted). */
+    public static void setAutoSaveSuspended(boolean suspended) {
+        autoSaveSuspended = suspended;
+        if (suspended) candidates.clear();
     }
 
     public static synchronized void sync() {
@@ -153,7 +161,7 @@ public final class MediaVault {
     }
 
     private static void scan() {
-        if (!running || appContext == null) return;
+        if (!running || appContext == null || autoSaveSuspended) return;
         Set<String> savedHashes = new HashSet<>(Prefs.getPrefsStrings(HASH_KEY));
         int savedImages = 0, savedVideos = 0, savedAudio = 0;
         List<File> files = new ArrayList<>();
@@ -307,7 +315,7 @@ public final class MediaVault {
             if (resolvedLogCount.getAndIncrement() < 12) {
                 Log.i(TAG, "resolved path seen (" + origin + "): " + p);
             }
-            if (appContext == null || !Prefs.getBool(Prefs.AUTO_SAVE_MEDIA, false)) return;
+            if (autoSaveSuspended || appContext == null || !Prefs.getBool(Prefs.AUTO_SAVE_MEDIA, false)) return;
             saveResolvedFileAsync(file, origin);
         } catch (Throwable t) {
             Log.w(TAG, "onResolvedPath failed: " + t);
@@ -318,7 +326,7 @@ public final class MediaVault {
     public static void onResolvedBuffer(ByteBuffer buffer, String origin) {
         if (buffer == null || appContext == null) return;
         try {
-            if (!Prefs.getBool(Prefs.AUTO_SAVE_MEDIA, false)) return;
+            if (autoSaveSuspended || !Prefs.getBool(Prefs.AUTO_SAVE_MEDIA, false)) return;
             ByteBuffer dup = buffer.duplicate();
             dup.rewind();
             int size = dup.remaining();
@@ -342,6 +350,7 @@ public final class MediaVault {
     private static void saveResolvedFileAsync(final File file, final String origin) {
         resolvedExecutor().execute(() -> {
             try {
+                if (autoSaveSuspended) return;
                 long size = file.length();
                 if (size < RESOLVED_MIN_SIZE || size > MAX_SIZE) return;
                 String k = file.getAbsolutePath() + "|" + size + "|" + file.lastModified();

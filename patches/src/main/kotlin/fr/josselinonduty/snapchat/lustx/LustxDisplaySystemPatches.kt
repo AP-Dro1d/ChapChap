@@ -66,7 +66,7 @@ private fun forceFloatArg(
 /** Lustx "Force refresh rate": rewrites Surface.setFrameRate(float, ...) calls to target Hz. */
 val lustxForceRefreshRatePatch = snapBytecodePatch(
     name = "Force refresh rate",
-    description = "Lustx port: rewrites Snapchat's Surface.setFrameRate requests to a chosen 60/90/120 Hz target.",
+    description = "Safe: Lustx port: rewrites Snapchat's Surface.setFrameRate requests to a chosen 60/90/120 Hz target.",
     default = false,
 ) {
     val targetHz by stringOption(
@@ -130,7 +130,7 @@ private fun escapeSmali(s: String): String = s.replace("\\", "\\\\")
 /** Lustx "Toast on launch": shows a Toast from Snapchat's Application.onCreate. */
 val lustxToastOnLaunchPatch = snapBytecodePatch(
     name = "Toast on launch",
-    description = "Lustx port: shows a configurable Toast whenever Snapchat launches.",
+    description = "Safe: Lustx port: shows a configurable Toast whenever Snapchat launches.",
     default = false,
 ) {
     val message by stringOption(
@@ -208,7 +208,7 @@ val lustxToastOnLaunchPatch = snapBytecodePatch(
 /** Lustx "Spoof install source": rewrites PackageManager/InstallSourceInfo installer getters. */
 val lustxSpoofInstallSourcePatch = snapBytecodePatch(
     name = "Spoof install source",
-    description = "Lustx port: spoofs which store installed Snapchat for PackageManager/InstallSourceInfo getters.",
+    description = "Client-only: Lustx port: spoofs which store installed Snapchat for PackageManager/InstallSourceInfo getters.",
     default = false,
 ) {
     val installerOption by stringOption(

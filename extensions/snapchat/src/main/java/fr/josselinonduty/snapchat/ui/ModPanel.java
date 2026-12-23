@@ -719,8 +719,8 @@ public final class ModPanel extends Dialog {
             reminderCount = 0;
         }
         String streakSummary = Loc.count(reminderCount, "reminder", "reminders");
-        boolean maxQuality = Prefs.getBool(Prefs.MEDIA_UPLOAD_QUALITY, false);
-        String qualitySummary = maxQuality ? "Max quality" : "Standard quality";
+        boolean cameraConfig = Prefs.getBool(Prefs.CONFIG_OVERRIDE, false);
+        String qualitySummary = cameraConfig ? "Optimised" : "Standard";
         int presetCount = PresetStore.builtins().size() + PresetStore.customPresets().size();
         String presetSummary = Loc.count(presetCount, "preset", "presets");
         int hiddenControls = RemoveAnythingCatalog.activeCount();
@@ -730,7 +730,7 @@ public final class ModPanel extends Dialog {
 
         final Runnable[] shortcuts = new Runnable[8];
         String[] shortIcons = {"layout-grid", "zap", "clock", "film", "look", "bookmark", "eye-off", "shield"};
-        String[] shortTitles = {"All Patches", "Auto Snap", "Streak Reminders", "Camera Quality", "Themes & Looks", "Quick Presets", "Remove Anything", "Privacy Controls"};
+        String[] shortTitles = {"All Patches", "Auto Snap", "Streak Reminders", "Camera Config", "Themes & Looks", "Quick Presets", "Remove Anything", "Privacy Controls"};
         String[] shortSummaries = {
                 counts[0] + " of " + counts[1] + " active", autoSnapSummary, streakSummary, qualitySummary,
                 themeSummary, presetSummary, removeSummary, privacySummary};
@@ -738,7 +738,7 @@ public final class ModPanel extends Dialog {
                 () -> openFeatures(null),
                 () -> new AutoSnapDialog(activity).show(),
                 () -> openDetail("streak_alert"),
-                () -> openDetail("media_quality"),
+                () -> openDetail("config_override"),
                 () -> openFeatures("look"),
                 () -> navigate("presets"),
                 () -> navigate("remove_anything"),
@@ -843,7 +843,7 @@ public final class ModPanel extends Dialog {
         switch (i) {
             case 1: return FeatureRegistry.byId("schedule") != null || FeatureRegistry.byId("auto_spotlight") != null;
             case 2: return FeatureRegistry.byId("streak_alert") != null;
-            case 3: return FeatureRegistry.byId("media_quality") != null;
+            case 3: return FeatureRegistry.byId("config_override") != null;
             case 4: return FeatureRegistry.category("look") != null;
             case 7: return FeatureRegistry.category("privacy") != null;
             default: return true;

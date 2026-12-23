@@ -58,7 +58,7 @@ private fun hookAllConstructors(type: String, hook: String) {
 
 val hollowifyPortsPatch = patch(
     name = "Hollowify ports",
-    description = "Direct ports from hollowify/PurrfectSnap: Prevent forced logout (drops forced " +
+    description = "Account risk: Direct ports from hollowify/PurrfectSnap: Prevent forced logout (drops forced " +
         "broadcasts in ForcedLogoutBroadcastReceiver.onReceive), Bypass message action restrictions " +
         "(forces mIsSaveable/mIsReactable on built MessageMetadata), Unsaveable outgoing messages " +
         "(flips mSavePolicy to PROHIBITED in ConversationManager.sendMessageWithContent), Hide streak " +

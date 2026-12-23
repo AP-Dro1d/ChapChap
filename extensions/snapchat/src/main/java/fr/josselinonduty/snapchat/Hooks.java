@@ -1615,10 +1615,6 @@ public final class Hooks {
         }
     }
 
-    public static boolean forceMaxUploadQuality() {
-        return Prefs.getBool(Prefs.MEDIA_UPLOAD_QUALITY, false);
-    }
-
     /** tw.j replacement: either request normally or auto-report all permissions granted. */
     public static void handlePermissionRequest(android.app.Activity activity, String[] permissions, int requestCode) {
         if (activity == null) return;

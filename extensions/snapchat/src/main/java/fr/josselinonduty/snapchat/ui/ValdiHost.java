@@ -559,7 +559,7 @@ public final class ValdiHost {
         shortcuts.put(item("All Patches", Loc.t(counts[0] + " of " + counts[1] + " active") + " · " + Loc.t("search, filters, categories"), "nav", "route|features"));
         shortcuts.put(item("Auto Snap", "Scheduled native sender configuration", "nav", "action|tool_auto_snap"));
         shortcuts.put(item("Streak Reminders", "Streak expiry alert configuration", "nav", "route|detail:streak_alert"));
-        shortcuts.put(item("Camera Quality", "Upload quality and bitrate controls", "nav", "route|detail:media_quality"));
+        shortcuts.put(item("Camera Config", "Camera config overrides (JPEG quality, camera session flags)", "nav", "route|detail:config_override"));
         shortcuts.put(item("Themes & Looks", "Theme, accent and icon appearance", "nav", "route|category:look"));
         shortcuts.put(item("Quick Presets", "One-tap configuration presets", "nav", "route|presets"));
         try {

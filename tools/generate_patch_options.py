@@ -1,18 +1,24 @@
 #!/usr/bin/env python3
-"""Generates consolidated selectable Morphe Patches for the ChapChap registry.
+"""Generates the ChapChap Morphe patch set from the registry sources.
 
-semantic-release's `generatePatchesList` task loads every `Patch` object from the compiled
-`.mpp` (via `loadPatchesFromJar`), then `generate_patches_readme.py` writes README.md/PATCHES.md
-from that JSON. Options nested on one patch do not become separate patch rows, so this generator
-consolidates the 418 registry options into 16 category patches:
-  - 8 FeatureRegistry category packs (404 boolean + 14 choice options; each option keeps its
-    own title, description and default);
-  - 8 UI-label hide-rule packs covering all 244 HiderRules options (all default off).
+Design (Bettercord-style slim options):
+  - Every FeatureRegistry toggle becomes its own selectable Morphe Patch (no redundant
+    "Enabled" option: selecting the patch writes its default `true` to manifest meta-data,
+    deselecting leaves the patch-managed key off).
+  - Every FeatureRegistry choice becomes its own patch with one stringOption.
+  - The 244 HiderRules label rules are grouped into one "Hide UI labels" patch with eight
+    grouped boolean options (one per label family) instead of 244 single-rule options.
+    Fine-grained per-label switches remain in the in-app hub.
+  - A new opt-in "Quiet hours" patch configures the local reminder quiet window.
+  - A small set of genuinely configurable patches expose extra patch-time options
+    (Auto Spotlight filters/interval, scheduled sender cadence/content, fake score/streak
+    values, translation/transcript languages, hidden names, COF IDs, device overrides,
+    emoji/theme JSON, branding, Fake Traveler start position, auto-reply/auto-delete timing).
 
-Patch execute writes every option's chosen default to AndroidManifest meta-data
-`fr.josselinonduty.snapchat.opt.<prefKey>`. Prefs.java applies it only when no explicit saved user
-value exists; if a managed option has no manifest default, the effective default is off. It also
-emits PatchManagedPrefs.java for the 404 managed boolean keys.
+Patch execute writes chosen defaults to AndroidManifest meta-data
+`fr.josselinonduty.snapchat.opt.<prefKey>`. Prefs.java applies them only when no explicit
+saved user value exists; if a toggle patch is not selected, its managed key defaults to off.
+It also emits PatchManagedPrefs.java for the 403 managed boolean registry keys.
 
 Sources of truth:
   - extensions/snapchat/src/main/java/fr/josselinonduty/snapchat/ui/FeatureRegistry.java
@@ -22,7 +28,6 @@ Sources of truth:
 from __future__ import annotations
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
@@ -35,16 +40,21 @@ PREFS = EXT_JAVA / "Prefs.java"
 OUT_PATCHES = ROOT / "patches/src/main/kotlin/fr/josselinonduty/snapchat/ChapChapFeaturePatches.kt"
 OUT_MANAGED = EXT_JAVA / "PatchManagedPrefs.java"
 
-# Existing structural patches generated before feature patches; used to avoid duplicate names.
+# Existing structural patch names. These are never generated as feature patches.
 STRUCTURAL_PATCH_NAMES = {
-    "ChapChap Valdi host routing", "ChapChap branding", "Deleted messages", "Disable SSL pinning",
-    "Disable ads", "Disable location", "Extra features", "Fake Snapscore", "Fake Traveler",
-    "GMS support", "Hollowify ports", "Privacy controls", "Remove Games tab", "Remove Map tab",
-    "Remove Spotlight tab", "Remove Stories tab", "Show disclaimer", "SnapTweaks Menu",
-    "SnapVault auto-save", "Snapchat+ state spoof", "Spoof Snapchat signature",
+    "Allow screen recording", "Allow screenshots", "Allow text selection",
+    "Bypass screenshot detection", "ChapChap Valdi host routing", "ChapChap branding",
+    "Deleted messages", "Disable SSL pinning", "Disable ads", "Disable location",
+    "Extra features", "Fake Snapscore hooks", "Fake Traveler", "Force refresh rate",
+    "GMS support", "Hide app icon", "Hollowify ports", "Privacy controls", "Remove Games tab",
+    "Remove Map tab", "Remove Spotlight tab", "Remove Stories tab", "Rename app label",
+    "Show disclaimer", "SnapTweaks Menu", "SnapVault auto-save hooks",
+    "Snapchat+ state spoof", "Spoof Snapchat signature", "Spoof install source",
+    "Strip sensitive permissions", "Toast on launch",
 }
 
-# Hook-owner patch that must be applied for a feature patch's setting to have an implementation.
+# Hook-owner patch variable that must be applied for a feature patch's setting to have an
+# implementation. Keys are the owner patch names above.
 OWNER_VARS = {
     "SnapTweaks Menu": "snapTweaksCorePatch",
     "Deleted messages": "deletedMessagesPatch",
@@ -52,10 +62,10 @@ OWNER_VARS = {
     "Disable ads": "disableAdsPatch",
     "Privacy controls": "privacyControlsPatch",
     "Extra features": "extraFeaturesPatch",
-    "Fake Snapscore": "fakeSnapScorePatch",
+    "Fake Snapscore hooks": "fakeSnapScorePatch",
     "Snapchat+ state spoof": "plusSpoofPatch",
     "Fake Traveler": "fakeTravelerPatch",
-    "SnapVault auto-save": "mediaVaultPatch",
+    "SnapVault auto-save hooks": "mediaVaultPatch",
 }
 OWNER_CONSTANTS = {
     "Deleted messages": [
@@ -80,12 +90,77 @@ OWNER_CONSTANTS = {
         "INFINITE_STORY_BOOST", "BYPASS_VIDEO_LENGTH", "PREVENT_FORCED_KEYBOARD", "DISABLE_TELECOM",
         "PREVENT_SEND", "NO_FRIEND_SCORE_DELAY",
     ],
-    "Fake Snapscore": ["FAKE_SNAP_SCORE_ON", "FAKE_SNAPSTREAK_ON"],
+    "Fake Snapscore hooks": ["FAKE_SNAP_SCORE_ON", "FAKE_SNAPSTREAK_ON"],
     "Fake Traveler": ["SPOOFER_ENABLED", "TRAVEL_BOOT_RESUME"],
-    "SnapVault auto-save": [
+    "SnapVault auto-save hooks": [
         "AUTO_SAVE_MEDIA", "VAULT_SAVE_IMAGES", "VAULT_SAVE_VIDEOS", "VAULT_SAVE_AUDIO", "VAULT_TOASTS",
     ],
     "Snapchat+ state spoof": ["SNAP_PLUS_ENTITLEMENT", "PLUS_FEATURES", "SNAPCHAT_PLUS_SPOOF"],
+}
+
+# Bettercord-style risk tiers, encoded as a description prefix ("Safe: ...", "Client-only: ...",
+# "Account risk: ...") that the PATCHES.md generator turns into the Risk column.
+CLIENT_ONLY_KEYS = {
+    "fake_snap_score_on", "fake_snapstreak_on", "snapchat_plus_spoof",
+}
+ACCOUNT_RISK_KEYS = {
+    # Outgoing message / API action automation and message transforms.
+    "unsaveable_messages", "send_override", "auto_reply", "auto_delete_sent", "auto_read",
+    "auto_open_snaps", "emoji_strip_send", "emoji_shortcodes_send", "emoji_clean_invisible",
+    "text_normalize_nfkc", "emoji_expand_shortcodes_send", "custom_emoji_on", "emoji_neutral_tone",
+    "auto_schedule_enabled", "auto_spotlight_enabled",
+    # Client state / gate spoofing.
+    "disable_snap_mode_restrictions", "unlimited_snap_view", "remove_groups_locked",
+    "hide_streak_restore", "prevent_forced_logout", "force_msg_saveable", "force_msg_reactable",
+    "meo_passcode_bypass", "bypass_video_length", "device_spoofer", "cof_override",
+    "snap_plus_entitlement", "plus_features", "spoofer_enabled",
+    # Ghost receipts / presence / update dropping.
+    "hide_reads", "hide_save_events", "hide_typing", "hide_presence", "hide_typing_legacy",
+    "hide_typing_valdi", "hide_reads_chat", "hide_reads_media", "hide_upd_read", "hide_upd_release",
+    "hide_upd_save", "hide_upd_unsave", "hide_upd_screenshot", "hide_upd_scrnrec", "hide_upd_replay",
+    "hide_presence_enter", "hide_presence_exit",
+}
+
+# Short patch-level description overrides where the registry line is too terse or outdated.
+DESC_OVERRIDES = {
+    "auto_spotlight_enabled":
+        "Background loop every 2-3 minutes: fetch the newest unseen trending video + caption, "
+        "add it to Camera Roll as a real indexed video (width/height/duration), drive Snapchat's "
+        "native Spotlight uploader with Share to Story forced off, then remove the temporary copy. "
+        "Honours the topic/keyword filter options below and the in-app Auto Spotlight dialog.",
+    "auto_schedule_enabled":
+        "Send chat messages or Camera Snaps on a background cadence through Android alarms: "
+        "interval (every 6/12/24 h) or daily at a fixed time, with recipient/message/count/engine "
+        "defaults below. Live delivery needs Snapchat's native sender to be ready.",
+    "auto_save_media":
+        "Copy newly cached Snapchat photos, videos and audio into SnapVault (Pictures/Movies/"
+        "SnapVault via MediaStore). Save photos/videos/audio and toasts remain separate switches.",
+    "fake_snap_score_on":
+        "Show a custom Snapscore value on your own profile and score pill. Display-only and local: "
+        "the real server-side score is unchanged.",
+    "fake_snapstreak_on":
+        "Show a custom Snapstreak count on your own profile badge. Display-only and local.",
+    "cof_override":
+        "Force listed Snapchat config boolean IDs to true (prefix ! to force false) by rewriting "
+        "config provider getters at return. Configure the IDs below or in the in-app editor.",
+    "device_spoofer":
+        "Rewrite android.os.Build fields plus app-side Android ID and installer-package reads "
+        "in-process to a chosen device profile. Framework/native property readers are not hooked.",
+    "spoofer_enabled":
+        "Non-root mock GPS location spoofer with the Snap Map right-rail button (Teleport, Routes, "
+        "Schedules, Instant reset) and optional start coordinates/accuracy below.",
+    "custom_emoji_on":
+        "Replace emoji characters in outgoing messages using a JSON map of emoji -> replacement "
+        "text (the same map drives the in-app text emoji transform).",
+    "custom_theme_on":
+        "Use colours from a custom JSON theme object for the ChapChap panel (bg, card, cardAlt, "
+        "text, dim, chip, accent).",
+    "bc_inapp_branding":
+        "Use your own hub title and subtitle in the ChapChap panel; leave the options blank for "
+        "the default branding. The strings can also be edited in Extensions & Styling.",
+    "hide_ui_labels":
+        "Hide batches of Snapchat's built-in text labels at runtime. Each option toggles one label "
+        "family (244 rules in total); per-label switches remain available in the in-app hub.",
 }
 
 
@@ -259,7 +334,7 @@ def parse_feature_registry():
 
 def parse_hider_rules():
     src = HIDER_RULES.read_text(encoding="utf-8")
-    options = []
+    rules = []
     for kind, body in find_calls(src, ("exact", "prefix")):
         args = split_args(body)
         if len(args) != 4:
@@ -269,27 +344,221 @@ def parse_hider_rules():
         title = string_literal(args[2])
         quote = "\u201c" + label + "\u201d"
         desc = ("Hide " + quote + " labels") if kind == "prefix" else ("Hide " + quote)
-        options.append({
+        rules.append({
             "prefKey": "hide_ui_" + rid,
+            "rid": rid,
             "title": title,
             "description": desc,
-            "isChoice": False,
-            "boolDefault": False,
-            "intDefault": 0,
-            "choiceValues": [],
         })
-    return options
+    return rules
 
 
 def kt_str(s: str) -> str:
-    out = s.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$")
-    out = out.replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t")
-    return '"' + out + '"'
+    """Kotlin string literal, ASCII-safe (non-ASCII becomes \\uXXXX)."""
+    out = []
+    for ch in s:
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == '"':
+            out.append('\\"')
+        elif ch == "$":
+            out.append("\\$")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\t":
+            out.append("\\t")
+        elif 0x20 <= ord(ch) < 0x7F:
+            out.append(ch)
+        elif ord(ch) <= 0xFFFF:
+            out.append("\\u%04x" % ord(ch))
+        else:
+            cp = ord(ch) - 0x10000
+            out.append("\\u%04x\\u%04x" % (0xD800 + (cp >> 10), 0xDC00 + (cp & 0x3FF)))
+    return '"' + "".join(out) + '"'
 
 
 def java_str(s: str) -> str:
     out = s.replace("\\", "\\\\").replace('"', '\\"').replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t")
     return '"' + out + '"'
+
+
+# ---------------------------------------------------------------------------------------------
+# Extra patch-time options (only genuinely configurable patches; every key is read by the app).
+# ---------------------------------------------------------------------------------------------
+
+def b(key, title, desc, default=False):
+    return {"kind": "boolean", "key": key, "title": title, "description": desc, "default": default}
+
+
+def c(key, title, desc, default, values):
+    return {"kind": "choice", "key": key, "title": title, "description": desc,
+            "default": str(default), "values": [(str(a), str(v)) for a, v in values]}
+
+
+def t(key, title, desc, default="", max_len=500):
+    return {"kind": "text", "key": key, "title": title, "description": desc,
+            "default": default, "max_len": max_len}
+
+
+EXTRA_OPTIONS = {
+    "auto_spotlight_enabled": [
+        c("auto_spotlight_interval_min", "Upload interval",
+          "How often the background loop posts a new trending Spotlight video. Also adjustable live from the Auto Spotlight dialog.",
+          "2", [("Every 2 minutes", "2"), ("Every 3 minutes", "3")]),
+        t("auto_spotlight_topics", "Topics filter",
+          "Comma-separated topic keys to allow: comedy, gaming, sports, food, animals, travel, nature, music, dance, fitness, tech, art, cars, fashion, science, motivation, home, family, asmr, magic. Leave blank for any topic.",
+          "", 400),
+        t("auto_spotlight_include_keywords", "Required keywords",
+          "Comma-separated extra keywords that also allow a trending item even when no selected topic matches. Leave blank for none.",
+          "", 400),
+        t("auto_spotlight_exclude_keywords", "Blocked keywords",
+          "Comma-separated words that always skip a trending item. Leave blank for none.",
+          "", 400),
+        b("auto_spotlight_avoid_thirst_traps", "Bait / thirst-trap filter",
+          "Skip captions that match thirst-trap, age-bait or follow-for-follow bait patterns.", True),
+        b("bc_spotlight_audience_check", "Review manual Run now before Post",
+          "On manual Run now, show the destination, Share-to-Story state and caption with a Cancel button before posting. Background runs are unaffected.", True),
+    ],
+    "auto_schedule_enabled": [
+        c("auto_schedule_mode", "Schedule mode",
+          "Interval repeats every N hours; Daily runs once a day at the chosen local time.",
+          "interval", [("Interval (every N hours)", "interval"), ("Daily at a fixed time", "daily")]),
+        c("auto_interval_hours", "Interval hours",
+          "How often the sender runs while in Interval mode.", "12",
+          [("Every 6 hours", "6"), ("Every 12 hours", "12"), ("Every 24 hours", "24")]),
+        c("auto_schedule_minutes", "Daily run time",
+          "Local time used in Daily mode (24-hour clock).", "480",
+          [("00:00", "0"), ("06:00", "360"), ("08:00", "480"), ("09:00", "540"),
+           ("12:00", "720"), ("18:00", "1080"), ("21:00", "1260")]),
+        t("auto_recipients", "Recipient chat names",
+          "Comma-separated chat titles from your chat list (friend, group or chat name). Leave blank to set recipients in the in-app Auto-Sender dialog.",
+          "", 500),
+        t("auto_message", "Message text",
+          "Text sent to every recipient. Auto-sender numbering, uppercase, jitter and retry switches still apply.",
+          "streak \U0001F525 keep it alive", 300),
+        c("auto_repeat_count", "Repeat count",
+          "How many passes over the recipient list each run.", "1",
+          [("1", "1"), ("2", "2"), ("3", "3"), ("5", "5"), ("10", "10")]),
+        c("auto_repeat_delay_sec", "Delay between repeats",
+          "Pause between repeat passes.", "2",
+          [("2 seconds", "2"), ("5 seconds", "5"), ("10 seconds", "10"), ("30 seconds", "30")]),
+        c("auto_mode", "Send mode",
+          "Chat message uses Snapchat's native text sender; Camera Snap sends a photo Snap instead.",
+          "message", [("Chat message", "message"), ("Camera Snap (streak)", "photo")]),
+        c("auto_photo_engine", "Camera Snap engine",
+          "Only used in Camera Snap mode: in-app UI automation, off-screen virtual display or headless capture.",
+          "ui", [("In-app UI automation", "ui"), ("Virtual display", "virtual"), ("Headless camera", "headless")]),
+    ],
+    "auto_reply": [
+        t("auto_reply_text", "Reply text",
+          "Message sent to incoming chats by Auto reply.", "Auto reply: I'll get back to you soon.", 300),
+        c("auto_reply_cooldown", "Cooldown per chat",
+          "Minimum time between automatic replies in the same chat.", "60",
+          [("30 seconds", "30"), ("60 seconds", "60"), ("2 minutes", "120"), ("5 minutes", "300"), ("15 minutes", "900")]),
+    ],
+    "auto_delete_sent": [
+        c("auto_delete_delay_sec", "Delete delay",
+          "How long an outgoing message stays before Auto delete sent removes it.", "3",
+          [("1 second", "1"), ("3 seconds", "3"), ("5 seconds", "5"), ("10 seconds", "10"), ("30 seconds", "30")]),
+    ],
+    "fake_snap_score_on": [
+        t("fake_snap_score", "Snapscore value",
+          "Digits shown on your own profile instead of the real score (capped at 9999999).", "9999999", 12),
+    ],
+    "fake_snapstreak_on": [
+        t("fake_snapstreak", "Snapstreak count",
+          "Digits shown for your own streak badge (capped at 9999).", "999", 8),
+    ],
+    "better_transcript": [
+        c("transcript_language", "Transcript language",
+          "BCP-47 language tag applied to the VoiceML ASR model/UI language before native transcription.",
+          "en-US", [("English (US)", "en-US"), ("English (UK)", "en-GB"), ("T\u00fcrk\u00e7e", "tr-TR"),
+                    ("Deutsch", "de-DE"), ("Espa\u00f1ol", "es-ES"), ("Fran\u00e7ais", "fr-FR"),
+                    ("Italiano", "it-IT"), ("Portugu\u00eas (Brasil)", "pt-BR"), ("\u0420\u0443\u0441\u0441\u043a\u0438\u0439", "ru-RU"),
+                    ("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", "ar-SA"), ("\u0939\u093f\u0928\u094d\u0926\u0940", "hi-IN"),
+                    ("\u65e5\u672c\u8a9e", "ja-JP"), ("\ud55c\uad6d\uc5b4", "ko-KR"), ("\u4e2d\u6587 (\u7b80\u4f53)", "zh-CN")]),
+    ],
+    "instant_translation": [
+        c("translate_target", "Target language",
+          "Kept CHAT text is translated into this language before the bubble renders (text is sent to translate.googleapis.com).",
+          "en", [("English", "en"), ("T\u00fcrk\u00e7e", "tr"), ("Espa\u00f1ol", "es"), ("Fran\u00e7ais", "fr"),
+                 ("Deutsch", "de"), ("Italiano", "it"), ("Portugu\u00eas", "pt"), ("\u0420\u0443\u0441\u0441\u043a\u0438\u0439", "ru"),
+                 ("\u0627\u0644\u0639\u0631\u0628\u064a\u0629", "ar"), ("\u0939\u093f\u0928\u094d\u0926\u0940", "hi"), ("Bahasa Indonesia", "id"),
+                 ("\u65e5\u672c\u8a9e", "ja"), ("\ud55c\uad6d\uc5b4", "ko"), ("\u4e2d\u6587 (\u7b80\u4f53)", "zh-CN")]),
+    ],
+    "hide_friend_feed": [
+        t("hidden_chat_names", "Hidden chat names",
+          "Comma or newline separated display names hidden from the chat feed.", "", 1000),
+    ],
+    "pin_conversations": [
+        t("pinned_conversations", "Pinned chats",
+          "Comma or newline separated chat titles or conversation hex ids kept pinned to the top.", "", 1000),
+    ],
+    "cof_override": [
+        t("cof_experiments", "Forced config IDs",
+          "Comma or space separated Snapchat config names to force true; prefix with ! to force false (for example ANDROID_ACTION_MENU_V2, !SOME_FLAG).",
+          "", 1000),
+    ],
+    "device_spoofer": [
+        t("device_spoof_config", "Build field overrides",
+          "KEY=VALUE entries (newline or semicolon separated). Supported keys: MODEL, MANUFACTURER, BRAND, DEVICE, PRODUCT, HARDWARE, BOARD, DISPLAY, ID, FINGERPRINT, BOOTLOADER, HOST, USER, TAGS, ANDROID_ID, INSTALLER_PACKAGE.",
+          "", 1500),
+    ],
+    "custom_emoji_on": [
+        t("custom_emoji_json", "Emoji map JSON",
+          "JSON object mapping emoji to replacement text used on send, for example {\"\\ud83d\\udd25\":\"FIRE\"}. Shared with the in-app Custom emoji map editor.",
+          "", 4000),
+    ],
+    "custom_theme_on": [
+        t("custom_theme_json", "Theme JSON",
+          "JSON object of hex colours for the ChapChap panel: bg, card, cardAlt, text, dim, chip, accent. Leave blank to keep the built-in theme.",
+          "", 4000),
+    ],
+    "bc_inapp_branding": [
+        t("bc_hub_title", "Hub title",
+          "Custom panel title shown when Custom in-app branding is on. Leave blank for ChapChap.", "", 60),
+        t("bc_hub_subtitle", "Hub subtitle",
+          "Custom subtitle under the panel title. Leave blank for the default subtitle.", "", 120),
+    ],
+    "spoofer_enabled": [
+        t("spoof_lat", "Start latitude",
+          "Latitude (-90 to 90) the Fake Traveler map and mock GPS start at before any teleport. Leave blank for the default.",
+          "", 24),
+        t("spoof_lon", "Start longitude",
+          "Longitude (-180 to 180) the Fake Traveler map and mock GPS start at before any teleport. Leave blank for the default.",
+          "", 24),
+        c("travel_accuracy", "GPS accuracy",
+          "Reported horizontal accuracy of the mock location fix.", "5",
+          [("3 m", "3"), ("5 m", "5"), ("10 m", "10"), ("25 m", "25"), ("50 m", "50")]),
+    ],
+}
+
+# HiderRules families: 8 grouped options covering all 244 rules (deterministic slices of the
+# declaration order, which already groups related labels together).
+HIDE_GROUP_NAMES = [
+    "Chat list, receipts & message actions",
+    "Profile & privacy rows",
+    "Navigation, tabs & settings",
+    "Stories, chats & premium labels",
+    "Status, discovery & social labels",
+    "Generic actions & badges",
+    "Generic buttons 1",
+    "Generic buttons 2",
+]
+HIDE_GROUP_COUNTS = [22, 7, 18, 27, 23, 17, 65, 65]
+
+QUIET_OPTIONS = [
+    t("bc_quiet_start", "Quiet start (HH:mm)",
+      "Local start time of the reminder quiet window, 24-hour clock (for example 22:00). May cross midnight.",
+      "22:00", 16),
+    t("bc_quiet_end", "Quiet end (HH:mm)",
+      "Local end time of the reminder quiet window, 24-hour clock (for example 07:00).",
+      "07:00", 16),
+    b("bc_quiet_important", "Still notify important reminders",
+      "Allow reminders marked urgent/important to alert during the quiet window.", True),
+]
 
 
 def build_files():
@@ -307,87 +576,69 @@ def build_files():
             if key in owner_by_key:
                 raise ValueError(f"Key owned twice: {key}")
             owner_by_key[key] = owner
-    all_opts = features + rules
-    if len(all_opts) != 418:
-        raise ValueError(f"Expected 418 feature options (409 baseline + 9 ChapChap extension features incl. panel language), got {len(all_opts)} (counts={counts})")
-    seen_keys = set()
-    for opt in all_opts:
-        key = opt["prefKey"]
-        if key in seen_keys:
-            raise ValueError(f"Duplicate feature key: {key}")
-        seen_keys.add(key)
-    bool_keys = [opt["prefKey"] for opt in all_opts if not opt["isChoice"]]
-    if len(bool_keys) != 404:
-        raise ValueError(f"Expected 404 boolean feature options, got {len(bool_keys)}")
+    all_keys = [f["prefKey"] for f in features] + [r["prefKey"] for r in rules]
+    if len(all_keys) != 417:
+        raise ValueError(f"Expected 417 registry features (408 baseline + 9 ChapChap extensions incl. panel language), got {len(all_keys)} (counts={counts})")
+    if len(set(all_keys)) != len(all_keys):
+        raise ValueError("Duplicate registry prefKey")
+    bool_keys = [f["prefKey"] for f in features if not f["isChoice"]] + [r["prefKey"] for r in rules]
+    if len(bool_keys) != 403:
+        raise ValueError(f"Expected 403 boolean registry keys, got {len(bool_keys)}")
 
-    # ---- feature groups: one consolidated patch per FeatureRegistry category ----
-    cat_order = ["messages", "privacy", "feed", "media", "look", "auto", "travel", "developer"]
-    cat_patch_names = {
-        "messages": "Messages pack",
-        "privacy": "Privacy pack",
-        "feed": "Feed & UI pack",
-        "media": "Media pack",
-        "look": "Themes & Look pack",
-        "auto": "Auto & Score pack",
-        "travel": "Fake Traveler pack",
-        "developer": "Developer pack",
-    }
-    groups = []
-    for cat in cat_order:
-        members = [o for o in features if o.get("category") == cat]
-        if not members:
-            raise ValueError(f"Feature category without members: {cat}")
-        title, blurb = cat_titles.get(cat, (cat, ""))
-        has_default = any(m["isChoice"] or m["boolDefault"] for m in members)
-        var = "featureGroup_" + re.sub(r"[^a-zA-Z0-9_]", "_", cat)
-        owners = []
-        for m in members:
-            o = owner_by_key.get(m["prefKey"], "SnapTweaks Menu")
-            if o not in owners:
-                owners.append(o)
-        desc = f"Consolidated {title} options ({len(members)}). {blurb}. Each option sets one feature default; the in-app hub keeps per-feature switches."
-        groups.append({
-            "kind": "feature",
-            "name": cat_patch_names[cat],
-            "var": var,
-            "default": has_default,
-            "description": desc,
-            "owners": owners,
-            "members": members,
+    all_pref_values = set(prefs.values())
+    for key, opts in EXTRA_OPTIONS.items():
+        if key not in all_keys:
+            raise ValueError(f"EXTRA_OPTIONS key is not a registry feature: {key}")
+        for o in opts:
+            if o["key"] not in all_pref_values:
+                raise ValueError(f"Extra option key is not a Prefs constant value: {o['key']}")
+
+    # Feature title collisions are impossible after structural rename; still guard uniqueness.
+    reserved_names = set(STRUCTURAL_PATCH_NAMES) | {"Hide UI labels", "Quiet hours"}
+    seen_names = set(reserved_names)
+
+    specs = []
+    for f in features:
+        name = f["title"]
+        if name in seen_names:
+            raise ValueError(f"Duplicate patch name: {name}")
+        seen_names.add(name)
+        risk = ("Account risk" if f["prefKey"] in ACCOUNT_RISK_KEYS
+                else "Client-only" if f["prefKey"] in CLIENT_ONLY_KEYS else "Safe")
+        base_desc = DESC_OVERRIDES.get(f["prefKey"], f["description"])
+        description = f"{risk}: {base_desc}"
+        owner = owner_by_key.get(f["prefKey"], "SnapTweaks Menu")
+        specs.append({
+            **f,
+            "name": name,
+            "description": description,
+            "owner": owner,
+            "var": "feature_" + re.sub(r"[^A-Za-z0-9_]", "_", f["prefKey"]),
+            "extras": EXTRA_OPTIONS.get(f["prefKey"], []),
+            "risk": risk,
         })
 
-    # ---- hider rule groups: 8 manageable chunks covering all 244 label rules ----
-    hider_names = [
-        "Hide UI labels \u2014 Chat & profiles",
-        "Hide UI labels \u2014 Badges & status",
-        "Hide UI labels \u2014 Menus & actions",
-        "Hide UI labels \u2014 Filters & discovery",
-        "Hide UI labels \u2014 Sharing & groups",
-        "Hide UI labels \u2014 Generic controls 1",
-        "Hide UI labels \u2014 Generic controls 2",
-        "Hide UI labels \u2014 Generic controls 3",
-    ]
-    hider_sizes = [29, 31, 31, 31, 31, 31, 31, 29]
-    if sum(hider_sizes) != len(rules):
-        raise ValueError(f"Hider sizes {sum(hider_sizes)} != {len(rules)} rules")
+    # Hide UI labels family validation.
+    if len(rules) != 244 or sum(HIDE_GROUP_COUNTS) != len(rules):
+        raise ValueError(f"Hide rules mismatch: {len(rules)} rules vs {sum(HIDE_GROUP_COUNTS)} slots")
+    hide_groups = []
     pos = 0
-    for idx, size in enumerate(hider_sizes):
+    for idx, size in enumerate(HIDE_GROUP_COUNTS):
         chunk = rules[pos:pos + size]
         pos += size
-        groups.append({
-            "kind": "hider",
-            "name": hider_names[idx],
-            "var": f"hideLabelsGroup_{idx + 1}",
-            "default": False,
-            "description": f"Consolidated UI label visibility rules ({len(chunk)} options). Turn on only labels this group may hide; options default off.",
-            "owners": ["SnapTweaks Menu"],
-            "members": chunk,
+        label_list = ", ".join(r["rid"] for r in chunk[:4]) + ", ..."
+        hide_groups.append({
+            "name": f"{HIDE_GROUP_NAMES[idx]} ({size} labels)",
+            "const": f"HIDE_LABELS_GROUP_{idx + 1}",
+            "keys": [r["prefKey"] for r in chunk],
+            "title": f"{HIDE_GROUP_NAMES[idx]} ({size} labels)",
+            "description": f"Hide these {size} labels: {label_list} Per-label switches remain in the in-app hub.",
         })
 
     lines = [
         "// Auto-generated by tools/generate_patch_options.py from FeatureRegistry.java, HiderRules.java and Prefs.java.",
         "// Do not edit by hand; run `python tools/generate_patch_options.py` and rebuild.",
-        "// Features are consolidated into category patches; each feature stays an individual option (and an in-app switch).",
+        "// One selectable Morphe Patch per registry feature; genuinely configurable patches carry options.",
         "package fr.josselinonduty.snapchat",
         "",
         "import app.morphe.patcher.patch.booleanOption",
@@ -407,57 +658,135 @@ def build_files():
         "}",
         "",
     ]
-    for gi, g in enumerate(groups):
-        deps = ["spoofSignaturePatch"] + [OWNER_VARS[o] for o in g["owners"]]
-        # dedupe while preserving order
-        seen_deps = []
-        for d in deps:
-            if d not in seen_deps:
-                seen_deps.append(d)
+
+    option_total = 0
+
+    def emit_option(opt, var):
+        nonlocal option_total
+        option_total += 1
+        if opt["kind"] == "boolean":
+            return [
+                f"    val {var} by booleanOption(",
+                f"        key = {kt_str(opt['key'])},",
+                f"        default = {'true' if opt['default'] else 'false'},",
+                f"        title = {kt_str(opt['title'])},",
+                f"        description = {kt_str(opt['description'])},",
+                "    )",
+            ]
+        if opt["kind"] == "choice":
+            pairs = ", ".join(f"{kt_str(a)} to {kt_str(v)}" for a, v in opt["values"])
+            return [
+                f"    val {var} by stringOption(",
+                f"        key = {kt_str(opt['key'])},",
+                f"        default = {kt_str(opt['default'])},",
+                f"        values = mapOf({pairs}),",
+                f"        title = {kt_str(opt['title'])},",
+                f"        description = {kt_str(opt['description'])},",
+                "    )",
+            ]
+        if opt["kind"] == "text":
+            return [
+                f"    val {var} by stringOption(",
+                f"        key = {kt_str(opt['key'])},",
+                f"        default = {kt_str(opt['default'])},",
+                f"        title = {kt_str(opt['title'])},",
+                f"        description = {kt_str(opt['description'])},",
+                "        required = false,",
+                f"    ) {{ v -> v == null || v.length <= {int(opt['max_len'])} }}",
+            ]
+        raise ValueError(f"Unknown option kind: {opt['kind']}")
+
+    def emit_write(opt, var):
+        if opt["kind"] == "boolean":
+            return f"        writeFeatureDefault({kt_str(opt['key'])}, {var}.toString())"
+        return f"        writeFeatureDefault({kt_str(opt['key'])}, {var} ?: {kt_str(opt['default'])})"
+
+    for s in specs:
         lines += [
-            f"val {g['var']} = patch(",
-            f"    name = {kt_str(g['name'])},",
-            f"    description = {kt_str(g['description'])},",
-            f"    default = {'true' if g['default'] else 'false'},",
+            f"val {s['var']} = patch(",
+            f"    name = {kt_str(s['name'])},",
+            f"    description = {kt_str(s['description'])},",
+            f"    default = {'true' if (s['isChoice'] or s['boolDefault']) else 'false'},",
             ") {",
             "    compatibleWith(SNAPCHAT)",
-            "    dependsOn(" + ", ".join(seen_deps) + ")",
+            f"    dependsOn(spoofSignaturePatch, {OWNER_VARS[s['owner']]})",
         ]
-        for oi, m in enumerate(g["members"]):
-            var = f"opt{oi}"
-            if m["isChoice"]:
-                pairs = ", ".join(f"{kt_str(lbl)} to {kt_str(str(val))}" for lbl, val in m["choiceValues"])
-                lines += [
-                    f"    val {var} by stringOption(",
-                    f"        key = {kt_str(m['prefKey'])},",
-                    f"        default = {kt_str(str(m['intDefault']))},",
-                    f"        values = mapOf({pairs}),",
-                    f"        title = {kt_str(m['title'])},",
-                    f"        description = {kt_str(m['description'])},",
-                    "    )",
-                ]
-            else:
-                lines += [
-                    f"    val {var} by booleanOption(",
-                    f"        key = {kt_str(m['prefKey'])},",
-                    f"        default = {'true' if m['boolDefault'] else 'false'},",
-                    f"        title = {kt_str(m['title'])},",
-                    f"        description = {kt_str(m['description'])},",
-                    "    )",
-                ]
-        lines += ["    execute {"]
-        for oi, m in enumerate(g["members"]):
-            var = f"opt{oi}"
-            if m["isChoice"]:
-                lines.append(f"        writeFeatureDefault({kt_str(m['prefKey'])}, {var} ?: {kt_str(str(m['intDefault']))})")
-            else:
-                lines.append(f"        writeFeatureDefault({kt_str(m['prefKey'])}, {var}.toString())")
-        lines += ["    }", "}", ""]
+        if s["isChoice"]:
+            pairs = ", ".join(f"{kt_str(a)} to {kt_str(str(v))}" for a, v in s["choiceValues"])
+            main_opt = {
+                "kind": "choice", "key": s["prefKey"], "default": str(s["intDefault"]),
+                "values": [(a, str(v)) for a, v in s["choiceValues"]],
+                "title": s["title"], "description": choice_option_desc(s),
+            }
+            lines += emit_option(main_opt, "opt0")
+            lines += ["    execute {", emit_write(main_opt, "opt0"), "    }"]
+        else:
+            opt_index = 0
+            decls = []
+            writes = [f"        writeFeatureDefault({kt_str(s['prefKey'])}, \"true\")"]
+            for opt in s["extras"]:
+                var = f"opt{opt_index}"
+                opt_index += 1
+                decls += emit_option(opt, var)
+                writes.append(emit_write(opt, var))
+            lines += decls
+            lines += ["    execute {"] + writes + ["    }"]
+        lines += ["}", ""]
+
+    # ---- Hide UI labels: one patch, eight grouped options (244 rules -> 8 options) ----
+    for g in hide_groups:
+        keys = ", ".join(kt_str(k) for k in g["keys"])
+        lines += [
+            f"private val {g['const']} = arrayOf({keys})",
+        ]
+    lines += [
+        "",
+        "private fun enableHideRules(keys: Array<String>) {",
+        '    for (key in keys) writeFeatureDefault(key, "true")',
+        "}",
+        "",
+        "val hideUiLabelsPatch = patch(",
+        f"    name = {kt_str('Hide UI labels')},",
+        f"    description = {kt_str('Safe: ' + DESC_OVERRIDES['hide_ui_labels'])},",
+        "    default = false,",
+        ") {",
+        "    compatibleWith(SNAPCHAT)",
+        "    dependsOn(spoofSignaturePatch, snapTweaksCorePatch)",
+    ]
+    for idx, g in enumerate(hide_groups):
+        opt = {"kind": "boolean", "key": f"hide_labels_group_{idx + 1}", "default": False,
+               "title": g["title"], "description": g["description"]}
+        lines += emit_option(opt, f"opt{idx}")
+    lines += ["    execute {"]
+    for idx, g in enumerate(hide_groups):
+        lines += [f"        if (opt{idx} == true) enableHideRules({g['const']})"]
+    lines += ["    }", "}", ""]
+
+    # ---- Quiet hours: opt-in local reminder window with three options ----
+    q_desc = ("Safe: Local quiet hours for ChapChap reminder notifications. Inside the window, "
+              "reminder alerts are muted (important ones can still alert); Snapchat notifications "
+              "and message delivery are unchanged. Configured defaults can be edited in-app.")
+    lines += [
+        "val quietHoursPatch = patch(",
+        f"    name = {kt_str('Quiet hours')},",
+        f"    description = {kt_str(q_desc)},",
+        "    default = false,",
+        ") {",
+        "    compatibleWith(SNAPCHAT)",
+        "    dependsOn(spoofSignaturePatch, snapTweaksCorePatch)",
+    ]
+    q_writes = ['        writeFeatureDefault("bc_quiet_enabled", "true")']
+    for i, opt in enumerate(QUIET_OPTIONS):
+        var = f"opt{i}"
+        lines += emit_option(opt, var)
+        q_writes.append(emit_write(opt, var))
+    lines += ["    execute {"] + q_writes + ["    }", "}", ""]
     patches_text = "\n".join(lines).rstrip() + "\n"
 
+    # ---- Managed boolean registry keys ----
     managed = [
         "// Auto-generated by tools/generate_patch_options.py.",
-        "// Boolean registry keys whose effective default comes from a selectable feature option.",
+        "// Boolean registry keys whose effective default comes from a selectable feature patch.",
         "package fr.josselinonduty.snapchat;",
         "",
         "import java.util.Arrays;",
@@ -479,15 +808,36 @@ def build_files():
         "",
     ]
     managed_text = "\n".join(managed)
-    specs = [{"var": g["var"], "name": g["name"], "default": g["default"], "options": g["members"]} for g in groups]
-    return patches_text, managed_text, specs, bool_keys
+
+    # ---- Stats / option budget ----
+    structural_options = 18  # 8 Lustx option patches: 2+2+2+10+1+1 (counted from PATCHES.md)
+    total_patches = len(specs) + 2 + 31
+    total_options = option_total + structural_options
+    if total_options > 180:
+        raise ValueError(f"Option budget exceeded: {total_options} > 180")
+    stats = {
+        "feature_patches": len(specs),
+        "generated_patches": len(specs) + 2,
+        "patches": total_patches,
+        "generated_options": option_total,
+        "options": total_options,
+        "bool_keys": len(bool_keys),
+        "extras": sum(len(s["extras"]) for s in specs),
+        "hide_groups": len(hide_groups),
+    }
+    return patches_text, managed_text, stats
+
+
+def choice_option_desc(s):
+    """Description used on a choice feature patch's own option (plain registry wording)."""
+    return s["description"].split(": ", 1)[1] if ": " in s["description"] else s["description"]
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="fail if generated files are stale")
     args = ap.parse_args()
-    patches_text, managed_text, specs, bool_keys = build_files()
+    patches_text, managed_text, stats = build_files()
     if args.check:
         stale = []
         if not OUT_PATCHES.exists() or OUT_PATCHES.read_text(encoding="utf-8") != patches_text:
@@ -497,15 +847,19 @@ def main():
         if stale:
             print("Generated files are stale: " + ", ".join(stale) + "; run python tools/generate_patch_options.py")
             sys.exit(1)
-        total_opts = sum(len(g["options"]) for g in specs)
-        print(f"Generated files are up to date ({len(specs)} consolidated feature patches, {total_opts} options, {len(bool_keys)} managed boolean keys)")
+        print("Generated files are up to date "
+              f"({stats['patches']} patches = {stats['feature_patches']} feature + hide + quiet + 31 structural, "
+              f"{stats['options']} options, {stats['bool_keys']} managed boolean keys)")
         return
     OUT_PATCHES.parent.mkdir(parents=True, exist_ok=True)
     OUT_PATCHES.write_text(patches_text, encoding="utf-8", newline="\n")
     OUT_MANAGED.write_text(managed_text, encoding="utf-8", newline="\n")
-    total_opts = sum(len(g["options"]) for g in specs)
-    print(f"Wrote {OUT_PATCHES.relative_to(ROOT)} with {len(specs)} consolidated feature patches ({total_opts} options)")
-    print(f"Wrote {OUT_MANAGED.relative_to(ROOT)} with {len(bool_keys)} patch-managed boolean keys")
+    print(f"Wrote {OUT_PATCHES.relative_to(ROOT)}: {stats['generated_patches']} generated patches "
+          f"({stats['feature_patches']} feature + Hide UI labels + Quiet hours)")
+    print(f"Wrote {OUT_MANAGED.relative_to(ROOT)}: {stats['bool_keys']} managed boolean keys")
+    print(f"Options: {stats['generated_options']} generated (incl. {stats['extras']} extra config options and "
+          f"{stats['hide_groups']} grouped hide-label options) + 18 structural = {stats['options']} total")
+    print(f"Bundle total: {stats['patches']} patches / {stats['options']} options")
 
 
 if __name__ == "__main__":

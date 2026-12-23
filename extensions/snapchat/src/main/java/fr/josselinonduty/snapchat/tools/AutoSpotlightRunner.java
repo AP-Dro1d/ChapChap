@@ -8,6 +8,8 @@ import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
 import android.media.Image;
 import android.media.ImageReader;
+import android.media.MediaMetadataRetriever;
+import android.media.MediaScannerConnection;
 import android.os.HandlerThread;
 import android.app.KeyguardManager;
 import android.app.Notification;
@@ -31,6 +33,7 @@ import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.service.notification.StatusBarNotification;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.InputDevice;
@@ -71,6 +74,7 @@ import java.util.concurrent.TimeUnit;
 
 import fr.josselinonduty.snapchat.ModOverlay;
 import fr.josselinonduty.snapchat.Prefs;
+import fr.josselinonduty.snapchat.vault.MediaVault;
 
 /**
  * Auto Spotlight: background-only loop that reads the public /spotlight trending rail, downloads
@@ -140,6 +144,7 @@ public final class AutoSpotlightRunner {
             boolean success = false;
             String status;
             PowerManager.WakeLock wake = null;
+            MediaVault.setAutoSaveSuspended(true);
             try {
                 wake = acquireWake(app, PowerManager.PARTIAL_WAKE_LOCK, "SnapTweaks:AutoSpotlight");
                 status = runOnce(app, backgroundOnly);
@@ -148,6 +153,7 @@ public final class AutoSpotlightRunner {
                 status = "Error: " + t.getClass().getSimpleName() + " " + (t.getMessage() == null ? "" : t.getMessage());
                 Log.w(TAG, "run failed", t);
             } finally {
+                MediaVault.setAutoSaveSuspended(false);
                 if (stealthLaunched && !keptOpenForReview) finishStealthTask();
                 stealthLaunched = false;
                 preLaunchActivity = null;
@@ -441,6 +447,31 @@ public final class AutoSpotlightRunner {
         ContentResolver resolver = app.getContentResolver();
         long now = System.currentTimeMillis();
         String displayName = "SnapTweaks_Spot_" + now + ".mp4";
+        // Read container metadata up front: Snapchat's picker/uploader classifies a Camera Roll
+        // item as video only when WIDTH/HEIGHT/DURATION are populated. Inserting raw bytes with
+        // MediaStore.IS_PENDING leaves those columns NULL until a scan, so the upload was treated
+        // as a still photo (or skipped in favour of an existing photo tile).
+        int width = 0, height = 0, rotation = 0;
+        long durationMs = 0L;
+        boolean hasAudio = false;
+        MediaMetadataRetriever mmr = new MediaMetadataRetriever();
+        try {
+            mmr.setDataSource(source.getAbsolutePath());
+            width = intMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH));
+            height = intMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT));
+            rotation = intMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION));
+            durationMs = longMeta(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
+            hasAudio = "yes".equalsIgnoreCase(mmr.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO));
+        } catch (Throwable t) {
+            Log.w(TAG, "metadata retriever failed: " + flatten(t));
+        } finally {
+            try {
+                mmr.release();
+            } catch (Throwable ignored) {
+            }
+        }
+        Log.i(TAG, "video metadata " + width + "x" + height + " durationMs=" + durationMs
+                + " rotation=" + rotation + " audio=" + hasAudio);
         ContentValues cv = new ContentValues();
         cv.put(MediaStore.Video.Media.DISPLAY_NAME, displayName);
         cv.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
@@ -448,6 +479,10 @@ public final class AutoSpotlightRunner {
         cv.put(MediaStore.Video.Media.DATE_ADDED, now / 1000L);
         cv.put(MediaStore.Video.Media.DATE_MODIFIED, now / 1000L);
         cv.put(MediaStore.Video.Media.DATE_TAKEN, now);
+        if (durationMs > 0L) cv.put(MediaStore.Video.Media.DURATION, durationMs);
+        if (width > 0) cv.put(MediaStore.Video.Media.WIDTH, width);
+        if (height > 0) cv.put(MediaStore.Video.Media.HEIGHT, height);
+        if (rotation != 0) cv.put(MediaStore.Video.Media.ORIENTATION, rotation);
         if (Build.VERSION.SDK_INT >= 29) {
             cv.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_DCIM + "/Camera");
             cv.put(MediaStore.Video.Media.IS_PENDING, 1);
@@ -465,8 +500,69 @@ public final class AutoSpotlightRunner {
             done.put(MediaStore.Video.Media.IS_PENDING, 0);
             resolver.update(uri, done, null, null);
         }
-        Log.i(TAG, "Camera Roll insert " + uri + " bytes=" + source.length());
+        // Ask the media scanner to index the published file (extracts full video columns), then
+        // re-assert the retriever values in case the provider dropped them on insert.
+        String publicPath = null;
+        try {
+            File dcim = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DCIM);
+            publicPath = new File(new File(dcim, "Camera"), displayName).getAbsolutePath();
+        } catch (Throwable ignored) {
+        }
+        if (publicPath != null) {
+            final CountDownLatch scanned = new CountDownLatch(1);
+            try {
+                MediaScannerConnection.scanFile(app, new String[]{publicPath}, new String[]{"video/mp4"},
+                        (p, u) -> scanned.countDown());
+                if (!scanned.await(6L, TimeUnit.SECONDS)) {
+                    Log.w(TAG, "media scan timed out for " + publicPath);
+                }
+            } catch (Throwable t) {
+                Log.w(TAG, "media scan failed: " + flatten(t));
+            }
+        }
+        try {
+            ContentValues fix = new ContentValues();
+            if (width > 0) fix.put(MediaStore.Video.Media.WIDTH, width);
+            if (height > 0) fix.put(MediaStore.Video.Media.HEIGHT, height);
+            if (durationMs > 0L) fix.put(MediaStore.Video.Media.DURATION, durationMs);
+            if (rotation != 0) fix.put(MediaStore.Video.Media.ORIENTATION, rotation);
+            if (fix.size() > 0) resolver.update(uri, fix, null, null);
+        } catch (Throwable ignored) {
+        }
+        logCameraRollRow(resolver, uri);
+        Log.i(TAG, "Camera Roll insert " + uri + " bytes=" + source.length() + " name=" + displayName);
         return uri;
+    }
+
+    private static int intMeta(String v) {
+        try {
+            return v == null ? 0 : Integer.parseInt(v.trim());
+        } catch (Throwable t) {
+            return 0;
+        }
+    }
+
+    private static long longMeta(String v) {
+        try {
+            return v == null ? 0L : Long.parseLong(v.trim());
+        } catch (Throwable t) {
+            return 0L;
+        }
+    }
+
+    private static void logCameraRollRow(ContentResolver resolver, Uri uri) {
+        try (android.database.Cursor c = resolver.query(uri, new String[]{
+                MediaStore.Video.Media.WIDTH, MediaStore.Video.Media.HEIGHT,
+                MediaStore.Video.Media.DURATION, MediaStore.Video.Media.MIME_TYPE,
+                MediaStore.Video.Media.RELATIVE_PATH}, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                Log.i(TAG, "Camera Roll row width=" + c.getInt(0) + " height=" + c.getInt(1)
+                        + " durationMs=" + c.getLong(2) + " mime=" + c.getString(3)
+                        + " path=" + c.getString(4));
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "query media row failed: " + flatten(t));
+        }
     }
 
     private static void deleteMedia(Context app, Uri uri) {
@@ -540,7 +636,8 @@ public final class AutoSpotlightRunner {
         tapBase(1324f, 248f);
         sleep(3000L);
 
-        // Newest Camera Roll tile (our just-inserted MediaStore item is first/top-left).
+        // Newest Camera Roll tile: SnapVault auto-save is suspended during the run and our
+        // indexed video carries the newest timestamp, so this selects the downloaded video.
         tapBase(180f, 630f);
         sleep(1800L);
 
@@ -592,12 +689,60 @@ public final class AutoSpotlightRunner {
 
         // Post.
         tapBase(720f, 2833f);
-        sleep(15000L);
+        waitForSpotlightUpload(app, 10000L, 45000L);
 
         // Snapchat shows its "Share your Spotlight post" sheet after a successful post: dismiss X.
         tapBase(1264f, 297f);
         sleep(1500L);
         return "";
+    }
+
+    /**
+     * Keeps the invisible Snapchat window alive until Snapchat's own "Your Spotlight is uploading?"
+     * notification clears (or maxWaitMs elapses). Finishing the stealth task right after tapping
+     * Post can abort the upload and leave the post stuck at 0% on the Public Profile grid.
+     */
+    private static void waitForSpotlightUpload(Context app, long minWaitMs, long maxWaitMs) {
+        sleep(minWaitMs);
+        try {
+            NotificationManager nm = (NotificationManager) app.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null) {
+                sleep(4000L);
+                return;
+            }
+            long start = System.currentTimeMillis();
+            while (System.currentTimeMillis() - start < maxWaitMs) {
+                if (!hasUploadingNotification(nm)) {
+                    Log.i(TAG, "Spotlight upload notification cleared after " + (minWaitMs + System.currentTimeMillis() - start) + "ms");
+                    sleep(1500L);
+                    return;
+                }
+                sleep(1500L);
+            }
+            Log.w(TAG, "Spotlight upload still pending after " + (minWaitMs + maxWaitMs) + "ms");
+        } catch (Throwable t) {
+            Log.w(TAG, "upload wait failed: " + t);
+            sleep(4000L);
+        }
+    }
+
+    private static boolean hasUploadingNotification(NotificationManager nm) {
+        try {
+            StatusBarNotification[] active = nm.getActiveNotifications();
+            if (active == null) return false;
+            for (StatusBarNotification sbn : active) {
+                if (sbn == null) continue;
+                Notification n = sbn.getNotification();
+                if (n == null || n.extras == null) continue;
+                CharSequence title = n.extras.getCharSequence(Notification.EXTRA_TITLE);
+                CharSequence text = n.extras.getCharSequence(Notification.EXTRA_TEXT);
+                String all = (title == null ? "" : title.toString()) + " " + (text == null ? "" : text.toString());
+                String lower = all.toLowerCase(java.util.Locale.US);
+                if (lower.contains("uploading") || lower.contains("y?klen") || lower.contains("yuklen")) return true;
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
     }
 
     private static boolean pastedTextViaInputConnection(Context app, String text) {

@@ -221,7 +221,6 @@ public final class FeatureRegistry {
         tog("save_photos", V, "image", "Save photos", "Auto-save photos", "Safe", Prefs.VAULT_SAVE_IMAGES, true, "vault");
         tog("save_videos", V, "film", "Save videos", "Auto-save videos", "Safe", Prefs.VAULT_SAVE_VIDEOS, true, "vault");
         tog("save_audio", V, "music", "Save audio", "Auto-save audio", "Safe", Prefs.VAULT_SAVE_AUDIO, true, "vault");
-        tog("media_quality", V, "film", "Camera & upload quality max", "Force media upload quality LEVEL_MAX and high-bitrate transcoding", "Experimental", Prefs.MEDIA_UPLOAD_QUALITY, false, null);
         tog("snap_preview", V, "image", "Chat row snap preview", "Show the latest SnapVault-saved snap image as a thumbnail on chat rows whose newest message is a Snap", "Local", Prefs.SNAP_PREVIEW, false, null);
         tog("call_recorder", V, "music", "Call recorder (mic/speaker)", "Record call audio from VOICE_CALL -> VOICE_COMMUNICATION -> MIC while a call is off-hook; 5 s self-test; saves WAV to Music/SnapTweaks/CallRecordings (remote party depends on routing)", "Experimental", Prefs.CALL_RECORDER, false, null);
         tog("chat_wallpaper_download", V, "image", "Chat wallpaper downloader", "Decrypt conversation chat wallpapers (AES-256-CBC) and save to Pictures/SnapTweaks/ChatWallpapers", "Local", Prefs.CHAT_WALLPAPER_DOWNLOAD, false, null);

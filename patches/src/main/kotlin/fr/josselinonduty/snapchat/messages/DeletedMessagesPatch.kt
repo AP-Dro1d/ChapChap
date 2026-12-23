@@ -75,7 +75,7 @@ object CaptureListLocalConversationsFingerprint : Fingerprint(
 
 val deletedMessagesPatch = patch(
     name = "Deleted messages",
-    description = "Keeps deleted/erased chat messages: hooks both com.snapchat.client.messaging.Message " +
+    description = "Safe: Keeps deleted/erased chat messages: hooks both com.snapchat.client.messaging.Message " +
         "constructors so original MessageContent/MessageMetadata are cached and restored when " +
         "Snapchat builds the deleted placeholder (text bubbles get a [deleted] marker), and logs " +
         "messages locally for the Message vault viewer. Runtime switch: Tools → Keep deleted messages.",

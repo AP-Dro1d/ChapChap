@@ -1,9 +1,9 @@
 {
   "generated_from": "ChapChap-Expanded-Prompt.txt appendix lines 354-993",
   "counts": {
-    "entries": 409,
-    "switches": 397,
-    "regular_switches": 153,
+    "entries": 408,
+    "switches": 396,
+    "regular_switches": 152,
     "rules": 244,
     "choices": 12,
     "choice_options": 65
@@ -3994,17 +3994,6 @@
       "label": "Save audio",
       "options": [],
       "source_line": 896
-    },
-    {
-      "key": "media_quality",
-      "group": "",
-      "section": "Preview / Upload quality",
-      "mode": "MAP",
-      "type": "switch",
-      "default": false,
-      "label": "Camera & upload quality max",
-      "options": [],
-      "source_line": 899
     },
     {
       "key": "snap_preview",

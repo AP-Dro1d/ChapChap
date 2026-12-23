@@ -51,7 +51,7 @@ private fun ResourcePatchContext.addBrandingColor(name: String, color: String) {
  */
 val chapchapBrandingPatch = snapResourcePatch(
     name = "ChapChap branding",
-    description = "Replaces Snapchat launcher icon with the ChapChap yellow ghost icon and injects login branding assets",
+    description = "Safe: Replaces Snapchat launcher icon with the ChapChap yellow ghost icon and injects login branding assets",
     default = true,
 ) {
     execute {
